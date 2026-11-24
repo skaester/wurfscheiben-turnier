@@ -1,0 +1,12 @@
+{
+  "name": "wurfscheiben-turnier-manager-tauri",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Wurfscheiben-Turnier-Manager als Tauri-App (System-WebView statt Electron)",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.6"
+  }
+}

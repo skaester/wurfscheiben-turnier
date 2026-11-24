@@ -1,0 +1,16 @@
+{
+  "name": "wurfscheiben-turnier-manager-plasma4win",
+  "productName": "Wurfscheiben-Turnier-Manager",
+  "version": "1.0.0",
+  "description": "Wurfscheiben-Turnier-Manager – Turnierauswertung Skeet & Trap (KDE-Plasma-Design)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-packager . Wurfscheiben-Turnier-Manager --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=icon.ico --ignore=^/dist --ignore=^/build --ignore=^/node_modules --app-copyright=\"Wurfscheiben-Turnier-Manager\" --win32metadata.CompanyName=\"Wurfscheiben-Turnier-Manager\" --win32metadata.FileDescription=\"Wurfscheiben-Turnier-Manager\" --win32metadata.ProductName=\"Wurfscheiben-Turnier-Manager\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^45.4.1"
+  }
+}

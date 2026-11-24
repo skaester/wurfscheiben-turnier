@@ -1,0 +1,17 @@
+{
+  "name": "wurfscheiben-turnier-manager-mac",
+  "productName": "Wurfscheiben-Turnier-Manager",
+  "version": "1.0.0",
+  "description": "Turnierauswertung für Wurfscheibenturniere (Skeet & Trap)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:mac-arm64": "electron-packager . Wurfscheiben-Turnier-Manager --platform=darwin --arch=arm64 --out=dist --overwrite --asar --icon=icon.icns --ignore=^/dist --ignore=^/build --ignore=^/node_modules --app-bundle-id=de.wurfscheiben.turnier --app-category-type=public.app-category.sports --darwin-dark-mode-support --app-copyright=\"Wurfscheiben-Turnier-Manager\"",
+    "build:mac-x64": "electron-packager . Wurfscheiben-Turnier-Manager --platform=darwin --arch=x64 --out=dist --overwrite --asar --icon=icon.icns --ignore=^/dist --ignore=^/build --ignore=^/node_modules --app-bundle-id=de.wurfscheiben.turnier --app-category-type=public.app-category.sports --darwin-dark-mode-support --app-copyright=\"Wurfscheiben-Turnier-Manager\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^45.4.1"
+  }
+}

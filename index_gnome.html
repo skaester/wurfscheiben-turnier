@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ebebed">
+<title>Wurfscheiben-Turnier-Manager · Skeet &amp; Trap</title>
+<style>
+:root{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--label)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px}
+.nav .title{font-weight:600;font-size:17px;flex:1;text-align:center}
+.nav .side{min-width:88px;display:flex;gap:4px}
+.nav .side.r{justify-content:flex-end}
+.iconbtn{background:none;border:0;display:inline-flex;align-items:center;justify-content:center}
+
+main{margin:0 auto}
+
+.sub{color:var(--label2)}
+.section-h{display:flex;justify-content:space-between;align-items:center}
+.section-f{color:var(--label2)}
+.card{background:var(--card);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;right:0}
+.row .grow{flex:1;min-width:0}
+.row .muted{color:var(--label2)}
+.row.tap{cursor:pointer}
+.row.tap:active{background:var(--fill)}
+.chev{color:var(--label3);font-size:20px}
+.field{background:none;border:0;outline:0;padding:0;width:100%;min-width:0}
+.field::placeholder{color:var(--label3)}
+.btn{border:0;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+
+.btn.gray{background:var(--fill);color:var(--label)}
+
+.btn:disabled{opacity:.35;pointer-events:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.seg{display:inline-flex;position:relative;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:none;white-space:nowrap;min-width:34px}
+
+.switch{position:relative;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;transition:.25s}
+.switch span::after{content:"";position:absolute;background:#fff;border-radius:50%;transition:.25s}
+
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 7px;background:var(--fill);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 8px;font-size:12px;font-weight:600;background:var(--fill);color:var(--label2);white-space:nowrap}
+.pill.override{background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)}
+.grp{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:13px;font-weight:700;color:#000}
+.grp.A{background:var(--gA)}.grp.B{background:var(--gB);color:#fff}.grp.C{background:var(--gC);color:#fff}
+.empty{text-align:center;color:var(--label2);padding:40px 16px}
+.empty svg{width:54px;height:54px;opacity:.35;margin-bottom:8px}
+
+/* tab bar */
+.tabbar{position:fixed;border-top:.5px solid var(--sep);display:flex;justify-content:center}
+.tabbar button{background:none;border:0;display:flex;align-items:center}
+
+/* add form */
+.addgrid{display:grid;grid-template-columns:1fr 1fr 110px;gap:0}
+.addgrid input{border:0;outline:0;background:none;padding:12px 16px;min-width:0}
+.addgrid input+input{border-left:.5px solid var(--sep)}
+@media(max-width:560px){.addgrid{grid-template-columns:1fr 1fr}.addgrid input:nth-child(3){grid-column:1/-1;border-left:0;border-top:.5px solid var(--sep)}}
+.addfoot{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:.5px solid var(--sep);flex-wrap:wrap}
+.addfoot .btn{margin-left:auto}
+.search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;padding:7px 10px;margin:0 0 4px}
+.search svg{width:16px;height:16px;color:var(--label2);flex:none}
+.search input{border:0;background:none;outline:0;width:100%}
+
+/* squads */
+.pool{min-height:64px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.squads{display:grid;gap:14px;margin-top:8px}
+.squad{background:var(--card);overflow:hidden;transition:border-color .15s,transform .15s}
+.squad .sh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.squad .dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.squad .sh .lbl{font-weight:600}
+.squad .num{width:54px;border:0;border-radius:7px;background:color-mix(in srgb,var(--card) 70%,transparent);padding:3px 6px;font-weight:700;text-align:center;outline:0}
+.squad .num:focus{box-shadow:0 0 0 2px var(--blue)}
+.squad .cnt{margin-left:auto;font-size:13px;color:var(--label2);font-variant-numeric:tabular-nums}
+.squad .cnt.full{color:var(--red);font-weight:600}
+.squad .sb{padding:8px;display:flex;flex-direction:column;gap:6px;min-height:72px}
+.squad .slot{border:1.5px dashed var(--sep);border-radius:10px;height:38px;display:flex;align-items:center;justify-content:center;color:var(--label3);font-size:13px}
+.drop-hl{border-color:var(--blue)!important;transform:scale(1.01)}
+.pool.drop-hl{outline:2px solid var(--blue);outline-offset:-2px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card2);padding:7px 10px;user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;border-left:4px solid var(--c,transparent)}
+.pool .chip{background:var(--card)}
+.squad .chip{background:color-mix(in srgb,var(--c) 10%,var(--card2))}
+.chip .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .ak{font-size:11px;color:var(--label2)}
+.chip.sel{box-shadow:0 0 0 2px var(--blue)}
+.chip.ghost{position:fixed;z-index:1000;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:rotate(2deg) scale(1.04);opacity:.95;width:220px}
+.chip.dragging{opacity:.3}
+.chip.insert-before{box-shadow:0 -3px 0 0 var(--blue)}
+.squad .tname{flex:1;min-width:0;border:0;border-radius:7px;background:color-mix(in srgb,var(--card) 70%,transparent);padding:3px 8px;font-weight:600;outline:0}
+.squad .tname:focus{box-shadow:0 0 0 2px var(--blue)}
+.chip.akchip .ak{font-variant-numeric:tabular-nums}
+.pool .chip.akchip.unused{border-style:dashed;border-left-style:solid}
+.chip .rm{background:none;border:0;color:var(--label2);font-size:17px;line-height:1;padding:0 2px;margin-left:2px}
+.squad .x{background:none;border:0;color:var(--label2);padding:2px 4px;font-size:18px;line-height:1}
+
+/* tables */
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:8px 8px;text-align:center;white-space:nowrap}
+table.t th{background:var(--card);position:sticky;top:0}
+table.t td.l,table.t th.l{text-align:left}
+table.t tr:last-child td{border-bottom:0}
+table.t td.name{font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+table.t td.sum{font-weight:700}
+table.t tr.sqrow td{background:color-mix(in srgb,var(--c) 18%,var(--card));text-align:left;font-weight:600;font-size:13px;padding:6px 12px}
+table.t tr.sqrow td .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:middle}
+.rh{border:0;background:var(--fill);padding:4px 8px;font-size:12px;font-weight:700;color:var(--label2);min-width:40px}
+
+.akfields{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 14px}
+.akf{display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--label2);transition:background .15s,border-color .15s,color .15s}
+.akf .ck{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--label3);display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:transparent;flex:none}
+.akf .n{font-size:12px;font-weight:600;background:var(--fill);border-radius:8px;padding:1px 7px;color:var(--label2)}
+.akf.on{color:var(--label)}
+.akf.on .ck{color:#fff}
+.akf.empty{opacity:.45}
+.subhead{font-size:13px;color:var(--label2);padding:12px 16px 6px}
+.rd{display:block;margin:4px auto 0;border:0;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;cursor:pointer}
+.rd.Trap{background:color-mix(in srgb,#34c759 22%,transparent);color:#248a3d}
+.rd.Skeet{background:color-mix(in srgb,#af52de 22%,transparent);color:#8944ab}
+:root[data-theme="dark"] .rd.Trap{color:#30d158}:root[data-theme="dark"] .rd.Skeet{color:#da8fff}
+.rsub.Trap{color:#248a3d}.rsub.Skeet{color:#8944ab}
+th.selcol,td.selcol{background:color-mix(in srgb,var(--blue) 9%,transparent)!important}
+.sc{width:50px;text-align:center;border:0;border-radius:8px;background:var(--fill);padding:6px 2px;outline:0;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.sc::-webkit-outer-spin-button,.sc::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sc:focus{box-shadow:0 0 0 2px var(--blue);background:var(--card)}
+.sc.bad{box-shadow:0 0 0 2px var(--red)}
+.dual{display:flex;flex-direction:column;gap:4px;align-items:center}
+.dual label{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--label2)}
+.dual .sc{width:44px;padding:4px 2px;font-size:15px}
+.dual .sc.t2{background:color-mix(in srgb,var(--orange) 14%,transparent)}
+.rsub{display:block;font-size:11px;color:var(--label2);font-weight:400}
+.modebadge{display:inline-block;padding:1px 8px;border-radius:20px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange);margin-left:6px;vertical-align:middle}
+td.ze{font-weight:700;color:var(--blue)}
+.rank{font-weight:700}
+.medal1{color:#d4a300}.medal2{color:#8e8e93}.medal3{color:#a2632e}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;padding:12px 16px}
+.ctrl label.c{display:flex;align-items:center;gap:10px;font-size:15px}
+.ctrl .lbl{font-size:13px;color:var(--label2);display:block;margin-bottom:5px}
+.hint{font-size:13px;color:var(--label2);padding:0 16px 12px}
+
+/* sheet */
+.backdrop{position:fixed;inset:0;z-index:100;opacity:0;transition:opacity .25s;display:flex;justify-content:center}
+.backdrop.show{opacity:1}
+.sheet{width:100%;max-width:560px;overflow:auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+
+@media(min-width:700px){.backdrop{align-items:center}.sheet{border-radius:14px;max-height:85vh}}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:6px auto 0}
+.sheet .shead{display:flex;align-items:center;position:sticky;top:0;background:var(--bg);z-index:2}
+.sheet .shead .t{flex:1;text-align:center}
+.sheet .shead button{border:0}
+
+.row select{border:0;background:none;outline:0;text-align:right;color:var(--label2);max-width:60%;direction:rtl}
+.row input.r{text-align:right;color:var(--label2)}
+.toast{position:fixed;left:50%;padding:10px 18px;box-shadow:0 8px 30px rgba(0,0,0,.18);font-size:15px;z-index:200;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+
+.cls-card{margin-bottom:18px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--label2);margin:6px 4px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.alert-bd{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.alert-bd.show{opacity:1}
+.alert{text-align:center;overflow:hidden;transform:scale(1.1);transition:transform .2s}
+.alert-bd.show .alert{transform:none}
+.alert .m{font-weight:500}
+.alert .b{display:flex;border-top:.5px solid var(--sep)}
+.alert .b button{flex:1;border:0}
+.alert .b button+button{border-left:.5px solid var(--sep);font-weight:600}
+
+.sobtn{margin-left:6px;border:1px solid var(--frame,var(--sep));background:var(--btn,var(--card));color:var(--label);border-radius:var(--radius-s,6px);padding:1px 8px;font-size:11.5px;font-weight:600;vertical-align:middle}
+.sobtn:hover{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}
+.sobtn.reset{font-weight:400;padding:1px 6px}
+.sobtn.reset:hover{border-color:var(--blue)}
+table.t tr.solost td{color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--card))!important}
+table.t tr.solost td .badge,table.t tr.solost td .pill{color:var(--red)}
+table.t tr.sowon td.name{font-weight:700}
+.stepper{display:inline-flex;align-items:stretch;border:1px solid var(--frame,var(--sep));border-radius:var(--radius-s,8px);overflow:hidden;background:var(--card)}
+.stepper button{border:0;background:var(--btn,var(--fill));color:var(--label);width:30px;font-size:16px;line-height:1}
+.stepper button:hover{background:var(--btn-hover,var(--fill2))}
+.stepper input{width:44px;border:0;border-left:1px solid var(--sep);border-right:1px solid var(--sep);text-align:center;background:var(--card);color:var(--label);outline:0;padding:4px 0;font-variant-numeric:tabular-nums}
+select.pick{border:1px solid var(--frame,var(--sep));border-radius:var(--radius-s,8px);background:var(--btn,var(--card));color:var(--label);padding:4px 8px;font-size:13.5px}
+select.pick:focus{outline:0;border-color:var(--blue)}
+table.t.fixed{table-layout:fixed}
+table.t.fixed td,table.t.fixed th{overflow:hidden;text-overflow:ellipsis}
+table.t.fixed td.name{max-width:none}
+table.t.fixed td:first-child{white-space:nowrap}
+.hs{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin:0 6px;border-radius:50%;background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue);font-size:12px;font-weight:700;vertical-align:middle;cursor:help}
+.akrow .switch{margin-left:6px}
+.switch input:disabled+span{opacity:.45;cursor:not-allowed}
+.row.dup{background:color-mix(in srgb,var(--red) 14%,var(--card))}
+.row.dup:hover,.row.dup.tap:hover{background:color-mix(in srgb,var(--red) 20%,var(--card))}
+.row.dup .grow>div:first-child{color:var(--red);font-weight:600}
+.dupwarn{margin:14px 0 4px;padding:10px 14px;border-radius:var(--radius,10px);border:1px solid color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 10%,var(--card));color:var(--label);font-size:13.5px}
+.dupwarn b{color:var(--red)}
+.chip .pos{flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--c,var(--blue));color:#fff;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.chiphead{display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;font-size:11px;font-weight:600;color:var(--label2);text-transform:none}
+.chiphead .h-pos{width:22px;text-align:center;flex:none}
+.chiphead .h-nr{min-width:28px;text-align:center;flex:none}
+.chiphead span:nth-child(3){flex:1}
+.chiphead .h-ak{flex:none}
+#resTable .pos{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--c,var(--blue));color:#fff;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.tgender{padding:8px 8px 0;display:flex;gap:6px}
+.gtog{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--frame,var(--sep));background:var(--btn,var(--card));color:var(--label2);
+  border-radius:var(--radius-s,8px);padding:5px 8px;font-size:13px;font-weight:500;transition:background .15s,border-color .15s,color .15s}
+.gtog .ck{width:15px;height:15px;border-radius:3px;border:1px solid var(--frame,var(--sep));display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1}
+.gtog:hover{border-color:var(--green)}
+.gtog.on{border-color:var(--green);font-weight:600}
+.gtog.on .ck{border-color:#fff;background:#fff;color:var(--green)}
+.clsright{display:inline-flex;align-items:center;gap:12px}
+.gtogs{display:inline-flex;gap:6px}
+.gtog.sm{flex:none;padding:3px 9px;font-size:12.5px;text-transform:none;letter-spacing:0}
+.addgrid input.bad{box-shadow:inset 0 0 0 2px var(--red)!important;border-color:var(--red)!important;background:color-mix(in srgb,var(--red) 8%,var(--card))}
+.addgrid input.bad::placeholder{color:var(--red);opacity:.8}
+/* Griff zum Umsortieren der Boxen (Rotten / Gesamttabellen) */
+.boxgrip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:24px;margin:0 -2px 0 -4px;border-radius:3px;
+  color:var(--label2);cursor:grab;touch-action:none}
+.boxgrip svg{width:9px;height:15px;fill:currentColor}
+.boxgrip:hover{color:var(--accent,var(--blue));background:color-mix(in srgb,var(--accent,var(--blue)) 12%,transparent)}
+.boxghost{position:fixed;z-index:1000;pointer-events:none;overflow:hidden;opacity:.9;box-shadow:0 12px 32px rgba(0,0,0,.3);cursor:grabbing}
+.squad.dragging{opacity:.35}
+.squad.box-before{box-shadow:-4px 0 0 0 var(--accent,var(--blue))}
+.squad.box-after{box-shadow:4px 0 0 0 var(--accent,var(--blue))}
+/* Rotten-/Tabellen-Boxen breiter, damit Namen neben Position und Startnummer lesbar bleiben */
+.squads{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+/* Feld „Jahrgang (optional)“ breit genug für den Platzhaltertext */
+@media(min-width:561px){ .addgrid{grid-template-columns:1fr 1fr 240px} }
+/* zu hohe Ergebnisse: nur die Zahl rot – Feldgröße und Rahmen bleiben unverändert */
+.sc.over{color:var(--red)!important;font-weight:800}
+/* „!“ schwebt rechts neben dem Feld und verschiebt nichts (Felder bleiben in einer Reihe) */
+.ovw{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--red);color:#fff;
+  font-size:11px;font-weight:800;line-height:1;cursor:help;position:absolute;top:50%;transform:translateY(-50%);z-index:2}
+#resTable td{position:relative}
+#resTable td > .ovw{left:calc(50% + 30px)}
+.dual label{position:relative}
+.dual label > .ovw{right:-21px}
+.ovbanner .ovw{position:static;transform:none}
+.ovbanner{margin:12px 0 0;padding:9px 12px;border-radius:var(--radius,10px);border:1px solid color-mix(in srgb,var(--red) 45%,transparent);
+  background:color-mix(in srgb,var(--red) 9%,var(--card));font-size:13.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* schmale Zahlenspalten (Jg. … Kl.): weniger Innenabstand, damit vierstellige Jahrgänge auch bei 46 px passen */
+table.t.fixed th, table.t.fixed td{padding-left:4px;padding-right:4px}
+table.t.fixed th:nth-child(-n+3), table.t.fixed td:nth-child(-n+3){padding-left:8px;padding-right:8px}
+/* ===================== GNOME / libadwaita-Stil ===================== */
+:root{
+  --bg:#fafafb; --card:#ffffff; --card2:#f6f5f4; --label:rgba(0,0,6,.8); --label2:rgba(0,0,6,.55); --label3:rgba(0,0,6,.3);
+  --sep:rgba(0,0,6,.1); --fill:rgba(0,0,6,.07); --fill2:rgba(0,0,6,.14);
+  --blue:#3584e4; --red:#e01b24; --green:#2ec27e; --orange:#e5a50a; --accent:#3584e4;
+  --bar:#ebebed; --shadow:0 0 0 1px rgba(0,0,6,.03),0 1px 3px 1px rgba(0,0,6,.07),0 2px 6px 2px rgba(0,0,6,.03);
+  --gA:#f6d32d; --gB:#9a9996; --gC:#b5835a; --radius:12px; --radius-s:6px; --frame:transparent; --btn:rgba(0,0,6,.08); --btn-hover:rgba(0,0,6,.12);
+}
+:root[data-theme="dark"]{
+  --bg:#222226; --card:#36363a; --card2:#2e2e32; --label:#fff; --label2:rgba(255,255,255,.6); --label3:rgba(255,255,255,.3);
+  --sep:rgba(255,255,255,.1); --fill:rgba(255,255,255,.08); --fill2:rgba(255,255,255,.16);
+  --blue:#78aeed; --red:#ff7b63; --green:#57e389; --orange:#f8e45c; --accent:#78aeed;
+  --bar:#2e2e32; --shadow:0 0 0 1px rgba(0,0,6,.09),0 1px 3px 1px rgba(0,0,6,.2),0 2px 6px 2px rgba(0,0,6,.1);
+  --gA:#f6d32d; --gB:#9a9996; --gC:#b5835a; --btn:rgba(255,255,255,.1); --btn-hover:rgba(255,255,255,.15);
+}
+html,body{font:15px/1.4 "Adwaita Sans","Cantarell",Inter,"Noto Sans",system-ui,sans-serif;-webkit-font-smoothing:auto}
+/* Kopfleiste (AdwHeaderBar) mit Ansichtsumschalter in der Mitte */
+.nav{background:var(--bar);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--sep);height:47px;padding:0 6px;
+  box-shadow:0 1px 2px rgba(0,0,6,.06)}
+.nav .title{visibility:hidden}
+.iconbtn{color:var(--label);width:34px;height:34px;padding:0;border-radius:6px}
+.iconbtn svg{width:16px;height:16px;stroke-width:2.2}
+.iconbtn:hover{background:var(--fill)} .iconbtn:active{opacity:1;background:var(--fill2)}
+.tabbar{top:0;bottom:auto;left:50%;right:auto;transform:translateX(-50%);height:47px;padding:6px 0;background:none;border:0;
+  backdrop-filter:none;-webkit-backdrop-filter:none;gap:2px;z-index:31;align-items:stretch}
+.tabbar button{flex:none;max-width:none;flex-direction:row;gap:8px;padding:0 12px;border-radius:6px;font-size:15px;font-weight:700;color:var(--label)}
+.tabbar button svg{width:16px;height:16px;stroke-width:2.2}
+.tabbar button:hover{background:var(--fill)}
+.tabbar button.on{color:var(--label);background:var(--fill2)}
+@media(max-width:860px){
+  .tabbar{top:auto;bottom:0;left:0;right:0;transform:none;height:auto;background:var(--bar);border-top:1px solid var(--sep);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .tabbar button{flex:1;flex-direction:column;gap:2px;padding:4px 0;font-size:11px}
+  .nav .title{visibility:visible;font-weight:700;font-size:15px}
+}
+/* Inhalt wächst mit der Fensterbreite (keine feste Höchstbreite) */
+main{padding:24px max(18px,2.5vw) 100px;max-width:none}
+@media(min-width:861px){ main{padding-bottom:40px} }
+h1.large{font-size:26px;font-weight:800;letter-spacing:0;margin:0 0 6px}
+.sub{font-size:14px;margin:0 0 18px}
+.section-h{font-size:15px;font-weight:700;text-transform:none;color:var(--label);margin:24px 2px 10px;letter-spacing:0}
+.section-f{font-size:13px;margin:8px 2px 0}
+/* Boxed lists / Karten */
+.card{border-radius:12px;box-shadow:var(--shadow)}
+.row{min-height:50px;padding:8px 14px}
+.row+.row::before{left:0;border-top:1px solid var(--sep)}
+.row.tap:hover{background:color-mix(in srgb,var(--label) 4%,transparent)}
+/* Schaltflächen */
+.btn{border-radius:6px;padding:7px 16px;font-weight:700;background:var(--btn);color:var(--label)}
+.btn:hover{background:var(--btn-hover)} .btn:active{opacity:1;filter:brightness(.95)}
+.btns .btn:first-child:not(.tinted):not(.danger):not(.gray), .addfoot .btn{background:var(--blue);color:#fff}
+:root[data-theme="dark"] .btns .btn:first-child:not(.tinted):not(.danger):not(.gray), :root[data-theme="dark"] .addfoot .btn{background:#3584e4}
+.btn.tinted{background:var(--btn);color:var(--label)}
+.btn.danger{background:var(--btn);color:var(--red)}
+.btn.danger:hover{background:var(--red);color:#fff}
+.btn.small{padding:5px 12px;font-size:14px;border-radius:6px}
+/* Umschalter: verbundene Toggle-Buttons */
+.seg{background:var(--btn);border-radius:6px;padding:0;gap:0}
+.seg button{border-radius:0;padding:6px 14px;font-size:14px;font-weight:700}
+.seg button+button{box-shadow:inset 1px 0 0 var(--sep)}
+.seg button.on{background:var(--fill2);box-shadow:inset 0 0 0 1px transparent;font-weight:700}
+.seg button:hover:not(.on){background:var(--fill)}
+:root[data-theme="dark"] .seg button.on{background:rgba(255,255,255,.2)}
+/* GtkSwitch */
+.switch{width:48px;height:26px}
+.switch span{border-radius:14px;background:var(--fill2)}
+.switch span::after{width:20px;height:20px;left:3px;top:3px;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--accent)}
+:root[data-theme="dark"] .switch input:checked+span{background:#3584e4}
+.switch input:checked+span::after{transform:translateX(22px)}
+/* Eingabefelder (GtkEntry) */
+.sc,.search{border-radius:6px;background:var(--btn)}
+.sc:focus,.squad .num:focus,.squad .tname:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 60%,transparent);background:var(--card)}
+.addgrid input:focus{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 60%,transparent);border-radius:6px}
+.rh{border-radius:6px} .rh.on{background:var(--accent);color:#fff}
+.badge{border-radius:6px}
+.pill{border-radius:999px}
+/* Tabellen */
+table.t{font-size:14px}
+table.t th{text-transform:none;font-size:13px;font-weight:700;color:var(--label2)}
+table.t th,table.t td{border-bottom:1px solid var(--sep)}
+table.t tbody tr:hover td{background:color-mix(in srgb,var(--label) 3%,transparent)}
+/* Rotten / Tabellen-Boxen */
+.squad{border-radius:12px;box-shadow:var(--shadow);border:2px solid transparent}
+.squad .sh{border-bottom:1px solid var(--sep)}
+.chip{border-radius:6px;font-size:14px}
+.pool .chip{border:1px solid var(--sep);border-left:4px solid var(--label3)}
+.akf{border-radius:999px;border:1px solid var(--sep);font-size:14px;font-weight:600;padding:6px 12px}
+.akf.on{border-color:transparent;background:color-mix(in srgb,var(--accent) 16%,var(--card))}
+.akf.on .ck{background:var(--accent);border-color:var(--accent)}
+.gtog,.sobtn,.stepper,select.pick{border-color:transparent}
+.gtog.on{background:var(--green);color:#fff}
+:root[data-theme="dark"] .gtog.on{background:#26a269}
+/* Dialog (AdwDialog) statt Bottom-Sheet */
+.backdrop{align-items:center;background:rgba(0,0,6,.3)}
+.sheet{background:var(--bg);border-radius:18px!important;max-height:85vh;transform:scale(.96);opacity:0;transition:transform .2s,opacity .2s;
+  box-shadow:0 0 0 1px rgba(0,0,6,.1),0 12px 40px rgba(0,0,6,.3);margin:0 12px}
+.backdrop.show .sheet{transform:none;opacity:1}
+.sheet .grab{display:none}
+.sheet .shead{padding:10px 0;margin-bottom:4px}
+.sheet .shead .t{font-weight:700}
+.sheet .shead button{color:var(--label);border-radius:6px;padding:6px 12px;min-width:0;background:var(--btn);font-weight:600}
+.sheet .shead button.done{background:var(--accent);color:#fff;font-weight:700;text-align:center}
+:root[data-theme="dark"] .sheet .shead button.done{background:#3584e4}
+.sheet .shead button:first-child{text-align:center}
+/* Toast (AdwToast) unten, Alert (AdwAlertDialog) */
+.toast{top:auto;bottom:90px;background:#303034;color:#fff;border-radius:999px;font-weight:600;transform:translate(-50%,20px)}
+.toast.show{transform:translate(-50%,0)} .toast.err{color:#ff938c}
+.alert{width:320px;background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:18px;padding-bottom:18px;box-shadow:0 12px 40px rgba(0,0,6,.3)}
+.alert .m{padding:24px 24px 18px;font-size:15px}
+.alert .b{border:0;gap:10px;padding:0 24px}
+.alert .b button{border-radius:999px;background:var(--btn);color:var(--label);font-size:15px;font-weight:700;padding:9px}
+.alert .b button+button{border:0}
+.alert .b button.destr{color:var(--red)}
+.alert .b button:last-child:not(.destr){background:var(--accent);color:#fff}
+.dupwarn,.ovbanner{border-radius:12px}
+/* ===== Druck: DIN A4 Querformat ===== */
+@page{ size:A4 landscape; margin:10mm; }
+
+/* ===== Druck: nur die ASCII-Tabelle ===== */
+#printText{display:none}
+@media print{
+  body > *:not(#printText){display:none!important}
+  #printText{display:block!important; color:#000; background:#fff}
+  #printText pre{font-family:"DejaVu Sans Mono","Liberation Mono","Cascadia Mono",Consolas,Menlo,"Courier New",monospace; font-size:inherit; line-height:1.18;
+    margin:0 0 3mm; white-space:pre; color:#000; background:none; border:0; padding:0}
+  #printText pre.ptab.keep{break-inside:avoid; page-break-inside:avoid}
+  #printText pre.phead, #printText pre.plegend{white-space:pre-wrap}
+  #printText pre.phead{font-weight:700; margin-bottom:2.5mm}
+  #printText pre.plegend{margin-top:1mm}
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="side">
+    <button class="iconbtn" id="btnSettings" title="Einstellungen" aria-label="Einstellungen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+  <div class="title" id="navTitle">Turnier</div>
+  <div class="side r">
+    <button class="iconbtn" id="btnPrint" title="Drucken" aria-label="Drucken">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+    </button>
+    <button class="iconbtn" id="btnTheme" title="Hell / Dunkel" aria-label="Hell / Dunkel umschalten"></button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="teilnehmer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Teilnehmer</button>
+  <button data-tab="rotten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Rotten</button>
+  <button data-tab="ergebnisse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Ergebnisse</button>
+  <button data-tab="klassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg>Altersklassen</button>
+  <button data-tab="gesamt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Gesamt</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileImport" accept="application/json,.json" hidden>
+
+<script>
+"use strict";
+/* ================= Konstanten ================= */
+const STORE_KEY = 'wurfscheiben-turnier-v1';
+const MAX_SQUAD = 6;
+const DJV_PTS = 5;  /* DJV-Schießvorschrift I.5: 1 Wurftaube = 5 Punkte (umschaltbar auf 1 Punkt, S.djvPts) */
+const SQUAD_COLORS = ['#ff3b30','#007aff','#34c759','#ff9500','#af52de','#00c7be','#ff2d55','#5856d6','#ffcc00','#32ade6','#a2845e','#30b0c7'];
+/* Altersklassen Flinte (DSB). Alter = Sportjahr − Geburtsjahr. "max" = höchstes Alter der Klasse.
+   Schüler I 10–14 · Jugend 15–16 · Junioren II 17–18 · Junioren I 19–20 · Herren/Damen I 21–40 ·
+   II 41–50 · III 51–60 · IV 61–70 · V ab 71 */
+const AK_DEFAULT = [
+  {key:'S',    m:'Schüler I',        w:'Schülerinnen I',   short:'Schüler I',   max:14,  youth:true},
+  {key:'J',    m:'Jugend männlich',  w:'Jugend weiblich',  short:'Jugend',      max:16,  youth:true},
+  {key:'JUN2', m:'Junioren II',      w:'Juniorinnen II',   short:'Junioren II', max:18,  youth:true},
+  {key:'JUN1', m:'Junioren I',       w:'Juniorinnen I',    short:'Junioren I',  max:20,  youth:true},
+  {key:'HD1', m:'Herren I',         w:'Damen I',          max:40},
+  {key:'HD2', m:'Herren II',        w:'Damen II',         max:50},
+  {key:'HD3', m:'Herren III',       w:'Damen III',        max:60},
+  {key:'HD4', m:'Herren IV',        w:'Damen IV',         max:70},
+  {key:'HD5', m:'Herren V',         w:'Damen V',          max:999},
+];
+const akShort = a => a.short || a.m.replace('Herren','Herren/Damen');
+const AK_BASE = 'HD1';                         // Hauptklasse (Ziel beim automatischen Hochstarten)
+const akOn = key => !(S.akOn && S.akOn[key]===false);
+const akEnabled = () => AK_DEFAULT.filter(a=>akOn(a.key));
+/* Altersklassen als aktivierbare Felder (Ergebnisse + Gesamtwertung) */
+function akFieldsHTML(map, attr){
+  return `<div class="akfields">${akEnabled().map(a=>{
+    const n=S.participants.filter(p=>akKey(p)===a.key).length, on=map[a.key]!==false;
+    return `<button class="akf ${on?'on':''} ${n?'':'empty'}" ${attr}="${a.key}" aria-pressed="${on}"><span class="ck">✓</span>${akShort(a)}<span class="n">${n}</span></button>`;}).join('')}</div>`;
+}
+function mkId(){ return Math.random().toString(36).slice(2,10); }
+function defaultTables(){ return [{id:mkId(), name:'Gesamtwertung', color:SQUAD_COLORS[1], classes:AK_DEFAULT.map(a=>a.key)}]; }
+
+/* ================= State ================= */
+function defaultState(){
+  return {
+    name:'', discipline:'Trap', mode:'sportlich', targets:25, scores2:{}, djvPts:5, roundDisc:[], sportYear:2027, theme:'auto', tab:'teilnehmer',
+    akMax: Object.fromEntries(AK_DEFAULT.map(a=>[a.key,a.max])), akOn: Object.fromEntries(AK_DEFAULT.map(a=>[a.key,true])), akVersion:2,
+    participants:[], nextStart:1,
+    squads:[],
+    rounds:5, scores:{}, sortBy:'squad',
+    selRounds:[], so:{}, akSplit:{}, squadOrder:1,
+    groupIncl:Object.fromEntries(AK_DEFAULT.map(a=>[a.key,true])), groups:{},
+    totalTables:defaultTables(), groupCount:3, totalGroup:'all', totalShowGroups:true,
+  };
+}
+let S = load();
+/* Übernahme älterer Turnierdaten (gespeichert oder importiert) */
+function migrate(d){
+  if(d.targets==null) d.targets = d.mode==='jagdlich'?15:25;
+  if(!d.squadOrder){ (d.squads||[]).sort((a,b)=>a.number-b.number); d.squadOrder=1; }   // ab jetzt frei per Drag & Drop
+  if(!d.akVersion || d.akVersion<2){
+    // neue Altersklassen: Junioren in II/I geteilt, neue Altersgrenzen
+    d.akMax = Object.fromEntries(AK_DEFAULT.map(a=>[a.key,a.max]));
+    (d.participants||[]).forEach(p=>{ if(p.akOverride==='JUN' || (p.akOverride && !AK_DEFAULT.some(a=>a.key===p.akOverride))) p.akOverride=null; });
+    if(d.groupIncl && 'JUN' in d.groupIncl){ d.groupIncl.JUN2=d.groupIncl.JUN1=d.groupIncl.JUN; delete d.groupIncl.JUN; }
+    (d.totalTables||[]).forEach(t=>{ const i=t.classes.indexOf('JUN'); if(i>=0) t.classes.splice(i,1,'JUN2','JUN1'); });
+    d.akVersion=2;
+  }
+  if(!d.akOn) d.akOn=Object.fromEntries(AK_DEFAULT.map(a=>[a.key,true]));
+  return d;
+}
+function load(){
+  try{ const raw = localStorage.getItem(STORE_KEY); if(raw){ const d=migrate(JSON.parse(raw));
+      if(!d.groupIncl){ d.groupIncl=Object.fromEntries(AK_DEFAULT.map(a=>[a.key,!(d.groupExcl&&d.groupExcl[a.key])])); }
+      if(!d.totalTables){
+        // Übernahme älterer Einstellungen: aktive Klassen = Haupttabelle, abgewählte Klassen = eigene Tabellen
+        const incl = d.totalIncl || Object.fromEntries(AK_DEFAULT.map(a=>[a.key,!(d.totalExcl&&d.totalExcl[a.key])]));
+        const on=AK_DEFAULT.filter(a=>incl[a.key]!==false).map(a=>a.key), off=AK_DEFAULT.filter(a=>incl[a.key]===false);
+        d.totalTables=[{id:mkId(),name:'Gesamtwertung',color:SQUAD_COLORS[1],classes:on},
+          ...off.map((a,i)=>({id:mkId(),name:'Gesamtwertung '+akShort(a),color:SQUAD_COLORS[(i+2)%SQUAD_COLORS.length],classes:[a.key]}))];
+      }
+      delete d.groupExcl; delete d.showInterim; delete d.totalExcl; delete d.totalIncl; return Object.assign(defaultState(), d); } }catch(e){}
+  return defaultState();
+}
+let saveTimer=null;
+function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ try{localStorage.setItem(STORE_KEY, JSON.stringify(S));}catch(e){} },120); }
+
+/* ================= Helpers ================= */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='toast show'+(err?' err':''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast'+(err?' err':''),2200); }
+function ask(msg, okLabel='OK', destructive=true){
+  return new Promise(res=>{
+    const bd=document.createElement('div'); bd.className='alert-bd';
+    bd.innerHTML=`<div class="alert" role="alertdialog"><div class="m">${esc(msg)}</div><div class="b"><button data-r="0">Abbrechen</button><button data-r="1" class="${destructive?'destr':''}">${esc(okLabel)}</button></div></div>`;
+    document.body.appendChild(bd); requestAnimationFrame(()=>bd.classList.add('show'));
+    bd.querySelectorAll('button').forEach(b=>b.onclick=()=>{ bd.classList.remove('show'); setTimeout(()=>bd.remove(),200); res(b.dataset.r==='1'); });
+  });
+}
+const pById = id => S.participants.find(p=>p.id===id);
+const fullName = p => `${p.last}${p.last&&p.first?', ':''}${p.first}`;
+const nameKey = p => (String(p.first||'')+'|'+String(p.last||'')).toLowerCase().replace(/\s+/g,' ').replace(/ ?\| ?/,'|').trim();
+/* Map Namensschlüssel -> Teilnehmer mit diesem Namen (nur Einträge mit mehr als einem Teilnehmer) */
+function duplicateNames(){
+  const m=new Map(); S.participants.forEach(p=>{ const k=nameKey(p); if(!m.has(k)) m.set(k,[]); m.get(k).push(p); });
+  return new Map([...m].filter(([,v])=>v.length>1));
+}
+
+/* Altersklasse laut Jahrgang (ohne Jahrgang: Herren/Damen I) */
+function akNatural(p){
+  if(!p.birthYear) return AK_BASE;
+  const age = S.sportYear - p.birthYear;
+  for(const a of AK_DEFAULT){ if(age <= (S.akMax[a.key] ?? a.max)) return a.key; }
+  return 'HD5';
+}
+/* Automatische Klasse: ist die Klasse laut Jahrgang deaktiviert, startet der Schütze in der
+   nächsten aktiven Klasse in Richtung Herren/Damen I (Jüngere aufwärts, Ältere abwärts).
+   Ist auch Herren/Damen I aus, geht die Suche in derselben Richtung weiter; findet sich dort
+   keine aktive Klasse, wird in der Gegenrichtung gesucht. Herren/Damen I selbst sucht zuerst aufwärts. */
+function akAuto(p){
+  const keys=AK_DEFAULT.map(a=>a.key), base=keys.indexOf(AK_BASE), start=keys.indexOf(akNatural(p));
+  if(akOn(keys[start])) return keys[start];
+  const dir = start>base ? -1 : 1;
+  for(const d of [dir,-dir]) for(let i=start+d; i>=0 && i<keys.length; i+=d) if(akOn(keys[i])) return keys[i];
+  return keys[start];                          // keine Klasse aktiv (in den Einstellungen verhindert)
+}
+const akKey = p => p.akOverride || akAuto(p);
+/* Hochstarter: startet nicht in der Altersklasse laut Jahrgang (manuell oder automatisch) */
+const isHoch = p => akKey(p)!==akNatural(p);
+const hsHTML = p => isHoch(p) ? `<span class="hs" title="Hochstarter – Altersklasse laut Jahrgang: ${esc(akDef(akNatural(p))[p.gender==='w'?'w':'m'])}">↑</span>` : '';
+const akDef = key => AK_DEFAULT.find(a=>a.key===key);
+const akLabel = p => akDef(akKey(p))[p.gender==='w'?'w':'m'];
+function squadOf(pid){ return S.squads.find(s=>s.members.includes(pid)); }
+/* Start-Position innerhalb der Rotte (1–6) bzw. null */
+function posOf(pid){ const sq=squadOf(pid); return sq ? sq.members.indexOf(pid)+1 : null; }
+const posHTML = pid => { const sq=squadOf(pid); return sq ? `<span class="pos" style="--c:${sq.color}" title="Rotte ${sq.number}, Start-Position ${posOf(pid)}">${posOf(pid)}</span>` : '<span class="muted">–</span>'; };
+function rawScore(store,pid,i){ const a=store[pid]; const v=a?a[i]:null; return (v===undefined||v===null||v==='')?null:v; }
+const isJagd = () => S.mode==='jagdlich';
+const t1 = (pid,i) => rawScore(S.scores,pid,i);
+const t2 = (pid,i) => rawScore(S.scores2||{},pid,i);
+/* Punkte je getroffener Taube (jagdlich): 5 nach DJV oder – einstellbar – 1 */
+const ptsT = () => S.djvPts===1 ? 1 : DJV_PTS;
+/* Gespeicherte Ergebnisse, die die aktuelle Scheibenzahl überschreiten (z. B. nach Umstellung
+   von sportlich auf jagdlich). Sie werden NICHT gelöscht, sondern rot mit „!“ markiert.
+   k='1' (Treffer bzw. T1) oder '2' (T2); liefert Erklärungstext oder ''. */
+const ovHTML = (pid,i,k) => { const m=overMsg(pid,i,k); return m ? `<span class="ovw" data-ov="${pid}:${i}:${k}" title="${esc(m)}" aria-label="${esc(m)}">!</span>` : ''; };
+function overMsg(pid,i,k){
+  const M=maxT(), a=t1(pid,i), b=t2(pid,i), J=isJagd();
+  const tail=` – mehr als ${M} Scheiben pro Runde. Bitte korrigieren (z. B. nach Umstellung der Wertung oder der Scheibenzahl).`;
+  if(k==='1' && (a||0)>M) return `Runde ${i+1}: ${J?'Treffer 1 = ':''}${a}${J?'':' Treffer'}${tail}`;
+  if(k==='2' && J && (b||0)>M) return `Runde ${i+1}: Treffer 2 = ${b}${tail}`;
+  if(J && a!==null && b!==null && a<=M && b<=M && a+b>M) return `Runde ${i+1}: Treffer 1 + Treffer 2 = ${a} + ${b} = ${a+b}${tail}`;
+  return '';
+}
+const roundOver = (pid,i) => !!(overMsg(pid,i,'1') || overMsg(pid,i,'2'));
+const overList = () => S.participants.flatMap(p=>allRounds().filter(i=>roundOver(p.id,i)).map(i=>({p,i})));
+const ptsTxt = () => ptsT()===1 ? '1 Punkt' : `${ptsT()} Punkte`;
+/* Rundenwert: sportlich = Treffer; jagdlich = jede getroffene Taube ptsT() Punkte, egal ob mit dem 1. oder 2. Schuss */
+function score(pid,i){
+  if(!isJagd()) return t1(pid,i);
+  const a=t1(pid,i), b=t2(pid,i);
+  if(a===null && b===null) return null;
+  return ((a||0)+(b||0))*ptsT();
+}
+const isMixed = () => S.discipline==='Mixed';
+/* Mixed: jede Runde ist Trap oder Skeet (Voreinstellung abwechselnd) */
+const roundDisc = i => (S.roundDisc&&S.roundDisc[i]) || (i%2===0?'Trap':'Skeet');
+const maxT = () => +S.targets || (isJagd()?15:25);
+const isSkeetRound = i => S.discipline==='Skeet' || (S.discipline==='Mixed' && roundDisc(i)==='Skeet');
+const modeLabel = () => isJagd() ? 'jagdlich' : 'sportlich';
+
+/* Rangliste.
+   sportlich (DSB-Sportordnung Teil 3, 3.9.1 Ergebnisgleichheit; 1 Treffer = 1 Punkt):
+     Endwertung (opts.final): Gleichstand innerhalb der Plätze 1–6 -> Stechen (3.9.1.1).
+       Ab Platz 7: höchstes Ergebnis der letzten Serie, dann vorletzte Serie usw. (3.9.1.2).
+       Sind alle Serien gleich, entscheidet die Zahl aufeinanderfolgender Treffer ab der letzten Scheibe –
+       das wird nicht erfasst, daher gleicher Rang mit Hinweis.
+     Zwischenergebnis: Rückwärtswertung über die Serien.
+   Stechen (opts.shootoff) nur in den Tabellen der Leistungsklassen (A, B, C … je nach Einstellung).
+   Alle anderen Tabellen (Gesamt, Altersklassen): bei Gleichstand entscheidet die Deckung
+   (letzte Serie, dann vorletzte usw.; jagdlich vorher DJV IV.8 Treffer 1 / Skeet).
+   jagdlich (DJV-Schießvorschrift IV.8 "Punktgleichheit beim Flintenschießen"):
+     1. mehr Treffer mit dem ersten Schuss, 2. mehr getroffene Tauben auf dem Skeetstand,
+     3. mehr Treffer 1 auf dem Skeetstand, danach Stechen (gleicher Rang, gekennzeichnet). */
+function rankRows(list, idxs, opts={}){
+  const J=isJagd();
+  const rows = list.map(p=>{
+    const sc = idxs.map(i=>score(p.id,i));
+    const r = {p, sc, sum:sc.reduce((a,b)=>a+(b||0),0), has:sc.some(v=>v!==null)};
+    if(J){
+      r.t1 = idxs.reduce((a,i)=>a+(t1(p.id,i)||0),0);
+      const sk = idxs.filter(isSkeetRound);
+      r.skHits = sk.reduce((a,i)=>a+(t1(p.id,i)||0)+(t2(p.id,i)||0),0);
+      r.skT1 = sk.reduce((a,i)=>a+(t1(p.id,i)||0),0);
+    }
+    return r;
+  });
+  const cmp = (a,b)=>{
+    if(a.has!==b.has) return a.has? -1 : 1;
+    if(b.sum!==a.sum) return b.sum-a.sum;
+    if(J){ const d=(b.t1-a.t1) || (b.skHits-a.skHits) || (b.skT1-a.skT1); if(d || opts.shootoff) return d; }
+    // Deckung: letzte Serie, dann vorletzte Serie usw.
+    for(let k=idxs.length-1;k>=0;k--){ const d=(b.sc[k]||0)-(a.sc[k]||0); if(d) return d; }
+    return 0;
+  };
+  rows.sort((a,b)=>cmp(a,b) || a.p.startNo-b.p.startNo);
+  rows.forEach((r,i)=>{ r.rank = !r.has ? null : (i>0 && rows[i-1].has && cmp(rows[i-1],r)===0 ? rows[i-1].rank : i+1); r.tieBroken = i>0 && rows[i-1].has && r.has && rows[i-1].sum===r.sum && cmp(rows[i-1],r)!==0; });
+  // Kennzeichnen, wo Gleichstand per Rückwärtswertung aufgelöst wurde
+  rows.forEach((r,i)=>{ if(rows[i+1]&&rows[i+1].tieBroken) r.tieBroken=true; });
+  // Echter Gleichstand nach allen Kriterien (jagdlich: Stechen erforderlich)
+  const sameRank = (r,i) => r.has && ((rows[i-1]&&rows[i-1].rank===r.rank) || (rows[i+1]&&rows[i+1].rank===r.rank));
+  rows.forEach((r,i)=>{ r.shootoff = false; r.seriesTie = !!opts.final && sameRank(r,i); });
+  /* Stechen-Ergebnis anwenden: S.so[pid] (0 = offen, je verlorenem Stechen −1).
+     block = Zeilen i..j mit Gleichstand, die per Stechen entschieden werden müssen. */
+  const resolveBlock = (i,j) => {
+    const so = r => (S.so&&S.so[r.p.id])||0;
+    const blk = rows.slice(i,j+1).sort((a,b)=>so(b)-so(a) || a.p.startNo-b.p.startNo);
+    const maxSo=so(blk[0]), minSo=so(blk[blk.length-1]), all=blk.map(r=>r.p.id);
+    blk.forEach((r,k)=>{
+      const same=blk.filter(x=>so(x)===so(r));
+      Object.assign(r,{ rank:i+1+blk.findIndex(x=>so(x)===so(r)), shootoff:same.length>1, tieBroken:false, seriesTie:false,
+        soGroup:same.map(x=>x.p.id), soBlock:all, soDecided:maxSo!==minSo });
+      r.soWon = !r.shootoff && so(r)>minSo;
+      r.soLost = !r.shootoff && so(r)===minSo && maxSo!==minSo;
+      rows[i+k]=r;
+    });
+  };
+  if(J && opts.shootoff){
+    let i=0;
+    while(i<rows.length && rows[i].has){
+      let j=i; while(j+1<rows.length && rows[j+1].has && rows[j+1].rank===rows[i].rank) j++;
+      if(j>i) resolveBlock(i,j);
+      i=j+1;
+    }
+  }
+  if(!J && opts.shootoff){
+    // DSB 3.9.1.1: Ergebnisgleichheit innerhalb der ersten 6 Plätze -> Stechen
+    let i=0;
+    while(i<rows.length && rows[i].has){
+      let j=i; while(j+1<rows.length && rows[j+1].has && rows[j+1].sum===rows[i].sum) j++;
+      if(j>i && i+1<=6) resolveBlock(i,j);
+      i=j+1;
+    }
+  }
+  return rows;
+}
+const allRounds = () => Array.from({length:S.rounds},(_,i)=>i);
+const selRoundsSorted = () => S.selRounds.filter(i=>i<S.rounds).sort((a,b)=>a-b);
+
+/* ================= Rotten-Logik ================= */
+function nextSquadNumber(){ return S.squads.reduce((m,s)=>Math.max(m,s.number),0)+1; }
+function nextColor(){
+  const used = S.squads.map(s=>s.color);
+  return SQUAD_COLORS.find(c=>!used.includes(c)) || SQUAD_COLORS[S.squads.length % SQUAD_COLORS.length];
+}
+function addSquad(){ const s={id:uid(), number:nextSquadNumber(), color:nextColor(), members:[]}; S.squads.push(s); return s; }
+function ensureSquads(){
+  // Ist keine Rotte mehr frei (alle voll), wird automatisch eine neue Rotte zur Auswahl erstellt
+  if(!S.squads.length || S.squads.every(s=>s.members.length>=MAX_SQUAD)) addSquad();
+}
+function cleanSquads(){ const ids=new Set(S.participants.map(p=>p.id)); S.squads.forEach(s=>s.members=s.members.filter(m=>ids.has(m))); }
+
+/* ================= Theme ================= */
+const mq = matchMedia('(prefers-color-scheme: dark)');
+function effectiveTheme(){ return S.theme==='auto' ? (mq.matches?'dark':'light') : S.theme; }
+function applyTheme(){
+  const t = effectiveTheme();
+  document.documentElement.dataset.theme = t;
+  $('meta[name=theme-color]').content = t==='dark' ? '#000000' : '#f2f2f7';
+  $('#btnTheme').innerHTML = t==='dark'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2M12 20.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1.5 12h2M20.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+}
+mq.addEventListener('change', applyTheme);
+$('#btnTheme').onclick = ()=>{ S.theme = effectiveTheme()==='dark' ? 'light' : 'dark'; applyTheme(); save(); };
+$('#btnPrint').onclick = ()=>{ buildPrint(); window.print(); };
+
+/* ================= Druck als ASCII-Tabelle =================
+   Beim Drucken wird statt der formatierten Seite eine schlichte Text-Tabelle (+ - |) in
+   Festbreitenschrift gedruckt. Die Schriftgröße passt sich so an, dass die breiteste Zeile genau auf
+   A4 quer passt – so passen deutlich mehr Zeilen auf ein Blatt. */
+const P_MARK = r => r.soWon?'S+' : r.soLost?'S-' : r.shootoff?'S' : r.seriesTie?'=' : r.tieBroken?'*' : '';
+function asciiTable(head, rows, align){
+  const cut=(v,w)=>{ v=String(v??''); return v.length>w? v.slice(0,w-1)+'~' : v; };
+  const MAXW={Name:26, Klasse:18}, MINW={Name:22, Klasse:15};   // einheitliche Breiten → Tabellen stehen bündig untereinander
+  const w=head.map((h,i)=>Math.min(MAXW[h]||99, Math.max(MINW[h]||0, String(h).length, ...rows.map(r=>String(r[i]??'').length))));
+  const cell=(v,i)=>{ v=cut(v,w[i]); return align[i]==='l' ? v.padEnd(w[i]) : v.padStart(w[i]); };
+  const line='+'+w.map(x=>'-'.repeat(x+2)).join('+')+'+';
+  const fmt=r=>'| '+r.map(cell).join(' | ')+' |';
+  return [line, fmt(head), line.replace(/-/g,'='), ...rows.map(fmt), line].join('\n');
+}
+function rankAscii(rows, opts={}){
+  const idx=allRounds(), J=isJagd();
+  const head=['Pl.','Nr.','Name', ...(opts.showAk?['Klasse']:[]), 'Jg.','Rotte', ...idx.map(i=>'R'+(i+1)+(isMixed()?roundDisc(i)[0]:'')), 'Ges.', ...(opts.showGroup?['Kl.']:[])];
+  const align=['r','r','l', ...(opts.showAk?['l']:[]), 'r','r', ...idx.map(()=>'r'), 'r', ...(opts.showGroup?['l']:[])];
+  const body=rows.map(r=>{ const sq=squadOf(r.p.id), m=P_MARK(r);
+    return [(r.rank==null?'-':r.rank+'.')+(m?' '+m:''), r.p.startNo, fullName(r.p)+(isHoch(r.p)?' ^':''), ...(opts.showAk?[akLabel(r.p)]:[]),
+      r.p.birthYear||'-', sq?sq.number:'-',
+      ...r.sc.map((v,k)=> v==null?'-' : J ? `${v} (${t1(r.p.id,k)??0}/${t2(r.p.id,k)??0})` : v),
+      r.has?r.sum:'-', ...(opts.showGroup?[S.groups[r.p.id]||'-']:[])]; });
+  return asciiTable(head, body, align);
+}
+function printBlocks(){
+  const B=[]; const hg=hasGroupsNow(); const add=(title,text)=>B.push({title,text});
+  if(S.tab==='teilnehmer'){
+    const dups=duplicateNames();
+    add(`Teilnehmer (${S.participants.length})`, asciiTable(['Nr.','Name','Jg.','Geschl.','Altersklasse','Rotte','Pos.', ...(hg?['Kl.']:[])],
+      [...S.participants].sort((a,b)=>a.startNo-b.startNo).map(p=>{ const sq=squadOf(p.id);
+        return [p.startNo, fullName(p)+(dups.get(nameKey(p))?' (doppelt)':''), p.birthYear||'-', p.gender==='w'?'w':'m', akLabel(p)+(isHoch(p)?' ^':''), sq?sq.number:'-', posOf(p.id)||'-', ...(hg?[S.groups[p.id]||'-']:[])]; }),
+      ['r','l','r','l','l','r','r','l']));
+  } else if(S.tab==='rotten'){
+    S.squads.filter(s=>s.members.length).forEach(s=>add(`Rotte ${s.number} (${s.members.length}/${MAX_SQUAD})`,
+      asciiTable(['Pos.','Nr.','Name','Altersklasse','Jg.'], s.members.map((id,i)=>{ const p=pById(id); return [i+1,p.startNo,fullName(p),akLabel(p)+(isHoch(p)?' ^':''),p.birthYear||'-']; }), ['r','r','l','l','r'])));
+    const free=S.participants.filter(p=>!squadOf(p.id));
+    if(free.length) add(`Ohne Rotte (${free.length})`, asciiTable(['Nr.','Name','Altersklasse'], free.map(p=>[p.startNo,fullName(p),akLabel(p)]), ['r','l','l']));
+  } else if(S.tab==='ergebnisse'){
+    const sel=selRoundsSorted(), J=isJagd(), idx=allRounds();
+    const ze = sel.length ? new Map(rankRows(S.participants, sel).map(r=>[r.p.id,r])) : null;
+    const head=['Rotte','Pos.','Nr.','Name','Klasse', ...idx.map(i=>'R'+(i+1)+(isMixed()?roundDisc(i)[0]:'')), 'Ges.', ...(ze?['ZE','Pl.']:[]), ...(hg?['Kl.']:[])];
+    const body=resultOrder().map(p=>{ const sq=squadOf(p.id), tot=allRounds().map(i=>score(p.id,i));
+      return [sq?sq.number:'-', posOf(p.id)||'-', p.startNo, fullName(p)+(isHoch(p)?' ^':''), akLabel(p),
+        ...idx.map(i=>{ const a=t1(p.id,i), b=t2(p.id,i); const bad=roundOver(p.id,i)?'!':''; return J ? (a==null&&b==null?'-':`${a??'-'}/${b??'-'}${bad}`) : (a==null?'-':a+bad); }),
+        tot.some(v=>v!=null)?tot.reduce((x,y)=>x+(y||0),0):'-', ...(ze?[ze.get(p.id).has?ze.get(p.id).sum:'-', ze.get(p.id).rank?ze.get(p.id).rank+'.':'-']:[]), ...(hg?[S.groups[p.id]||'-']:[])]; });
+    add(`Ergebnisse${sel.length?' – Zwischenergebnis Runden '+sel.map(i=>i+1).join(', '):''}`,
+      asciiTable(head, body, ['r','r','r','l','l', ...idx.map(()=>'r'), 'r', ...(ze?['r','r']:[]), ...(hg?['l']:[])]));
+  } else if(S.tab==='klassen'){
+    if(!S.akSplit) S.akSplit={};
+    for(const a of AK_DEFAULT){ const all=S.participants.filter(p=>akKey(p)===a.key); if(!all.length) continue;
+      const parts = S.akSplit[a.key] ? [['m',a.m],['w',a.w]] : [['all',akShort(a)]];
+      for(const [g,label] of parts){ const ps = g==='all'?all:all.filter(p=>(p.gender||'m')===g); if(!ps.length) continue;
+        add(`${label} (${ps.length})`, rankAscii(rankRows(ps, allRounds(), {final:true}), {showAk:true, showGroup:hg})); } }
+  } else if(S.tab==='gesamt'){
+    S.totalTables.filter(t=>t.classes.length).forEach(t=>{
+      let ps=S.participants.filter(p=>inTable(t,p)); if(hg && S.totalGroup!=='all') ps=ps.filter(p=>S.groups[p.id]===S.totalGroup);
+      if(ps.length) add(`${t.name} (${ps.length})${tGender(t)!=='all'?' – nur '+(tGender(t)==='m'?'Männer':'Frauen'):''}`, rankAscii(rankRows(ps, allRounds(), {final:true}), {showAk:true, showGroup:hg})); });
+    if(hg) grpList().filter(g=>S.totalGroup==='all'||S.totalGroup===g).forEach(g=>{ const ps=S.participants.filter(p=>S.groups[p.id]===g);
+      if(ps.length) add(`Leistungsklasse ${g} – Wertung mit Stechen (${ps.length})`, rankAscii(rankRows(ps, allRounds(), {final:true, shootoff:true}), {showAk:true, showGroup:true})); });
+  }
+  return B;
+}
+function buildPrint(){
+  let el=document.getElementById('printText');
+  if(!el){ el=document.createElement('div'); el.id='printText'; document.body.appendChild(el); }
+  const titles={teilnehmer:'Teilnehmer',rotten:'Rotten',ergebnisse:'Ergebnisse',klassen:'Altersklassen',gesamt:'Gesamtwertung'};
+  const head=`${S.name||'Wurfscheiben-Turnier-Manager'} · ${titles[S.tab]} · ${S.discipline} ${modeLabel()} · ${S.rounds} ${S.rounds===1?'Runde':'Runden'} à ${maxT()} Scheiben`
+    + (isJagd()?` · ${ptsTxt()} je Taube`:'') + ` · Sportjahr ${S.sportYear} · Stand ${new Date().toLocaleString('de-DE')}`;
+  const blocks=printBlocks();
+  const legend = ['tab' , 'klassen','gesamt','ergebnisse','teilnehmer','rotten'].includes(S.tab)
+    ? 'Zeichen: ^ Hochstarter' + (['klassen','gesamt'].includes(S.tab)?' · * entschieden durch Deckung'+(isJagd()?' bzw. DJV IV.8':'')+' · = völliger Gleichstand (Deckung laut Schießzettel)'+(S.tab==='gesamt'&&hasGroupsNow()?' · S Stechen offen · S+ Stechen gewonnen · S- Stechen verloren':''):'')
+      + (S.tab==='ergebnisse'?' · ! über der Scheibenzahl'+(isJagd()?' · Rundenwerte als Treffer 1/Treffer 2':''):'') + (isMixed()?' · R1T = Trap, R2S = Skeet':'') + (S.tab==='klassen'||S.tab==='gesamt'?(isJagd()?' · Runden: Punkte (Treffer 1/Treffer 2)':''):'')
+    : '';
+  const esc2=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  el.innerHTML = `<pre class="phead">${esc2(head)}</pre>` + (blocks.length ? blocks.map(b=>`<pre class="ptab">${esc2(b.title)}\n${esc2(b.text)}</pre>`).join('') : '<pre>Keine Daten.</pre>')
+    + (legend?`<pre class="plegend">${esc2(legend)}</pre>`:'');
+  // Schriftgröße: breiteste Tabellenzeile passt auf 277 mm (A4 quer, 10 mm Rand); Festbreite ≈ 0,6 em je Zeichen.
+  // Kopf- und Legendenzeile brechen um und zählen nicht mit.
+  const tabs=[...el.querySelectorAll('pre.ptab')];
+  const maxLen=Math.max(60, ...tabs.flatMap(p=>p.textContent.split('\n').map(l=>l.length)));
+  const pt=Math.max(5, Math.min(8, (277/25.4*72)/(maxLen*0.61)));
+  el.style.fontSize=pt.toFixed(2)+'pt';
+  // nur Tabellen zusammenhalten, die auf eine Seite passen (190 mm Höhe); längere laufen normal weiter
+  const perPage=Math.floor((190/25.4*72)/(pt*1.18));
+  tabs.forEach(p=>p.classList.toggle('keep', p.textContent.split('\n').length < perPage-4));
+}
+window.addEventListener('beforeprint', buildPrint);
+
+$('#btnSettings').onclick = openSettings;
+
+/* ================= Tabs ================= */
+$$('#tabbar button').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.tab; save(); render(); window.scrollTo({top:0}); });
+function render(){
+  $$('#tabbar button').forEach(b=>b.classList.toggle('on', b.dataset.tab===S.tab));
+  $('#navTitle').textContent = S.name || 'Wurfscheiben-Turnier-Manager';
+  ({teilnehmer:renderParticipants, rotten:renderSquads, ergebnisse:renderResults, klassen:renderClasses, gesamt:renderTotal})[S.tab]();
+}
+function header(title, sub){
+  return `<h1 class="large">${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}`;
+}
+const segHTML = (name, opts, cur) => `<div class="seg" data-seg="${name}">${opts.map(([v,l])=>`<button data-v="${v}" class="${String(v)===String(cur)?'on':''}">${l}</button>`).join('')}</div>`;
+const switchHTML = (attr, on) => `<label class="switch"><input type="checkbox" ${attr} ${on?'checked':''}><span></span></label>`;
+/* Leistungsklassen: Anzahl 1–26 (A–Z), Standard 3. 1 = keine Einteilung ("Alle"). */
+const GRP_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const grpCount = () => Math.min(26, Math.max(1, parseInt(S.groupCount,10) || 3));
+const grpList = () => GRP_LETTERS.slice(0, grpCount());
+const useGroups = () => grpCount() > 1;
+const hasGroupsNow = () => useGroups() && Object.keys(S.groups).length > 0;
+const grpRange = () => { const l=grpList(); return l.length<=3 ? l.join(' / ') : `${l[0]}–${l[l.length-1]}`; };
+const GRP_EXTRA = ['#3daee9','#27ae60','#9b59b6','#e93a9a','#1abc9c','#f67400','#2980b9','#da4453','#16a085','#8e44ad','#d35400','#1d99f3'];
+const grpColor = g => ({A:'var(--gA)',B:'var(--gB)',C:'var(--gC)'})[g] || GRP_EXTRA[(GRP_LETTERS.indexOf(g)-3) % GRP_EXTRA.length];
+const grpHTML = g => g ? `<span class="grp ${g}" style="background:${grpColor(g)};color:${g==='A'?'#000':'#fff'}">${g}</span>` : '<span class="muted">–</span>';
+/* Auswahl: bis 6 Einträge als Segment, sonst als Aufklappliste */
+function pickHTML(name, opts, cur){
+  if(opts.length<=6) return segHTML(name, opts, cur);
+  return `<select class="pick" data-pick="${name}">${opts.map(([v,l])=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${l}</option>`).join('')}</select>`;
+}
+function bindPick(root, name, fn){
+  const sel=$(`[data-pick="${name}"]`, root);
+  if(sel){ sel.onchange=()=>fn(sel.value); return; }
+  bindSeg(root, name, fn);
+}
+const tieMark = r => r.soWon ? '<span title="Stechen gewonnen" style="color:var(--green);font-size:11px;font-weight:700"> ✓ Stechen</span>'
+  : r.soLost ? '<span title="Stechen verloren" style="color:var(--red);font-size:11px;font-weight:700"> Stechen verloren</span>'
+  : r.shootoff ? `<span title="${isJagd()?'Punkt- und Treffergleichheit – Stechen über 15 Tauben (DJV IV.8)':'Ergebnisgleichheit auf Platz 1–6 – Stechen (DSB 3.9.1.1)'}" style="color:var(--orange);font-size:11px;font-weight:700"> Stechen</span>`
+  : r.seriesTie ? '<span title="Völliger Gleichstand – alle Serien gleich, Deckung bitte anhand der Schießzettel festlegen (Treffer in Folge ab der letzten Scheibe)" style="color:var(--orange);font-size:11px;font-weight:700"> =</span>'
+  : r.tieBroken ? `<span title="${isJagd()?'Entschieden nach DJV IV.8 (Treffer 1 / Skeet) bzw. Deckung':'Entschieden durch Deckung (letzte, dann vorletzte Serie …)'}" style="color:var(--label3);font-size:11px"> ⇣</span>` : '';
+const rankHTML = r => r==null ? '–' : `<span class="rank ${r<=3?'medal'+r:''}">${r}.</span>`;
+
+/* ================= Teilnehmer ================= */
+let pSearch = '';
+function renderParticipants(){
+  const v = $('#view');
+  const list = [...S.participants].sort((a,b)=>a.startNo-b.startNo)
+    .filter(p=>!pSearch || (fullName(p)+' '+p.startNo+' '+akLabel(p)).toLowerCase().includes(pSearch.toLowerCase()));
+  const dups=duplicateNames();
+  const dupOf = p => { const g=dups.get(nameKey(p)); return g ? g.filter(x=>x!==p) : null; };
+  const dupCount=[...dups.values()].reduce((a,g)=>a+g.length,0);
+  v.innerHTML = `${header('Teilnehmer', `${S.participants.length} Schützen · Sportjahr ${S.sportYear} · ${esc(S.discipline)} ${modeLabel()}`)}
+  <div class="section-h"><span>Neuer Teilnehmer</span></div>
+  <form class="card" id="addForm" autocomplete="off" novalidate>
+    <div class="addgrid">
+      <input id="fFirst" placeholder="Vorname" enterkeyhint="done" aria-required="true">
+      <input id="fLast" placeholder="Nachname" enterkeyhint="done" aria-required="true">
+      <input id="fYear" placeholder="Jahrgang (optional)" inputmode="numeric" maxlength="4" enterkeyhint="done">
+    </div>
+    <div class="addfoot">
+      ${segHTML('gender',[['m','männlich'],['w','weiblich']], addGender)}
+      <span class="muted" id="akPreview" style="font-size:13px;color:var(--label2)"></span>
+      <button class="btn small" type="submit">＋ Hinzufügen</button>
+    </div>
+  </form>
+  <div class="section-f">Ohne Jahrgang wird automatisch „Herren I / Damen I“ zugeordnet (bzw. die nächste aktive Klasse). Startnummern werden fortlaufend vergeben. <b>Enter</b> in Vorname, Nachname oder Jahrgang übernimmt den Teilnehmer sofort.</div>
+  ${dups.size?`<div class="dupwarn"><b>Doppelte Namen:</b> ${[...dups.values()].map(g=>`${esc(fullName(g[0]))} (Startnr. ${g.map(x=>x.startNo).sort((a,b)=>a-b).join(', ')})`).join(' · ')} – ${dupCount} Einträge sind rot markiert.</div>`:''}
+  <div class="section-h"><span>Teilnehmerliste</span>${S.participants.length?`<button class="btn tinted small" id="btnRenum">Startnr. neu vergeben</button>`:''}</div>
+  ${S.participants.length>5?`<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pSearch" placeholder="Suchen" value="${esc(pSearch)}"></div>`:''}
+  <div class="card">
+    ${list.length? list.map(p=>`
+      <div class="row tap ${dupOf(p)?'dup':''}" data-edit="${p.id}" ${dupOf(p)?`title="Name doppelt – ebenfalls Startnr. ${dupOf(p).map(x=>x.startNo).join(', ')}"`:''}>
+        <span class="badge">${p.startNo}</span>
+        <div class="grow"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(fullName(p))}</div>
+          <div class="muted" style="font-size:13px">${p.birthYear?'Jg. '+p.birthYear:'ohne Jahrgang'}${squadOf(p.id)?' · Rotte '+squadOf(p.id).number:''}</div></div>
+        ${hsHTML(p)}<span class="pill ${p.akOverride?'override':''}" title="${p.akOverride?'manuell gesetzt':'automatisch'}">${esc(akLabel(p))}</span>
+        ${useGroups()&&S.groups[p.id]?grpHTML(S.groups[p.id]):''}
+        <span class="chev">›</span>
+      </div>`).join('')
+    : `<div class="empty">${S.participants.length?'Keine Treffer.':'Noch keine Teilnehmer erfasst.'}</div>`}
+  </div>`;
+  const f=$('#addForm');
+  const upd=()=>{ const y=parseInt($('#fYear').value); const tmp={birthYear: (y>1900&&y<3000)?y:null, gender:addGender}; const ak=akAuto(tmp); $('#akPreview').textContent='→ '+akDef(ak)[addGender]+(ak!==akNatural(tmp)?' (Hochstarter)':''); };
+  $('#fYear').oninput=upd; upd();
+  bindSeg(f, 'gender', val=>{ addGender=val; upd(); });
+  /* Enter in Vorname, Nachname oder Jahrgang übernimmt den Teilnehmer.
+     Vorname und Nachname sind Pflicht, der Jahrgang darf leer bleiben. */
+  const fields=['#fFirst','#fLast','#fYear'].map(id=>$(id));
+  fields.forEach(inp=>{
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); f.requestSubmit(); } });
+    inp.addEventListener('input',()=>inp.classList.remove('bad'));
+  });
+  f.onsubmit = e=>{
+    e.preventDefault();
+    const first=$('#fFirst').value.trim(), last=$('#fLast').value.trim(), yr=$('#fYear').value.trim();
+    fields.forEach(i=>i.classList.remove('bad'));
+    const missing=[[first,'#fFirst','Vorname'],[last,'#fLast','Nachname']].filter(([v])=>!v);
+    if(missing.length){
+      missing.forEach(([,id])=>$(id).classList.add('bad'));
+      toast(`Bitte ${missing.map(m=>m[2]).join(' und ')} eingeben`, true);
+      $(missing[0][1]).focus();
+      return;
+    }
+    let by=null;
+    if(yr){ by=/^\d{4}$/.test(yr)?parseInt(yr,10):NaN; if(!(by>=1900 && by<=S.sportYear)){ $('#fYear').classList.add('bad'); $('#fYear').focus(); toast(`Ungültiger Jahrgang – vierstellig, 1900 bis ${S.sportYear}, oder leer lassen`, true); return; } }
+    const p={id:uid(), startNo:S.nextStart++, first, last, birthYear:by, gender:addGender, akOverride:null};
+    const twin=S.participants.find(x=>nameKey(x)===nameKey(p));
+    S.participants.push(p); save();
+    if(twin) toast(`Achtung: ${fullName(p)} ist bereits mit Startnr. ${twin.startNo} eingetragen`, true);
+    else toast(`#${p.startNo} ${fullName(p)} → ${akLabel(p)}`);
+    renderParticipants(); $('#fFirst').focus();
+  };
+  $$('[data-edit]').forEach(r=>r.onclick=()=>openEdit(r.dataset.edit));
+  const s=$('#pSearch'); if(s){ s.oninput=()=>{ pSearch=s.value; const pos=s.selectionStart; renderParticipants(); const n=$('#pSearch'); n.focus(); n.setSelectionRange(pos,pos);} }
+  const rn=$('#btnRenum'); if(rn) rn.onclick=async()=>{
+    if(!await ask('Startnummern lückenlos neu vergeben? Die Reihenfolge bleibt erhalten.','Neu vergeben',false)) return;
+    [...S.participants].sort((a,b)=>a.startNo-b.startNo).forEach((p,i)=>p.startNo=i+1);
+    S.nextStart=S.participants.length+1; save(); renderParticipants(); toast('Startnummern neu vergeben');
+  };
+}
+let addGender='m';
+function bindSeg(root, name, fn){
+  const seg=$(`[data-seg="${name}"]`, root); if(!seg) return;
+  seg.querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.preventDefault(); seg.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); fn(b.dataset.v); });
+}
+
+/* ================= Sheet (Modal) ================= */
+function openSheet(title, bodyHTML, onDone, doneLabel='Fertig'){
+  const bd=document.createElement('div'); bd.className='backdrop';
+  bd.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="shead"><button data-a="cancel">Abbrechen</button><div class="t">${title}</div><button class="done" data-a="done">${doneLabel}</button></div>${bodyHTML}</div>`;
+  document.body.appendChild(bd); requestAnimationFrame(()=>bd.classList.add('show'));
+  const close=()=>{ bd.classList.remove('show'); setTimeout(()=>bd.remove(),300); document.removeEventListener('keydown',key); };
+  const key=e=>{ if(e.key==='Escape') close(); };
+  document.addEventListener('keydown',key);
+  bd.addEventListener('click',e=>{ if(e.target===bd) close(); });
+  $('[data-a=cancel]',bd).onclick=close;
+  $('[data-a=done]',bd).onclick=()=>{ if(onDone(bd)!==false) close(); };
+  return {el:bd, close};
+}
+function openEdit(id){
+  const p=pById(id); if(!p) return;
+  const opts = AK_DEFAULT.filter(a=>akOn(a.key)||p.akOverride===a.key).map(a=>`<option value="${a.key}" ${p.akOverride===a.key?'selected':''}>${a.m} / ${a.w}${a.key!==akNatural(p)?' (Hochstarter)':''}</option>`).join('');
+  const sh=openSheet(`Startnr. ${p.startNo}`, `
+    <div class="section-h">Name</div>
+    <div class="card">
+      <div class="row"><span style="width:110px">Vorname</span><input class="field r" id="eFirst" value="${esc(p.first)}"></div>
+      <div class="row"><span style="width:110px">Nachname</span><input class="field r" id="eLast" value="${esc(p.last)}"></div>
+      <div class="row"><span style="width:110px">Jahrgang</span><input class="field r" id="eYear" inputmode="numeric" maxlength="4" placeholder="optional" value="${p.birthYear||''}"></div>
+      <div class="row"><span class="grow">Geschlecht</span>${segHTML('egender',[['m','männlich'],['w','weiblich']],p.gender)}</div>
+      <div class="row"><span style="width:110px">Startnummer</span><input class="field r" id="eStart" inputmode="numeric" value="${p.startNo}"></div>
+    </div>
+    <div class="section-h">Altersklasse</div>
+    <div class="card">
+      <div class="row"><span class="grow">Klasse</span><select id="eAk"><option value="">Automatisch (${esc(akDef(akAuto(p))[p.gender])}${akAuto(p)!==akNatural(p)?', Hochstarter':''})</option>${opts}</select></div>
+      ${useGroups()?`<div class="row"><span class="grow">Leistungsklasse</span>${pickHTML('egrp',[['','–'],...grpList().map(g=>[g,g])],S.groups[p.id]||'')}</div>`:''}
+    </div>
+    <div class="section-f">Die automatische Zuordnung richtet sich nach Sportjahr ${S.sportYear} − Jahrgang. Eine manuelle Klasse überschreibt die Automatik.</div>
+    <div class="btns" style="margin-top:24px"><button class="btn danger" id="eDel" style="width:100%">Teilnehmer löschen</button></div>`,
+  bd=>{
+    const first=$('#eFirst',bd).value.trim(), last=$('#eLast',bd).value.trim(), yr=$('#eYear',bd).value.trim(), st=parseInt($('#eStart',bd).value,10);
+    let by=null; if(yr){ by=parseInt(yr,10); if(!(by>=1900&&by<=S.sportYear)){ toast('Ungültiger Jahrgang',true); return false; } }
+    if(!(st>0)){ toast('Ungültige Startnummer',true); return false; }
+    if(S.participants.some(x=>x!==p && x.startNo===st)){ toast(`Startnummer ${st} ist bereits vergeben`,true); return false; }
+    Object.assign(p,{first,last,birthYear:by,gender:eg,akOverride:$('#eAk',bd).value||null,startNo:st});
+    S.nextStart=Math.max(S.nextStart, st+1);
+    if(egrp) S.groups[p.id]=egrp; else delete S.groups[p.id];
+    save(); render();
+  });
+  let eg=p.gender, egrp=S.groups[p.id]||'';
+  bindSeg(sh.el,'egender',v=>eg=v); bindPick(sh.el,'egrp',v=>egrp=v);
+  $('#eDel',sh.el).onclick=async()=>{
+    if(!await ask(`${fullName(p)} wirklich löschen? Ergebnisse gehen verloren.`,'Löschen')) return;
+    S.participants=S.participants.filter(x=>x!==p); delete S.scores[p.id]; if(S.scores2) delete S.scores2[p.id]; if(S.so) delete S.so[p.id]; delete S.groups[p.id]; cleanSquads(); save(); sh.close(); render();
+  };
+}
+
+/* ================= Rotten ================= */
+let selChip=null;
+/* pos: Start-Position in der Rotte (1–6), nur bei Schützen in einer Rotte */
+function chipHTML(p, color, pos){
+  return `<div class="chip ${selChip===p.id?'sel':''}" data-pid="${p.id}" style="${color?`--c:${color}`:''}">
+    ${pos?`<span class="pos" title="Start-Position ${pos}">${pos}</span>`:''}<span class="badge">${p.startNo}</span><span class="nm">${esc(fullName(p))}</span><span class="ak">${esc(akLabel(p))}</span></div>`;
+}
+function renderSquads(){
+  cleanSquads(); ensureSquads(); save();
+  const v=$('#view');
+  const unassigned = S.participants.filter(p=>!squadOf(p.id)).sort((a,b)=>a.startNo-b.startNo);
+  const squads=S.squads;                       // Reihenfolge per Drag & Drop festgelegt
+  v.innerHTML = `${header('Rotten', `${S.squads.filter(s=>s.members.length).length} belegte Rotten · max. ${MAX_SQUAD} Schützen je Rotte`)}
+    <div class="btns">
+      <button class="btn tinted small" id="sqAdd">＋ Rotte</button>
+      <button class="btn tinted small" id="sqAuto" ${unassigned.length?'':'disabled'}>Automatisch auffüllen</button>
+      <button class="btn gray small" id="sqTidy">Leere Rotten entfernen</button>
+      <button class="btn danger small" id="sqReset">Alle auflösen</button>
+    </div>
+    <div class="section-h"><span>Ohne Rotte (${unassigned.length})</span></div>
+    <div class="card pool" data-drop="pool">${unassigned.length? unassigned.map(p=>chipHTML(p)).join('') : `<span class="muted" style="color:var(--label2);font-size:15px;padding:8px">${S.participants.length?'Alle Schützen sind eingeteilt.':'Bitte zuerst Teilnehmer erfassen.'}</span>`}</div>
+    <div class="section-f">Schützen per Drag &amp; Drop in eine Rotte ziehen – oder antippen und danach die Ziel-Rotte antippen. Rottennummern sind direkt änderbar. Die Reihenfolge der Rotten änderst du über den Griff ⠿ im Kopf einer Rotte.</div>
+    <div class="squads">${squads.map(s=>{
+      const full=s.members.length>=MAX_SQUAD;
+      return `<div class="squad" data-drop="${s.id}" data-box="squads:${s.id}" style="--c:${s.color}">
+        <div class="sh"><span class="boxgrip" title="Ziehen, um die Reihenfolge zu ändern" aria-label="Verschieben"><svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></span><span class="dot"></span><span class="lbl">Rotte</span>
+          <input class="num" data-num="${s.id}" value="${s.number}" inputmode="numeric" aria-label="Rottennummer">
+          <span class="cnt ${full?'full':''}">${s.members.length}/${MAX_SQUAD}${full?' · voll':''}</span>
+          ${s.members.length?'':`<button class="x" data-del="${s.id}" title="Rotte löschen">×</button>`}
+        </div>
+        <div class="sb">${s.members.length?`<div class="chiphead"><span class="h-pos">Pos.</span><span class="h-nr">Nr.</span><span>Name</span><span class="h-ak">Klasse</span></div>`:''}${s.members.map((id,i)=>chipHTML(pById(id), s.color, i+1)).join('')}
+          ${full?'':`<div class="slot">${s.members.length?'Hier ablegen':'Leer – hierher ziehen'}</div>`}
+        </div></div>`;}).join('')}
+    </div>`;
+  $('#sqAdd').onclick=()=>{ addSquad(); save(); renderSquads(); };
+  $('#sqTidy').onclick=()=>{ S.squads=S.squads.filter(s=>s.members.length); ensureSquads(); save(); renderSquads(); };
+  $('#sqReset').onclick=async()=>{ if(!await ask('Alle Rotten auflösen?','Auflösen')) return; S.squads=[]; ensureSquads(); save(); renderSquads(); };
+  $('#sqAuto').onclick=()=>{
+    for(const p of unassigned){
+      let s=S.squads.find(s=>s.members.length<MAX_SQUAD);
+      if(!s) s=addSquad();
+      s.members.push(p.id);
+    }
+    ensureSquads(); save(); renderSquads(); toast(`${unassigned.length} Schützen eingeteilt`);
+  };
+  $$('[data-del]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); S.squads=S.squads.filter(s=>s.id!==b.dataset.del); ensureSquads(); save(); renderSquads(); });
+  $$('[data-num]').forEach(inp=>{
+    const s=S.squads.find(x=>x.id===inp.dataset.num);
+    inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); };
+    inp.onpointerdown=e=>e.stopPropagation();
+    inp.onclick=e=>e.stopPropagation();
+    inp.onchange=()=>{
+      const n=parseInt(inp.value,10);
+      if(!(n>0)){ toast('Ungültige Rottennummer',true); inp.value=s.number; return; }
+      if(S.squads.some(x=>x!==s && x.number===n)){ toast(`Rottennummer ${n} ist bereits vergeben`,true); inp.value=s.number; inp.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:200,iterations:2}); return; }
+      s.number=n; save(); renderSquads();
+    };
+  });
+  // Tap-Fallback: Chip auswählen, dann Ziel antippen
+  $$('[data-drop]').forEach(t=>t.addEventListener('click',e=>{
+    if(e.target.closest('.chip')||e.target.closest('input')||!selChip) return;
+    const id=selChip; selChip=null; moveTo(id, t.dataset.drop, null);
+  }));
+}
+function moveTo(pid, dest, beforePid){
+  const from=squadOf(pid);
+  const target = dest==='pool' ? null : S.squads.find(s=>s.id===dest);
+  if(target && target!==from && target.members.length>=MAX_SQUAD){ toast(`Rotte ${target.number} ist voll (max. ${MAX_SQUAD})`,true); renderSquads(); return; }
+  if(from) from.members=from.members.filter(m=>m!==pid);
+  if(target){
+    let idx = beforePid ? target.members.indexOf(beforePid) : -1;
+    if(idx<0) target.members.push(pid); else target.members.splice(idx,0,pid);
+  }
+  const wasFull = target && target.members.length>=MAX_SQUAD;
+  const before=S.squads.length; ensureSquads();
+  if(wasFull && S.squads.length>before) toast(`Rotte ${target.number} ist voll – neue Rotte ${S.squads[S.squads.length-1].number} erstellt`);
+  save(); renderSquads();
+}
+/* Pointer-basiertes Drag & Drop (Maus + Touch) */
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  if(e.button>0 || e.target.closest('button,input')) return;
+  const grip=e.target.closest('.boxgrip');
+  if(grip && (S.tab==='rotten'||S.tab==='gesamt')){
+    const box=grip.closest('[data-box]'); const [list,id]=box.dataset.box.split(':');
+    drag={kind:'box', list, id, el:box, x:e.clientX, y:e.clientY, started:false, ghost:null, target:null, after:false};
+    e.preventDefault(); return;
+  }
+  if(S.tab==='rotten'){
+    const chip=e.target.closest('.chip[data-pid]'); if(!chip) return;
+    drag={kind:'p', pid:chip.dataset.pid, el:chip, x:e.clientX, y:e.clientY, started:false, ghost:null, target:null, before:null};
+  } else if(S.tab==='gesamt'){
+    const chip=e.target.closest('.chip[data-ak]'); if(!chip) return;
+    drag={kind:'ak', ak:chip.dataset.ak, from:chip.dataset.from, el:chip, x:e.clientX, y:e.clientY, started:false, ghost:null, target:null, before:null};
+  }
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  if(!drag.started){
+    if(Math.hypot(e.clientX-drag.x, e.clientY-drag.y)<6) return;
+    drag.started=true; selChip=null; selAk=null; $$('.chip.sel').forEach(c=>c.classList.remove('sel'));
+    const r=drag.el.getBoundingClientRect();
+    drag.ox=drag.x-r.left; drag.oy=drag.y-r.top;
+    drag.ghost=drag.el.cloneNode(true); drag.ghost.classList.add(drag.kind==='box'?'boxghost':'ghost'); drag.ghost.style.width=r.width+'px';
+    if(drag.kind==='box') drag.ghost.style.height=Math.min(r.height,260)+'px';
+    document.body.appendChild(drag.ghost); drag.el.classList.add('dragging');
+  }
+  e.preventDefault();
+  drag.ghost.style.left=(e.clientX-drag.ox)+'px'; drag.ghost.style.top=(e.clientY-drag.oy)+'px';
+  const under=document.elementFromPoint(e.clientX,e.clientY);
+  if(drag.kind==='box'){
+    // Ziel-Box ermitteln: links/rechts der Mitte → davor/danach einfügen
+    const tb=under&&under.closest(`[data-box^="${drag.list}:"]`);
+    $$('.box-before,.box-after').forEach(x=>x.classList.remove('box-before','box-after'));
+    drag.target=null;
+    if(tb && tb!==drag.el){ const r=tb.getBoundingClientRect(); drag.after=e.clientX>r.left+r.width/2; drag.target=tb.dataset.box.split(':')[1]; tb.classList.add(drag.after?'box-after':'box-before'); }
+    if(e.clientY<90) window.scrollBy(0,-12); else if(e.clientY>innerHeight-110) window.scrollBy(0,12);
+    return;
+  }
+  const t=under&&under.closest('[data-drop]');
+  // Einfügemarke vor einem Eintrag: Schützen in Rotten bzw. Altersklassen in Gesamttabellen
+  const bc=under && (drag.kind==='p' ? under.closest('.squad .chip[data-pid]') : under.closest('.squad .chip[data-ak]'));
+  $$('.drop-hl').forEach(x=>x!==t&&x.classList.remove('drop-hl'));
+  $$('.insert-before').forEach(x=>x!==bc&&x.classList.remove('insert-before'));
+  if(t) t.classList.add('drop-hl');
+  if(bc && bc!==drag.el) bc.classList.add('insert-before');
+  drag.target=t?t.dataset.drop:null; drag.before=(bc&&bc!==drag.el)?(bc.dataset.pid||bc.dataset.ak):null;
+  // Auto-Scroll am Rand
+  if(e.clientY<90) window.scrollBy(0,-12); else if(e.clientY>innerHeight-110) window.scrollBy(0,12);
+},{passive:false});
+function endDrag(){
+  if(!drag) return;
+  const d=drag; drag=null;
+  if(d.started){
+    d.ghost.remove(); d.el.classList.remove('dragging');
+    $$('.drop-hl,.insert-before,.box-before,.box-after').forEach(x=>x.classList.remove('drop-hl','insert-before','box-before','box-after'));
+    if(d.kind==='box'){
+      if(d.target){ const arr=S[d.list]; const from=arr.findIndex(x=>x.id===d.id); const [it]=arr.splice(from,1);
+        let to=arr.findIndex(x=>x.id===d.target); if(d.after) to++; arr.splice(to,0,it); save(); }
+      d.list==='squads' ? renderSquads() : renderTotal(); return;
+    }
+    if(d.kind==='ak'){ if(d.target) moveAk(d.ak, d.from, d.target, d.before); else renderTotal(); }
+    else if(d.target) moveTo(d.pid, d.target, d.before); else renderSquads();
+  } else if(d.kind==='box'){ /* nur Klick auf den Griff */
+  } else if(d.kind==='ak'){
+    const same = selAk && selAk.ak===d.ak && selAk.from===d.from;
+    selAk = same ? null : {ak:d.ak, from:d.from};
+    $$('.chip[data-ak]').forEach(c=>c.classList.toggle('sel', !!selAk && c.dataset.ak===selAk.ak && c.dataset.from===selAk.from));
+    if(selAk) toast(`${akShort(akDef(d.ak))} ausgewählt – Ziel-Tabelle antippen`);
+  } else {
+    selChip = selChip===d.pid ? null : d.pid;
+    $$('.chip[data-pid]').forEach(c=>c.classList.toggle('sel', c.dataset.pid===selChip));
+    if(selChip){ const p=pById(selChip); toast(`${fullName(p)} ausgewählt – Ziel antippen`); }
+  }
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',()=>{ if(drag&&drag.started){ drag.target=null; } endDrag(); });
+
+/* ================= Ergebnisse ================= */
+function resultOrder(){
+  const ps=[...S.participants];
+  if(S.sortBy==='name') return ps.sort((a,b)=>fullName(a).localeCompare(fullName(b),'de'));
+  if(S.sortBy==='start') return ps.sort((a,b)=>a.startNo-b.startNo);
+  if(S.sortBy==='group'){
+    // Gruppen A, B, C, dann ohne Klasse; innerhalb nach Zwischenergebnis (bzw. Gesamt) mit Rückwärtswertung
+    const idx = selRoundsSorted().length ? selRoundsSorted() : allRounds();
+    const rk=new Map(rankRows(ps, idx).map((r,i)=>[r.p.id,i]));
+    return ps.sort((a,b)=>(S.groups[a.id]?GRP_LETTERS.indexOf(S.groups[a.id]):99)-(S.groups[b.id]?GRP_LETTERS.indexOf(S.groups[b.id]):99) || rk.get(a.id)-rk.get(b.id));
+  }
+  // nach Rotte: Rotten-Reihenfolge, innerhalb Stand-Reihenfolge, ohne Rotte am Ende
+  const out=[]; S.squads.forEach(s=>s.members.forEach(m=>{const p=pById(m); if(p) out.push(p);}));
+  ps.filter(p=>!squadOf(p.id)).sort((a,b)=>a.startNo-b.startNo).forEach(p=>out.push(p));
+  return out;
+}
+function renderResults(){
+  const v=$('#view');
+  if(!S.participants.length){ v.innerHTML=header('Ergebnisse')+`<div class="card"><div class="empty">Noch keine Teilnehmer erfasst.</div></div>`; return; }
+  const sel=selRoundsSorted();
+  const interim = sel.length>0;
+  const order=resultOrder();
+  if(!useGroups() && S.sortBy==='group') S.sortBy='squad';
+  const hasGroups=hasGroupsNow();
+  let lastSq='__';
+  const rowsHTML = order.map(p=>{
+    let pre='';
+    if(S.sortBy==='squad'){
+      const sq=squadOf(p.id); const key=sq?sq.id:'none';
+      if(key!==lastSq){ lastSq=key; pre=`<tr class="sqrow" style="--c:${sq?sq.color:'#8e8e93'}"><td colspan="99"><span class="dot"></span>${sq?'Rotte '+sq.number:'Ohne Rotte'}</td></tr>`; }
+    } else if(S.sortBy==='group'){
+      const g=S.groups[p.id]||'none';
+      if(g!==lastSq){ lastSq=g; const n=S.participants.filter(x=>(S.groups[x.id]||'none')===g).length;
+        pre=`<tr class="sqrow" style="--c:${g==='none'?'#8e8e93':grpColor(g)}"><td colspan="99"><span class="dot"></span>${g==='none'?'Ohne Klasse':'Klasse '+g} · ${n} ${n===1?'Schütze':'Schützen'}</td></tr>`; }
+    }
+    const sq=squadOf(p.id);
+    return pre+`<tr data-row="${p.id}">
+      <td>${posHTML(p.id)}</td>
+      <td><span class="badge">${p.startNo}</span></td>
+      <td class="l name">${esc(fullName(p))}${hsHTML(p)}</td>
+      <td class="l"><span class="pill">${esc(akLabel(p))}</span></td>
+      ${S.sortBy!=='squad'?`<td>${sq?`<span class="badge" style="background:color-mix(in srgb,${sq.color} 25%,transparent)">${sq.number}</span>`:'–'}</td>`:''}
+      ${allRounds().map(i=>`<td class="${sel.includes(i)?'selcol':''}">${isJagd()
+        ? `<div class="dual"><label title="Treffer 1 (1. Schuss)">T1 <input class="sc${overMsg(p.id,i,'1')?' over':''}" type="number" min="0" max="${maxT()}" inputmode="numeric" data-p="${p.id}" data-r="${i}" data-k="1" value="${t1(p.id,i)??''}" aria-label="Runde ${i+1} Treffer 1">${ovHTML(p.id,i,'1')}</label><label title="Treffer 2 (2. Schuss)">T2 <input class="sc t2${overMsg(p.id,i,'2')?' over':''}" type="number" min="0" max="${maxT()}" inputmode="numeric" data-p="${p.id}" data-r="${i}" data-k="2" value="${t2(p.id,i)??''}" aria-label="Runde ${i+1} Treffer 2">${ovHTML(p.id,i,'2')}</label></div>`
+        : `<input class="sc${overMsg(p.id,i,'1')?' over':''}" type="number" min="0" max="${maxT()}" inputmode="numeric" data-p="${p.id}" data-r="${i}" data-k="1" value="${t1(p.id,i)??''}" aria-label="Runde ${i+1}">${ovHTML(p.id,i,'1')}`}</td>`).join('')}
+      <td class="sum" data-sum="${p.id}"></td>
+      ${interim?`<td class="ze" data-ze="${p.id}"></td><td data-zr="${p.id}"></td>`:''}
+      <td data-grp="${p.id}">${grpHTML(S.groups[p.id])}</td>
+    </tr>`;
+  }).join('');
+  v.innerHTML = `${header('Ergebnisse', `${esc(S.discipline)} ${modeLabel()} · ${S.rounds} ${S.rounds===1?'Runde':'Runden'} à ${maxT()} Scheiben${isMixed()?` (Trap ${allRounds().filter(i=>roundDisc(i)==='Trap').length} · Skeet ${allRounds().filter(i=>roundDisc(i)==='Skeet').length}) – Disziplin je Runde über die Spaltenköpfe umschaltbar`:''}`)}
+  <div class="card">
+    <div class="ctrl">
+      <div><span class="lbl">Anzahl Runden</span>${segHTML('rounds',[1,2,3,4,5,6,7,8].map(n=>[n,n]),S.rounds)}</div>
+      <div><span class="lbl">Sortierung</span>${segHTML('sort',[['squad','Rotte'],...(useGroups()?[['group','Leistungsklasse']]:[]),['name','Teilnehmer'],['start','Startnr.']],S.sortBy)}</div>
+    </div>
+  </div>
+  <div class="section-h"><span>Zwischenergebnis &amp; Leistungsklassen</span></div>
+  <div class="card">
+    <div class="row"><div class="grow">Zwischenergebnis<div class="muted" style="font-size:13px">${sel.length?`Runden ${sel.map(i=>i+1).join(', ')} – Spalten ZE und Pl. in der Tabelle`:'Runden über die Spaltenköpfe R1…R8 in der Tabelle auswählen'}</div></div>
+      ${sel.length?`<button class="btn gray small" id="btnSelClear">Auswahl aufheben</button>`:''}</div>
+    ${useGroups()?`<div class="subhead" style="border-top:.5px solid var(--sep);margin-left:16px;padding-left:0">Altersklassen für die Klasseneinteilung</div>
+    ${akFieldsHTML(S.groupIncl,'data-akf')}
+    <div class="row" style="flex-wrap:wrap">
+      <button class="btn small" id="btnGroups" ${sel.length?'':'disabled'}>Klassen ${grpRange()} einteilen</button>
+      ${hasGroups?`<button class="btn danger small" id="btnGroupsReset">Klassen zurücksetzen</button>`:''}
+      <span class="muted" style="font-size:13px;flex-basis:100%">${hasGroups?`Eingeteilt: ${grpSummary()} – die Schützen bleiben in ihrer Klasse.`:`Einteilung in ${grpCount()} gleich große Leistungsklassen anhand des Zwischenergebnisses – ${S.participants.filter(p=>S.groupIncl[akKey(p)]!==false).length} Schützen aus den aktivierten Altersklassen.`}</span>
+    </div>`:`<div class="hint" style="border-top:.5px solid var(--sep);padding-top:10px">Keine Leistungsklassen – alle Schützen werden gemeinsam gewertet (Einstellungen → Leistungsklassen).</div>`}
+  </div>
+  ${isJagd()?`<div class="section-f"><span class="modebadge" style="margin:0 4px 0 0">jagdlich</span>Je Runde: <b>T1</b> = Treffer mit dem 1. Schuss, <b>T2</b> = Treffer mit dem 2. Schuss (zusammen max. ${maxT()}). Wertung${ptsT()===DJV_PTS?' nach DJV':''}: jede getroffene Taube = ${ptsTxt()}, egal ob mit dem 1. oder 2. Schuss.</div>`:''}
+  <div class="section-f">${isJagd()
+    ? 'Punktgleichheit (DJV IV.8): 1. mehr Treffer mit dem ersten Schuss, 2. mehr Treffer auf dem Skeetstand, 3. mehr Treffer 1 auf dem Skeetstand. Danach in Gesamt- und Altersklassentabellen die Deckung (letzte, dann vorletzte Serie usw.).' + (useGroups()?` Stechen nur in den Tabellen der Leistungsklassen ${grpRange()}.`:' Ohne Leistungsklassen gibt es kein Stechen.')
+    : `Wertung nach DSB-Sportordnung: 1 Treffer = 1 Punkt (${S.discipline==='Skeet'?'Skeet: 1 Schuss je Scheibe':S.discipline==='Trap'?'Trap: bis zu 2 Schüsse je Scheibe, Schüler 1 Schuss':'Trap: bis zu 2 Schüsse, Skeet: 1 Schuss je Scheibe'}). Zwischenergebnis: Bei Gleichstand entscheidet die spätere Serie. Gesamt- und Altersklassentabellen: bei Gleichstand entscheidet die Deckung (letzte, dann vorletzte Serie usw.). ${useGroups()?`Stechen nur in den Tabellen der Leistungsklassen ${grpRange()} (Gleichstand auf Platz 1–6).`:'Ohne Leistungsklassen gibt es kein Stechen.'}`}</div>
+  ${overList().length?`<div class="ovbanner"><span class="ovw">!</span> <b>${overList().length} ${overList().length===1?'Rundenergebnis überschreitet':'Rundenergebnisse überschreiten'} die Scheibenzahl von ${maxT()} pro Runde</b> – rot markiert. Die Werte bleiben gespeichert; bitte korrigieren. Details beim Zeigen auf das „!“.</div>`:''}
+  <div class="section-h"><span>Ergebnisse</span></div>
+  <div class="card tblwrap"><table class="t" id="resTable">
+    <thead><tr><th title="Start-Position in der Rotte">Pos.</th><th>Nr.</th><th class="l">Name</th><th class="l">Klasse</th>${S.sortBy!=='squad'?'<th>Rotte</th>':''}
+      ${allRounds().map(i=>`<th class="${sel.includes(i)?'selcol':''}"><button class="rh ${sel.includes(i)?'on':''}" data-rh="${i}" title="Für Zwischenergebnis auswählen">R${i+1}${sel.includes(i)?' ✓':''}</button>${isMixed()?`<button class="rd ${roundDisc(i)}" data-rd="${i}" title="Disziplin dieser Runde umschalten">${roundDisc(i)}</button>`:''}</th>`).join('')}
+      <th>Ges.</th>${interim?'<th style="color:var(--blue)">ZE</th><th>Pl.</th>':''}<th>Kl.</th></tr></thead>
+    <tbody>${rowsHTML}</tbody></table></div>`;
+  updateDerived();
+  bindSeg(v,'rounds',val=>{ S.rounds=+val; S.selRounds=S.selRounds.filter(i=>i<S.rounds); save(); renderResults(); });
+  bindSeg(v,'sort',val=>{ S.sortBy=val; save(); renderResults(); });
+  const sc=$('#btnSelClear'); if(sc) sc.onclick=()=>{ S.selRounds=[]; save(); renderResults(); };
+  $$('[data-akf]').forEach(b=>b.onclick=()=>{ const k=b.dataset.akf; S.groupIncl[k] = S.groupIncl[k]===false; save(); renderResults(); });
+  $$('[data-rd]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.rd; if(!S.roundDisc) S.roundDisc=[]; for(let k=0;k<8;k++) S.roundDisc[k]=roundDisc(k); S.roundDisc[i]= roundDisc(i)==='Trap'?'Skeet':'Trap'; save(); renderResults(); });
+  $$('[data-rh]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.rh; S.selRounds = S.selRounds.includes(i)? S.selRounds.filter(x=>x!==i) : [...S.selRounds,i]; save(); renderResults(); });
+  const bg=$('#btnGroups'); if(bg) bg.onclick=computeGroups;
+  const gr=$('#btnGroupsReset'); if(gr) gr.onclick=async()=>{ if(await ask(`Alle Leistungsklassen (${grpRange()}) entfernen?`,'Entfernen')){ S.groups={}; save(); renderResults(); } };
+  const inputs=$$('.sc', v);
+  inputs.forEach((inp,k)=>{
+    inp.oninput=()=>{
+      let raw=inp.value.trim();
+      const pid=inp.dataset.p, r=+inp.dataset.r, k=inp.dataset.k;
+      if(!S.scores2) S.scores2={};
+      const store = k==='2' ? S.scores2 : S.scores;
+      const a = store[pid] || (store[pid]=[]);
+      let n=null;
+      if(inp.validity.badInput || (raw!=='' && !/^\d+$/.test(raw))){ inp.classList.add('bad'); toast(`Ungültige Eingabe – nur ganze Zahlen von 0 bis ${maxT()}`,true); return; }
+      if(raw!==''){ n=parseInt(raw,10);
+        if(n>maxT()){ inp.classList.add('bad'); toast(`Höchstens ${maxT()} Treffer pro Runde (Scheiben pro Runde: ${maxT()})`,true); return; } }
+      if(isJagd()){
+        const other = k==='2' ? t1(pid,r) : t2(pid,r);
+        const pair=$$(`.sc[data-p="${pid}"][data-r="${r}"]`, v);
+        const oldSum=(t1(pid,r)||0)+(t2(pid,r)||0), newSum=(n||0)+(other||0);
+        // abgelehnt wird nur, was die Runde über das Maximum bringt bzw. eine schon zu hohe Runde weiter verschlechtert
+        if(newSum>maxT() && newSum>=oldSum && !(newSum===oldSum && n===(k==='2'?t2(pid,r):t1(pid,r)))){ pair.forEach(x=>x.classList.add('bad')); toast(`Treffer 1 + Treffer 2 dürfen zusammen max. ${maxT()} sein`,true); return; }
+        pair.forEach(x=>x.classList.remove('bad'));
+      }
+      inp.classList.remove('bad'); a[r]=n;
+      save(); updateDerived(); markOver(pid,r);
+    };
+    // Verlassen eines fehlerhaften Felds: letzten gültigen Wert wiederherstellen
+    inp.onchange=()=>{ if(!inp.classList.contains('bad')) return;
+      const pid=inp.dataset.p, r=+inp.dataset.r; const v=inp.dataset.k==='2'?t2(pid,r):t1(pid,r);
+      inp.value = v??''; $$(`.sc[data-p="${pid}"][data-r="${r}"]`, $('#view')).forEach(x=>x.classList.remove('bad')); };
+    inp.onkeydown=e=>{
+      if(['e','E','+','-','.',','].includes(e.key)){ e.preventDefault(); toast(`Ungültige Eingabe – nur ganze Zahlen von 0 bis ${maxT()}`,true); return; }
+      if(e.key==='Enter'){ e.preventDefault(); if(inp.classList.contains('bad')){ toast('Bitte zuerst den fehlerhaften Wert korrigieren',true); return; } const nx=inputs[k+1]; if(nx){ nx.focus(); nx.select(); } else inp.blur(); } };
+    inp.onfocus=()=>inp.select();
+  });
+}
+/* rote Markierung + „!“ eines Runden-Paars nach einer Eingabe neu setzen, Hinweis oben aktualisieren */
+function markOver(pid,r){
+  $$(`.sc[data-p="${pid}"][data-r="${r}"]`, $('#view')).forEach(inp=>{
+    const k=inp.dataset.k, m=overMsg(pid,r,k); inp.classList.toggle('over',!!m);
+    let w=inp.parentElement.querySelector(`.ovw[data-ov="${pid}:${r}:${k}"]`);
+    if(m && !w){ inp.insertAdjacentHTML('afterend', ovHTML(pid,r,k)); }
+    else if(w && !m){ w.remove(); }
+    else if(w){ w.title=m; w.setAttribute('aria-label',m); }
+  });
+  const b=$('.ovbanner'), n=overList().length;
+  if(b && !n) b.remove();
+  else if(b) b.querySelector('b').textContent=`${n} ${n===1?'Rundenergebnis überschreitet':'Rundenergebnisse überschreiten'} die Scheibenzahl von ${maxT()} pro Runde`;
+}
+const cnt = g => Object.values(S.groups).filter(x=>x===g).length;
+const grpSummary = () => grpList().map(g=>`${g} ${cnt(g)}`).join(' · ');
+function updateDerived(){
+  S.participants.forEach(p=>{ const c=$(`[data-sum="${p.id}"]`); if(c){ const sc=allRounds().map(i=>score(p.id,i)); c.textContent=sc.some(x=>x!==null)?sc.reduce((a,b)=>a+(b||0),0):'–'; } });
+  const sel=selRoundsSorted();
+  if(sel.length){
+    rankRows(S.participants, sel).forEach(r=>{
+      const z=$(`[data-ze="${r.p.id}"]`), pl=$(`[data-zr="${r.p.id}"]`);
+      if(z) z.textContent = r.has ? r.sum : '–';
+      if(pl) pl.innerHTML = rankHTML(r.rank) + tieMark(r);
+    });
+  }
+}
+async function computeGroups(){
+  const sel=selRoundsSorted(); if(!sel.length) return;
+  if(Object.keys(S.groups).length && !await ask('Es gibt bereits eine Klasseneinteilung. Neu berechnen und überschreiben?','Überschreiben')) return;
+  const eligible = S.participants.filter(p=>S.groupIncl[akKey(p)]!==false);
+  if(!eligible.length){ toast('Bitte mindestens eine Altersklasse mit Schützen aktivieren',true); return; }
+  const rows = rankRows(eligible, sel);
+  // gleichmäßig aufteilen; bei Rest erhalten die oberen Klassen je einen Schützen mehr
+  const n=rows.length, k=grpCount(), base=Math.floor(n/k), rem=n%k;
+  const bounds=[]; let acc=0; for(let g=0; g<k; g++){ acc+=base+(g<rem?1:0); bounds.push(acc); }
+  S.groups={};
+  rows.forEach((r,i)=>{ S.groups[r.p.id] = GRP_LETTERS[bounds.findIndex(b=>i<b)]; });
+  save(); renderResults();
+  toast(`Klassen eingeteilt: ${grpSummary()}`);
+}
+
+/* ================= Tabellen ================= */
+/* Feste Spaltenbreiten, damit alle Tabellen einer Seite exakt untereinander stehen.
+   Nur die Namensspalte ist variabel. opts.plWide: breite Platz-Spalte für Stechen-Hinweise. */
+function tableHTML(rows, opts={}){
+  const idx=allRounds();
+  /* Aufteilung: links Pl./Nr./Name, „Klasse“ in der Tabellenmitte, rechts Jg. … Kl. gleichmäßig
+     auf die rechte Hälfte verteilt. Prozentwerte hängen nur von der Spaltenzahl ab → alle Tabellen
+     einer Seite bleiben bündig. Mindestbreite, damit auf schmalen Bildschirmen nichts gequetscht wird. */
+  const W={pl:opts.plWide?168:76, nr:62, nameMin:190, akMin:150, colMin:isJagd()?58:46};
+  const nRight = 2 + idx.length + 1 + (opts.showGroup?1:0);          // Jg., Rotte, R1…Rn, Ges., Kl.
+  const akPct = opts.showAk ? 15 : 0, rightPct = 50 - akPct/2, colPct = (rightPct/nRight).toFixed(4);
+  const minW = Math.max(W.pl+W.nr+W.nameMin+(opts.showAk?W.akMin:0)+nRight*W.colMin,
+                        Math.ceil(nRight*W.colMin*100/rightPct), akPct?Math.ceil(W.akMin*100/akPct):0);
+  const cols=`<colgroup><col style="width:${W.pl}px"><col style="width:${W.nr}px"><col>${opts.showAk?`<col style="width:${akPct}%">`:''}${Array.from({length:nRight},()=>`<col style="width:${colPct}%">`).join('')}</colgroup>`;
+  return `<div class="tblwrap"><table class="t fixed" style="min-width:${minW}px">${cols}<thead><tr><th class="l">Pl.</th><th>Nr.</th><th class="l">Name</th>${opts.showAk?'<th>Klasse</th>':''}<th>Jg.</th><th>Rotte</th>
+    ${idx.map(i=>`<th>R${i+1}${isMixed()?`<span class="rsub ${roundDisc(i)}">${roundDisc(i)}</span>`:''}</th>`).join('')}<th>Ges.</th>${opts.showGroup?'<th>Kl.</th>':''}</tr></thead><tbody>
+    ${rows.map(r=>{ const sq=squadOf(r.p.id); return `<tr class="${r.soLost?'solost':r.soWon?'sowon':''}">
+      <td class="l" style="white-space:nowrap">${rankHTML(r.rank)}${tieMark(r)}${opts.stechen && r.shootoff && r.soGroup ? `<button class="sobtn" data-sowin="${r.p.id}" data-sogrp="${r.soGroup.join(',')}" title="${esc(fullName(r.p))} als Sieger des Stechens markieren">Sieger</button>`:''}${opts.stechen && r.soDecided && (r.soWon||r.soLost) && r.soBlock[0]===r.p.id ? `<button class="sobtn reset" data-soreset="${r.soBlock.join(',')}" title="Stechen zurücksetzen">↺</button>`:''}</td>
+      <td><span class="badge">${r.p.startNo}</span></td><td class="l name">${esc(fullName(r.p))}${hsHTML(r.p)}</td>
+      ${opts.showAk?`<td><span class="pill">${esc(akLabel(r.p))}</span></td>`:''}
+      <td>${r.p.birthYear||'–'}</td><td>${sq?`<span class="badge" style="background:color-mix(in srgb,${sq.color} 25%,transparent)">${sq.number}</span>`:'–'}</td>
+      ${r.sc.map((v,k)=>`<td>${v??'–'}${isJagd()&&v!==null?`<span class="rsub">${t1(r.p.id,k)??0} / ${t2(r.p.id,k)??0}</span>`:''}</td>`).join('')}
+      <td class="sum">${r.has?r.sum:'–'}</td>${opts.showGroup?`<td>${grpHTML(S.groups[r.p.id])}</td>`:''}</tr>`; }).join('')}
+    </tbody></table></div>`;
+}
+/* Altersklassen-Tab: je Altersklasse eine Tabelle mit Männern und Frauen.
+   Wird Männer oder Frauen abgeschaltet, wird die Klasse in zwei Tabellen geteilt
+   (eine nur Männer, eine nur Frauen); Wiedereinschalten führt sie zusammen.
+   Gespeichert in S.akSplit[key] = true (geteilt). */
+function renderClasses(){
+  const v=$('#view');
+  if(!S.akSplit) S.akSplit={};
+  const blocks=[];
+  for(const a of AK_DEFAULT){
+    const all=S.participants.filter(p=>akKey(p)===a.key);
+    if(!all.length) continue;
+    const parts = S.akSplit[a.key] ? [['m',a.m],['w',a.w]] : [['all',akShort(a)]];
+    for(const [g,label] of parts){
+      const ps = g==='all' ? all : all.filter(p=>(p.gender||'m')===g);
+      blocks.push({key:a.key, g, label, rows:rankRows(ps, allRounds(), {final:true})});
+    }
+  }
+  const togs = b => `<span class="gtogs">${[['m','Männer'],['w','Frauen']].map(([g,l])=>{ const on=b.g==='all'||b.g===g;
+      return `<button type="button" class="gtog sm ${on?'on':''}" data-akg="${b.key}" data-g="${g}" data-tg="${b.g}" aria-pressed="${on}" title="${on?l+' abschalten – eigene Tabelle':l+' wieder einschließen – Tabellen zusammenführen'}"><span class="ck">${on?'✓':''}</span>${l}</button>`; }).join('')}</span>`;
+  v.innerHTML = header('Altersklassen', `Wertung über ${S.rounds} ${S.rounds===1?'Runde':'Runden'}${isJagd()?` · jagdlich, ${ptsTxt()} je Taube (klein: Treffer 1 / Treffer 2) · Gleichstand: DJV IV.8 Treffer 1 / Skeet`:' · sportlich nach DSB, 1 Treffer = 1 Punkt'} · Gleichstand: Deckung`) + (blocks.length
+    ? blocks.map(b=>`<div class="cls-card"><div class="section-h"><span>${esc(b.label)}</span><span class="clsright">${togs(b)}<span>${b.rows.length} ${b.rows.length===1?'Schütze':'Schützen'}</span></span></div><div class="card">${b.rows.length?tableHTML(b.rows,{showAk:true,showGroup:hasGroupsNow()}):`<div class="empty">Keine ${b.g==='w'?'Frauen':'Männer'} in dieser Altersklasse.</div>`}</div></div>`).join('')
+    : `<div class="card"><div class="empty">Noch keine Teilnehmer erfasst.</div></div>`) + (blocks.length?`<div class="legend"><span><span class="hs">↑</span> Hochstarter</span><span><b>⇣</b> ${isJagd()?'entschieden nach Treffer 1 / Skeet bzw. Deckung':'entschieden durch Deckung (letzte, dann vorletzte Serie …)'}</span><span><b style="color:var(--orange)">=</b> völliger Gleichstand – Deckung laut Schießzettel</span></div>`:'');
+  $$('[data-akg]',v).forEach(btn=>btn.onclick=()=>{
+    const key=btn.dataset.akg, g=btn.dataset.g, tg=btn.dataset.tg;
+    if(tg==='all'){ S.akSplit[key]=true; toast(`${akShort(akDef(key))}: Männer und Frauen in getrennten Tabellen`); }   // abschalten → teilen
+    else if(tg===g){ toast('Mindestens Männer oder Frauen müssen aktiv sein',true); return; }                            // einziges aktives
+    else { delete S.akSplit[key]; toast(`${akShort(akDef(key))}: Tabellen zusammengeführt`); }                            // anderes einschalten → zusammenführen
+    save(); renderClasses();
+  });
+}
+/* Gesamttabellen: Altersklassen per Drag & Drop in beliebig viele Tabellen ziehen */
+let selAk=null;
+const tableById = id => S.totalTables.find(t=>t.id===id);
+/* Geschlechterfilter je Tabelle: 'all' (Standard) | 'm' | 'w' */
+const tGender = t => t.gender==='m'||t.gender==='w' ? t.gender : 'all';
+const inTable = (t,p) => t.classes.includes(akKey(p)) && (tGender(t)==='all' || (p.gender||'m')===tGender(t));
+const GENDER_TXT = {all:'Männer und Frauen', m:'nur Männer', w:'nur Frauen'};
+/* Wie bei den Rotten: leere Tabellen dürfen gelöscht werden. Automatisch angelegt wird nur,
+   wenn gar keine Tabelle mehr existiert – sonst über „＋ Tabelle“. */
+function ensureTables(){
+  if(!S.totalTables.length){
+    const used=S.totalTables.map(t=>t.color);
+    S.totalTables.push({id:mkId(), name:'Tabelle '+(S.totalTables.length+1), color:SQUAD_COLORS.find(c=>!used.includes(c))||SQUAD_COLORS[S.totalTables.length%SQUAD_COLORS.length], classes:[]});
+  }
+}
+/* before = Altersklasse, vor der eingefügt wird (null = ans Ende). Innerhalb derselben Tabelle wird
+   nur umsortiert – die Reihenfolge bestimmt die Anzeige, nicht die Wertung. */
+function moveAk(key, from, to, before=null){
+  const src = from==='pool' ? null : tableById(from);
+  const insert = (arr,k) => { const i = before ? arr.indexOf(before) : -1; if(i<0) arr.push(k); else arr.splice(i,0,k); };
+  if(to==='akpool'){ if(src){ src.classes=src.classes.filter(k=>k!==key); } }
+  else {
+    const dst=tableById(to); if(!dst) return;
+    if(dst===src){
+      if(before!==key){ dst.classes=dst.classes.filter(k=>k!==key); insert(dst.classes,key); }
+    } else {
+      if(dst.classes.includes(key)) toast(`${akShort(akDef(key))} ist in „${dst.name}“ bereits enthalten`,true);
+      else insert(dst.classes,key);
+      if(src) src.classes=src.classes.filter(k=>k!==key);
+    }
+  }
+  ensureTables(); save(); renderTotal();
+}
+function akChipHTML(a, from, color, used){
+  const t = from!=='pool' ? tableById(from) : null;   // in einer Tabelle: deren Geschlechterfilter beachten
+  const n=S.participants.filter(p=>akKey(p)===a.key && (!t || tGender(t)==='all' || (p.gender||'m')===tGender(t))).length;
+  const sel = selAk && selAk.ak===a.key && selAk.from===from;
+  return `<div class="chip akchip ${sel?'sel':''} ${used===false?'unused':''}" data-ak="${a.key}" data-from="${from}" style="${color?`--c:${color}`:''}" title="${used===false?'in keiner Tabelle':''}">
+    <span class="nm">${esc(akShort(a))}</span><span class="badge">${n}</span>${from!=='pool'?`<button class="rm" data-rmak="${a.key}" data-rmfrom="${from}" title="Aus Tabelle entfernen">×</button>`:''}</div>`;
+}
+function renderTotal(){
+  const v=$('#view');
+  ensureTables(); save();
+  const hasGroups=hasGroupsNow();
+  if(S.totalGroup!=='all' && !grpList().includes(S.totalGroup)) S.totalGroup='all';
+  const usedKeys=new Set(S.totalTables.flatMap(t=>t.classes));
+  const filled=S.totalTables.filter(t=>t.classes.length);
+  const legend = `<div class="legend"><span><span class="hs">↑</span> Hochstarter</span><span><b>⇣</b> ${isJagd()?'entschieden nach Treffer 1 / Skeet bzw. Deckung':'entschieden durch Deckung (letzte, dann vorletzte Serie …)'}</span><span><b style="color:var(--orange)">=</b> völliger Gleichstand – Deckung laut Schießzettel</span>${hasGroups?`<span><b style="color:var(--orange)">Stechen</b> nur in den Leistungsklassen: ${isJagd()?'Punkt- und Treffergleichheit (DJV IV.8)':'Gleichstand auf Platz 1–6 (DSB 3.9.1.1)'} – Sieger über „Sieger“ markieren</span><span><b style="color:var(--green)">✓</b> Stechen gewonnen</span><span><b style="color:var(--red)">rot</b> Stechen verloren</span>`:''}</div>`;
+  const groupTables = !hasGroups ? '' : `<div class="section-h" style="margin-top:30px;font-size:16px"><span>Leistungsklassen – Wertung mit Stechen</span></div>` +
+    grpList().filter(g=>S.totalGroup==='all'||S.totalGroup===g).map(g=>{
+      const ps=S.participants.filter(p=>S.groups[p.id]===g);
+      const rows=rankRows(ps, allRounds(), {final:true, shootoff:true});
+      return `<div class="cls-card"><div class="section-h"><span>${grpHTML(g)} <span style="margin-left:6px">Klasse ${g}</span></span><span>${rows.length} ${rows.length===1?'Schütze':'Schützen'}</span></div>
+        <div class="card">${rows.length?tableHTML(rows,{showAk:true,showGroup:true,stechen:true,plWide:true}):'<div class="empty">Keine Schützen in dieser Klasse.</div>'}</div></div>`;
+    }).join('');
+  v.innerHTML = header('Gesamtwertung', `${filled.length} ${filled.length===1?'Tabelle':'Tabellen'} · ${S.rounds} ${S.rounds===1?'Runde':'Runden'}${isJagd()?` · jagdlich, ${ptsTxt()} je Taube (klein: Treffer 1 / Treffer 2)`:' · sportlich nach DSB, 1 Treffer = 1 Punkt'}${hasGroups&&S.totalGroup!=='all'?' · Klasse '+S.totalGroup:''}`) + `
+  <div>
+    <div class="btns">
+      <button class="btn tinted small" id="tAdd">＋ Tabelle</button>
+      <button class="btn gray small" id="tTidy">Leere Tabellen entfernen</button>
+      <button class="btn danger small" id="tReset">Standard wiederherstellen</button>
+      ${hasGroups?`<span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:15px">Leistungsklasse ${pickHTML('tgrp',[['all','Alle'],...grpList().map(g=>[g,g])],S.totalGroup)}</span>`:''}
+    </div>
+    <div class="section-h"><span>Altersklassen</span></div>
+    <div class="card pool" data-drop="akpool">${akEnabled().map(a=>akChipHTML(a,'pool',null,usedKeys.has(a.key))).join('')}</div>
+    <div class="section-f">Altersklassen in eine Tabelle ziehen (oder antippen und dann die Tabelle antippen). Eine Klasse kann in mehreren Tabellen stehen. Zum Entfernen × antippen oder zurück in „Altersklassen“ ziehen. Die Reihenfolge der Altersklassen innerhalb einer Tabelle änderst du per Drag &amp; Drop – sie gilt für die Anzeige, die Wertung bleibt gleich. Tabellennamen sind direkt änderbar. Die Reihenfolge der Tabellen änderst du über den Griff ⠿ im Kopf einer Tabelle.</div>
+    <div class="squads">${S.totalTables.map(t=>{
+      const n=S.participants.filter(p=>inTable(t,p)).length;
+      return `<div class="squad" data-drop="${t.id}" data-box="totalTables:${t.id}" style="--c:${t.color}">
+        <div class="sh"><span class="boxgrip" title="Ziehen, um die Reihenfolge zu ändern" aria-label="Verschieben"><svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></span><span class="dot"></span><input class="tname" data-tname="${t.id}" value="${esc(t.name)}" aria-label="Tabellenname">
+          <span class="badge" title="${n} ${n===1?'Schütze':'Schützen'}">${n}</span>
+          ${S.totalTables.length>1?`<button class="x" data-tdel="${t.id}" title="Tabelle löschen">×</button>`:''}</div>
+        <div class="tgender">${[['m','Männer'],['w','Frauen']].map(([g,l])=>{ const on=tGender(t)==='all'||tGender(t)===g;
+          return `<button type="button" class="gtog ${on?'on':''}" data-gt="${t.id}" data-g="${g}" aria-pressed="${on}" title="${l} ${on?'werden angezeigt – zum Ausblenden klicken':'ausgeblendet – zum Anzeigen klicken'}"><span class="ck">${on?'✓':''}</span>${l}</button>`; }).join('')}</div>
+        <div class="sb">${t.classes.map(k=>akChipHTML(akDef(k), t.id, t.color)).join('')}
+          <div class="slot">${t.classes.length?'Weitere Altersklasse hierher ziehen':'Leer – Altersklassen hierher ziehen'}</div></div></div>`;}).join('')}
+    </div>
+  </div>
+  ${filled.length ? filled.map(t=>{
+    let ps=S.participants.filter(p=>inTable(t,p));
+    if(hasGroups && S.totalGroup!=='all') ps=ps.filter(p=>S.groups[p.id]===S.totalGroup);
+    const rows=rankRows(ps, allRounds(), {final:true});
+    const clsTxt=t.classes.filter(akOn).map(k=>akShort(akDef(k))).join(', ') + (tGender(t)!=='all' ? ' · '+GENDER_TXT[tGender(t)] : '');
+    return `<div class="cls-card"><div class="section-h"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.color};margin-right:6px"></span>${esc(t.name)}</span><span>${rows.length} ${rows.length===1?'Schütze':'Schützen'}</span></div>
+      <div class="section-f" style="margin:-2px 16px 8px">${esc(clsTxt)}</div>
+      <div class="card">${rows.length?tableHTML(rows,{showAk:true,showGroup:hasGroups,plWide:hasGroups}):'<div class="empty">Keine Schützen in dieser Auswahl.</div>'}</div></div>`;
+  }).join('') + groupTables + legend
+  : `<div class="card" style="margin-top:18px"><div class="empty">Noch keine Tabelle mit Altersklassen – bitte Altersklassen in eine Tabelle ziehen.</div></div>` + groupTables + (hasGroups?legend:'')}`;
+  $('#tAdd').onclick=()=>{ const used=S.totalTables.map(t=>t.color); S.totalTables.push({id:mkId(), name:'Tabelle '+(S.totalTables.length+1), color:SQUAD_COLORS.find(c=>!used.includes(c))||SQUAD_COLORS[0], classes:[]}); save(); renderTotal(); };
+  $('#tTidy').onclick=()=>{ S.totalTables=S.totalTables.filter(t=>t.classes.length); ensureTables(); save(); renderTotal(); };
+  $('#tReset').onclick=async()=>{ if(!await ask('Alle Gesamttabellen auf eine Tabelle mit allen Altersklassen zurücksetzen?','Zurücksetzen')) return; S.totalTables=defaultTables(); save(); renderTotal(); };
+  $$('[data-tdel]').forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const t=tableById(b.dataset.tdel); if(t.classes.length && !await ask(`Tabelle „${t.name}“ löschen?`,'Löschen')) return; S.totalTables=S.totalTables.filter(x=>x!==t); ensureTables(); save(); renderTotal(); });
+  $$('[data-rmak]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); moveAk(b.dataset.rmak, b.dataset.rmfrom, 'akpool'); });
+  // Männer / Frauen unabhängig an- und abschaltbar; mindestens eins bleibt aktiv
+  $$('[data-gt]',v).forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const t=tableById(b.dataset.gt), g=b.dataset.g, other=g==='m'?'w':'m', cur=tGender(t);
+    const on={m:cur!=='w', w:cur!=='m'}; on[g]=!on[g];
+    if(!on.m && !on.w){ toast('Mindestens Männer oder Frauen müssen aktiv sein',true); return; }
+    t.gender = on.m&&on.w ? 'all' : (on.m ? 'm' : 'w'); save(); renderTotal();
+  });
+  $$('[data-tname]').forEach(inp=>{
+    inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); };
+    inp.onclick=e=>e.stopPropagation();
+    inp.onchange=()=>{ const t=tableById(inp.dataset.tname); const nm=inp.value.trim(); if(!nm){ inp.value=t.name; return; } t.name=nm; save(); renderTotal(); };
+  });
+  $$('[data-drop]', v).forEach(t=>t.addEventListener('click',e=>{
+    if(e.target.closest('.chip')||e.target.closest('input')||e.target.closest('button')||!selAk) return;
+    const s2=selAk; selAk=null; moveAk(s2.ak, s2.from, t.dataset.drop);
+  }));
+  bindPick(v,'tgrp',val=>{ S.totalGroup=val; save(); renderTotal(); });
+  $$('[data-sowin]',v).forEach(b=>b.onclick=()=>{
+    if(!S.so) S.so={};
+    const win=b.dataset.sowin;
+    b.dataset.sogrp.split(',').filter(id=>id!==win).forEach(id=>{ S.so[id]=(S.so[id]||0)-1; });
+    save(); renderTotal(); toast(`${fullName(pById(win))} gewinnt das Stechen`);
+  });
+  $$('[data-soreset]',v).forEach(b=>b.onclick=async()=>{
+    if(!await ask('Ergebnis dieses Stechens zurücksetzen?','Zurücksetzen')) return;
+    b.dataset.soreset.split(',').forEach(id=>{ if(S.so) delete S.so[id]; }); save(); renderTotal();
+  });
+}
+
+/* ================= Einstellungen ================= */
+function openSettings(){
+  let th=S.theme;
+  const sh=openSheet('Einstellungen', `
+    <div class="section-h">Turnier</div>
+    <div class="card">
+      <div class="row"><span style="width:120px">Name</span><input class="field r" id="sName" placeholder="z. B. Vereinsmeisterschaft" value="${esc(S.name)}"></div>
+      <div class="row"><span class="grow">Disziplin</span>${segHTML('sdisc',[['Trap','Trap'],['Skeet','Skeet'],['Mixed','Mixed']],S.discipline)}</div>
+      <div class="row"><span class="grow">Wertung</span>${segHTML('smode',[['sportlich','sportlich'],['jagdlich','jagdlich']],S.mode)}</div>
+      <div class="row"><span class="grow">Scheiben pro Runde</span><input class="field r" style="width:60px" id="sTargets" inputmode="numeric" value="${maxT()}"></div>
+      <div class="row jagdopt" style="${S.mode==='jagdlich'?'':'display:none'}"><span class="grow">Punkte je Taube</span>${segHTML('spts',[['5','5 Punkte (DJV)'],['1','1 Punkt']],String(ptsT()))}</div>
+      <div class="row jagdopt" style="${S.mode==='jagdlich'?'':'display:none'}"><span class="grow muted" style="font-size:14px;color:var(--label2)" id="sPtsInfo"></span></div>
+      <div class="row"><span style="width:120px">Sportjahr</span><input class="field r" id="sYear" inputmode="numeric" value="${S.sportYear}"></div>
+    </div>
+    <div class="section-f">Jagdlich: Pro Runde werden zusätzlich die Treffer mit dem 2. Schuss („Treffer 2“) erfasst; Wertung nach DJV-Schießvorschrift. Die Altersklasse ergibt sich aus Sportjahr − Geburtsjahr.</div>
+    <div class="section-h">Leistungsklassen</div>
+    <div class="card">
+      <div class="row"><span class="grow">Anzahl der Klassen<div class="muted" id="sGrpPrev" style="font-size:13px"></div></span>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="weniger">−</button><input id="sGrpCount" inputmode="numeric" value="${grpCount()}" aria-label="Anzahl Leistungsklassen"><button type="button" data-step="1" aria-label="mehr">+</button></div></div>
+    </div>
+    <div class="section-f">Standard: 3 Klassen (A, B, C), höchstens 26 (A–Z). Bei 1 gibt es keine Einteilung – alle Schützen werden gemeinsam gewertet, die Klassen-Bedienelemente werden ausgeblendet.</div>
+    <div class="section-h">Darstellung</div>
+    <div class="card"><div class="row"><span class="grow">Erscheinungsbild</span>${segHTML('stheme',[['auto','System'],['light','Hell'],['dark','Dunkel']],S.theme)}</div></div>
+    <div class="section-h">Altersklassen Flinte</div>
+    <div class="card">${AK_DEFAULT.map(a=>`<div class="row akrow">
+        <span class="grow">${esc(akShort(a))}<div class="muted" style="font-size:13px" data-akrange="${a.key}"></div></span>
+        ${a.max<999?`<span class="muted" style="font-size:13px">bis</span><input class="field r" style="width:56px" data-akmax="${a.key}" inputmode="numeric" value="${S.akMax[a.key]}">`:''}
+        ${switchHTML(`data-akon="${a.key}"`, akOn(a.key))}</div>`).join('')}</div>
+    <div class="section-f">Alter = Sportjahr − Jahrgang. Ist eine Altersklasse ausgeschaltet, starten ihre Schützen automatisch in der nächsten aktiven Klasse Richtung Herren/Damen I und gelten als <b>Hochstarter</b> <span class="hs">↑</span>. Ist Herren/Damen I ebenfalls aus, geht es mit der nächsten aktiven Klasse weiter. Mindestens eine Altersklasse muss aktiv sein.</div>
+    <div class="section-h">Daten</div>
+    <div class="card">
+      <div class="row tap" id="sExport"><span class="grow" style="color:var(--blue)">Turnier exportieren (JSON)</span></div>
+      <div class="row tap" id="sCsv"><span class="grow" style="color:var(--blue)">Gesamtergebnis als CSV</span></div>
+      <div class="row tap" id="sImport"><span class="grow" style="color:var(--blue)">Turnier importieren…</span></div>
+      <div class="row tap" id="sDemo"><span class="grow" style="color:var(--blue)">Beispieldaten laden</span></div>
+      <div class="row tap" id="sReset"><span class="grow" style="color:var(--red)">Neues Turnier (alles löschen)</span></div>
+    </div>
+    <div class="section-f">Alle Daten werden lokal im Browser gespeichert.</div>`,
+  bd=>{
+    S.name=$('#sName',bd).value.trim();
+    const y=parseInt($('#sYear',bd).value,10); if(y>1900&&y<3000) S.sportYear=y;
+    const mx={}; let ok=true, prev=-1;
+    $$('[data-akmax]',bd).forEach(i=>{ const n=parseInt(i.value,10); if(!(n>prev)) ok=false; prev=n; mx[i.dataset.akmax]=n; });
+    if(!ok){ toast('Altersgrenzen müssen aufsteigend sein',true); return false; }
+    const tg=parseInt($('#sTargets',bd).value,10);
+    if(!(tg>=1 && tg<=50)){ toast('Ungültige Scheibenanzahl (1–50)',true); return false; }
+    S.targets=tg; S.djvPts = ptsSel==='1' ? 1 : 5;
+    const gc=parseInt($('#sGrpCount',bd).value,10);
+    if(!(gc>=1 && gc<=26)){ toast('Anzahl der Leistungsklassen: 1 bis 26',true); return false; }
+    if(gc!==grpCount() && Object.keys(S.groups).length && !grpConfirmed){
+      ask(`Die Anzahl der Leistungsklassen ändert sich von ${grpCount()} auf ${gc}. Die bestehende Klasseneinteilung und die Stechen-Ergebnisse werden dabei zurückgesetzt.`,'Ändern')
+        .then(ok=>{ if(ok){ grpConfirmed=true; $('[data-a=done]',bd).click(); } });
+      return false;
+    }
+    if(gc!==grpCount()){ S.groups={}; S.so={}; S.totalGroup='all'; }
+    S.groupCount=gc;
+    S.mode=mode; if(!S.scores2) S.scores2={};
+    const on=Object.fromEntries(AK_DEFAULT.map(a=>[a.key, $(`[data-akon="${a.key}"]`,bd).checked]));
+    if(!Object.values(on).some(Boolean)){ toast('Mindestens eine Altersklasse muss aktiv sein',true); return false; }
+    S.akOn=on;
+    Object.assign(S.akMax,mx); S.discipline=disc; S.theme=th; applyTheme(); save(); render();
+    // Hinweis (keine Sperre): Ergebnisse, die die neue Scheibenzahl überschreiten, sind in „Ergebnisse“ rot markiert
+    const ov=overList().length;
+    if(ov) setTimeout(()=>toast(`${ov} ${ov===1?'Rundenergebnis liegt':'Rundenergebnisse liegen'} über ${maxT()} Scheiben – im Tab „Ergebnisse“ rot markiert`,true),50);
+  });
+  let disc=S.discipline, grpConfirmed=false;
+  // Altersbereiche live anzeigen
+  const akRanges=()=>{ let prev=null; AK_DEFAULT.forEach(a=>{ const inp=$(`[data-akmax="${a.key}"]`,sh.el); const mx=inp?parseInt(inp.value,10):null;
+      const el=$(`[data-akrange="${a.key}"]`,sh.el); el.textContent = prev===null ? `bis ${mx} Jahre` : (mx==null ? `${prev+1} Jahre und älter` : `${prev+1} bis ${mx} Jahre`); prev=mx; }); };
+  $$('[data-akmax]',sh.el).forEach(i=>i.oninput=akRanges); akRanges();
+  bindSeg(sh.el,'sdisc',v=>disc=v);
+  const gcIn=$('#sGrpCount',sh.el);
+  const gcPrev=()=>{ const n=Math.min(26,Math.max(1,parseInt(gcIn.value,10)||1)); $('#sGrpPrev',sh.el).textContent = n===1 ? 'keine Einteilung (Alle)' : (n<=6 ? GRP_LETTERS.slice(0,n).join(', ') : `A bis ${GRP_LETTERS[n-1]}`); };
+  gcIn.oninput=gcPrev; gcPrev();
+  $$('[data-step]',sh.el).forEach(b=>b.onclick=()=>{ gcIn.value=Math.min(26,Math.max(1,(parseInt(gcIn.value,10)||1)+(+b.dataset.step))); gcPrev(); });
+  let mode=S.mode;
+  bindSeg(sh.el,'smode',v=>{ mode=v; $$('.jagdopt',sh.el).forEach(r=>r.style.display = v==='jagdlich'?'':'none'); $('#sTargets',sh.el).value = v==='jagdlich'?15:25; });
+  let ptsSel=String(ptsT());
+  const ptsInfo=()=>{ $('#sPtsInfo',sh.el).textContent = ptsSel==='1'
+      ? 'Jede getroffene Taube = 1 Punkt (1. oder 2. Schuss). Gleichstand weiter nach DJV IV.8 (Treffer 1, Skeet).'
+      : 'DJV-Wertung: 1 Wurftaube = 5 Punkte (1. oder 2. Schuss), Serie Trap/Skeet = 15 Tauben, Gleichstand nach IV.8.'; };
+  bindSeg(sh.el,'spts',v=>{ ptsSel=v; ptsInfo(); }); ptsInfo();
+  bindSeg(sh.el,'stheme',v=>{ th=v; S.theme=v; applyTheme(); });
+  $('#sExport',sh.el).onclick=()=>download(`turnier-${(S.name||'export').replace(/\W+/g,'_')}.json`, JSON.stringify(S,null,2),'application/json');
+  $('#sCsv',sh.el).onclick=()=>{
+    const rows=rankRows(S.participants, allRounds(), {final:true});
+    const J=isJagd();
+    const head=['Platz','Startnr','Nachname','Vorname','Jahrgang','Altersklasse','Hochstarter','Rotte',...allRounds().flatMap(i=>{ const n='R'+(i+1)+(isMixed()?' '+roundDisc(i):''); return J?[n+' T1',n+' T2',n]:[n]; }),'Gesamt','Klasse'];
+    const lines=[head, ...rows.map(r=>[r.rank??'',r.p.startNo,r.p.last,r.p.first,r.p.birthYear||'',akLabel(r.p),isHoch(r.p)?'ja':'',squadOf(r.p.id)?.number??'',...r.sc.flatMap((x,k)=>J?[t1(r.p.id,k)??'',t2(r.p.id,k)??'',x??'']:[x??'']),r.has?r.sum:'',S.groups[r.p.id]||''])];
+    download('ergebnis.csv','﻿'+lines.map(l=>l.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\r\n'),'text/csv');
+  };
+  $('#sImport',sh.el).onclick=()=>$('#fileImport').click();
+  $('#sDemo',sh.el).onclick=async()=>{ if(S.participants.length && !await ask('Aktuelle Daten durch Beispieldaten ersetzen?','Ersetzen')) return; loadDemo(); sh.close(); };
+  $('#sReset',sh.el).onclick=async()=>{ if(!await ask('Wirklich alle Turnierdaten löschen?','Alles löschen')) return; const t=S.theme; S=defaultState(); S.theme=t; save(); sh.close(); render(); };
+}
+function download(name, data, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+$('#fileImport').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(t=>{ const d=JSON.parse(t); if(!Array.isArray(d.participants)) throw 0; S=Object.assign(defaultState(), migrate(d)); save(); applyTheme(); $$('.backdrop').forEach(b=>b.remove()); render(); toast('Turnier importiert'); })
+   .catch(()=>toast('Datei konnte nicht gelesen werden',true));
+  e.target.value='';
+};
+function loadDemo(){
+  const t=S.theme, md=S.mode, tg=S.targets, ds=S.discipline, tt=S.totalTables; S=defaultState(); Object.assign(S,{theme:t,mode:md,targets:tg,discipline:ds,totalTables:tt}); S.name='Vereinsmeisterschaft'; S.tab='teilnehmer';
+  const names=[['Lukas','Becker',2013,'m'],['Mia','Schulz',2011,'w'],['Jonas','Wagner',2009,'m'],['Lea','Hoffmann',2008,'w'],['Felix','Koch',2007,'m'],
+    ['Thomas','Müller',1985,'m'],['Sabine','Fischer',1979,'w'],['Michael','Weber',1972,'m'],['Andreas','Meyer',1968,'m'],['Petra','Schmidt',1965,'w'],
+    ['Klaus','Schneider',1958,'m'],['Jürgen','Wolf',1950,'m'],['Hans','Neumann',1948,'m'],['Stefan','Braun',null,'m'],['Markus','Zimmermann',1990,'m'],
+    ['Julia','Krüger',1996,'w'],['Peter','Hartmann',1962,'m'],['Frank','Lange',1975,'m']];
+  names.forEach(([first,last,by,g])=>S.participants.push({id:uid(),startNo:S.nextStart++,first,last,birthYear:by,gender:g,akOverride:null}));
+  S.participants.forEach((p,i)=>{ const sq = S.squads[Math.floor(i/6)] || addSquad(); sq.members.push(p.id); const M=maxT(); S.scores[p.id]=Array.from({length:5},()=>Math.max(0,Math.min(M,Math.round(M*0.72+(Math.random()-.5)*M*0.4)))); S.scores2[p.id]=S.scores[p.id].map(a=>Math.min(M-a, Math.floor(Math.random()*Math.max(1,(M-a)*0.7)))); });
+  ensureSquads(); save(); render(); toast('Beispieldaten geladen');
+}
+
+/* ================= Start ================= */
+applyTheme(); render();
+</script>
+</body>
+</html>

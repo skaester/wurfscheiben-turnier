@@ -1,0 +1,63 @@
+// Wurfscheiben-Turnier-Manager – Tauri-Hülle: lädt die eingebettete index.html in der System-WebView
+// (Windows: WebView2, macOS: WKWebView, Linux: WebKitGTK). Turnierdaten = localStorage der WebView.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_dialog::DialogExt;
+
+const INIT_JS: &str = include_str!("init.js");
+
+/// Export speichern: nativer „Speichern unter“-Dialog, Startordner „Dokumente“.
+/// Rückgabe: gespeicherter Pfad oder None (abgebrochen).
+#[tauri::command]
+async fn save_file(app: tauri::AppHandle, name: String, data: Vec<u8>) -> Result<Option<String>, String> {
+    // Automatischer Test: Zielordner per Umgebungsvariable, ohne Dialog
+    if let Ok(dir) = std::env::var("TURNIER_EXPORT_DIR") {
+        let path = std::path::Path::new(&dir).join(&name);
+        std::fs::write(&path, data).map_err(|e| e.to_string())?;
+        return Ok(Some(path.display().to_string()));
+    }
+    let csv = name.to_lowercase().ends_with(".csv");
+    let mut dlg = app
+        .dialog()
+        .file()
+        .set_title(if csv { "Ergebnis als CSV speichern" } else { "Turnier exportieren" })
+        .set_file_name(&name);
+    dlg = if csv { dlg.add_filter("CSV-Datei", &["csv"]) } else { dlg.add_filter("Turnierdatei", &["json"]) };
+    if let Ok(dir) = app.path().document_dir() {
+        dlg = dlg.set_directory(dir);
+    }
+    match dlg.blocking_save_file() {
+        Some(p) => {
+            let path = p.into_path().map_err(|e| e.to_string())?;
+            std::fs::write(&path, data).map_err(|e| e.to_string())?;
+            Ok(Some(path.display().to_string()))
+        }
+        None => Ok(None),
+    }
+}
+
+fn main() {
+    tauri::Builder::default()
+        // Nur eine Instanz: ein zweiter Start holt das vorhandene Fenster nach vorne
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![save_file])
+        .setup(|app| {
+            let title = app.config().product_name.clone().unwrap_or_else(|| "Wurfscheiben-Turnier-Manager".into());
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+                .title(title)
+                .inner_size(1360.0, 900.0)
+                .min_inner_size(400.0, 500.0)
+                .initialization_script(INIT_JS)
+                .build()?;
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("Fehler beim Start der Anwendung");
+}

@@ -1,0 +1,35 @@
+Wurfscheiben-Turnier-Manager – Turnierauswertung Skeet & Trap · Variante Plasma4Win (KDE-Plasma-Design, Windows 11, 64 Bit)
+===========================================================================================================================
+
+Starten
+-------
+1. Den ganzen Ordner "Wurfscheiben-Turnier-Manager-Plasma4Win" an einen beliebigen Ort
+   entpacken, z. B. nach C:\Programme-Portable\ oder auf einen USB-Stick.
+   Wichtig: Die EXE braucht die anderen Dateien im Ordner – nicht einzeln kopieren.
+2. "Wurfscheiben-Turnier-Manager.exe" doppelt anklicken.
+3. Beim ersten Start zeigt Windows evtl. "Der Computer wurde durch Windows
+   geschützt", weil das Programm nicht digital signiert ist.
+   -> "Weitere Informationen" -> "Trotzdem ausführen".
+
+Tipp: Rechtsklick auf die EXE -> "Weitere Optionen anzeigen" ->
+"Senden an" -> "Desktop (Verknüpfung erstellen)".
+
+Daten
+-----
+Die Turnierdaten werden automatisch gespeichert unter:
+  %APPDATA%\Plasma4Win
+(Daten einer früheren Version "Wurfscheiben-Turnier" werden beim ersten Start
+ automatisch übernommen.)
+(Menü mit Alt-Taste einblenden -> Hilfe -> "Speicherort der Daten anzeigen")
+
+Sicherung / Übertragen auf einen anderen PC:
+  Einstellungen (Zahnrad) -> "Turnier exportieren (JSON)" bzw. "Turnier importieren …"
+Turniere aus der Browser-Version (index.html) lassen sich ebenso per Export/Import übernehmen.
+
+Bedienung
+---------
+Wie die Browser-Version. Zusätzlich:
+  Strg+P        Drucken
+  Strg+Plus/-   Vergrößern / Verkleinern, Strg+0 Originalgröße
+  F11           Vollbild
+  Alt           Menüleiste einblenden

@@ -1,0 +1,49 @@
+Wurfscheiben-Turnier-Manager – Turnierauswertung Skeet & Trap (macOS 13 Ventura oder neuer)
+===========================================================================================
+
+Welche Datei?
+-------------
+  Apple-Chip (M1, M2, M3, M4 …):  Wurfscheiben-Turnier-Manager-Mac-AppleSilicon.zip
+  Intel-Mac:                      Wurfscheiben-Turnier-Manager-Mac-Intel.zip
+  (Apfel-Menü -> "Über diesen Mac" -> Zeile "Chip" bzw. "Prozessor")
+
+Installieren
+------------
+1. ZIP per Doppelklick entpacken.
+2. "Wurfscheiben-Turnier-Manager.app" in den Ordner "Programme" ziehen.
+
+Erster Start
+------------
+Die App ist nicht von Apple beglaubigt (keine Apple-Entwickler-ID). macOS blockiert
+deshalb den ersten Start mit dem Hinweis, dass der Entwickler nicht überprüft werden kann.
+
+  macOS 15 Sequoia / macOS 26:
+    1. App doppelt anklicken -> Hinweis mit "Fertig" schließen.
+    2. Systemeinstellungen -> Datenschutz & Sicherheit -> ganz nach unten scrollen
+       -> bei "Wurfscheiben-Turnier-Manager" wurde blockiert auf "Dennoch öffnen" klicken.
+    3. Mit dem Mac-Passwort bzw. Touch ID bestätigen.
+
+  macOS 13 Ventura / 14 Sonoma:
+    Rechtsklick (ctrl-Klick) auf die App -> "Öffnen" -> im Dialog erneut "Öffnen".
+
+  Falls macOS meldet, die App sei "beschädigt": im Terminal einmalig ausführen
+    xattr -dr com.apple.quarantine /Applications/Wurfscheiben-Turnier-Manager.app
+
+Danach startet die App ganz normal per Doppelklick, Launchpad oder Spotlight.
+
+Daten
+-----
+Die Turnierdaten werden automatisch gespeichert unter
+  ~/Library/Application Support/Wurfscheiben-Turnier
+(Menü Hilfe -> "Speicherort der Daten im Finder zeigen")
+
+Sicherung / Übertragen: Einstellungen (Zahnrad) -> "Turnier exportieren (JSON)"
+bzw. "Turnier importieren …". Turniere aus der Browser- oder Windows-Version
+lassen sich so übernehmen.
+
+Tastenkürzel
+------------
+  cmd+P           Drucken
+  cmd+Plus/Minus  Vergrößern / Verkleinern, cmd+0 Originalgröße
+  ctrl+cmd+F      Vollbild
+  cmd+Q           Beenden

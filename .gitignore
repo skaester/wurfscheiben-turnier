@@ -1,0 +1,15 @@
+# Abhängigkeiten und Build-Ausgaben (werden von build-all.sh / tauri/build-tauri.sh neu erzeugt)
+node_modules
+dist/
+target/
+tauri/src-tauri/gen/
+# Kopien der HTML-Dateien, die beim Bauen in die Programme gelegt werden
+desktop/app/index.html
+desktop-gnome/app/index.html
+desktop-mac/app/index.html
+tauri/web/index.html
+tauri/build/variant.json
+tauri/build/*.log
+# fertige Programme (zu groß für das Repository -> GitHub-Release)
+programme/
+.html-zip/

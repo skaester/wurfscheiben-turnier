@@ -1,0 +1,18 @@
+Wurfscheiben-Turnier-Manager – Tauri-Variante
+=============================================
+Gleiche Oberfläche wie die Electron-Programme (index_plasma / index_gnome / index_ios.html),
+aber mit der WebView des Betriebssystems statt eines mitgelieferten Chromium:
+  Windows: Edge WebView2 · Linux: WebKitGTK · macOS: WKWebView
+
+Aufbau
+  src-tauri/src/main.rs   Fenster, nur eine Instanz, Befehl save_file (Speichern-Dialog für Exporte)
+  src-tauri/src/init.js   lenkt Blob-Downloads der Seite (JSON/CSV-Export) auf save_file um
+  web/index.html          wird beim Bauen aus der jeweiligen Design-Variante kopiert
+  build-tauri.sh          Windows (Cross-Build mit MinGW) + Linux  -> ../programme/tauri/
+  build-tauri-mac.sh      Mac (iOS-Design) – nur auf einem Mac
+  test-webdriver.mjs      Funktionstest unter Linux (tauri-driver + WebKitWebDriver)
+
+Varianten (Name -> Design)
+  Plasma4Win, Plasma4Linux -> KDE Plasma   ·   Gnome4Win, Gnome4Linux -> GNOME   ·   Mac -> iOS
+Programmname aller Varianten: „Wurfscheiben-Turnier-Manager“ (Variante nur im Download-Namen).
+Jede Variante hat eine eigene Kennung und damit einen eigenen Datenordner.

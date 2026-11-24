@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wurfscheiben-Turnier-Manager – Installationsanleitung für Windows und Mac</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  :root { --ink:#1d2329; --mute:#5b6670; --line:#dde3e8; --blue:#1d82b8; --red:#d63a35; --green:#1e8a46; --soft:#f3f6f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 10.5pt/1.5 Inter, "Liberation Sans", Arial, sans-serif; color: var(--ink); }
+  main { max-width: 820px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 24pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.3px; }
+  h2 { font-size: 16pt; margin: 0 0 4px; padding-top: 4px; }
+  h3 { font-size: 12pt; margin: 18px 0 6px; }
+  p { margin: 6px 0; }
+  .lead { color: var(--mute); font-size: 11.5pt; margin-bottom: 14px; }
+  .cover { display: flex; gap: 18px; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 14px; margin-bottom: 14px; }
+  .cover img { width: 78px; height: 78px; }
+  .toc { background: var(--soft); border-radius: 10px; padding: 12px 18px; margin: 12px 0 16px; }
+  .toc ol { margin: 4px 0 0 18px; padding: 0; }
+  .which { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 10pt; }
+  .which th, .which td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .which th { background: var(--soft); }
+  code, .path { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 9.3pt; background: #eef2f5; padding: 1px 5px; border-radius: 4px; }
+  pre { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 9.3pt; background: #1f262d; color: #f1f4f6; padding: 9px 12px; border-radius: 8px; white-space: pre-wrap; }
+  .part { break-before: page; }
+  .parthead { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; border-radius: 8px; padding: 3px 10px; font-size: 10pt; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; margin: 12px 0; break-inside: avoid; }
+  .num { width: 28px; height: 28px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .step h3 { margin: 2px 0 4px; }
+  figure { margin: 8px 0 4px; break-inside: avoid; }
+  figure img { display: block; max-width: 100%; border-radius: 8px; }
+  figure.s img { max-width: 62%; }
+  figure.xs img { max-width: 44%; }
+  figcaption { font-size: 8.8pt; color: var(--mute); margin-top: 4px; }
+  .note { border-left: 4px solid var(--blue); background: #eef6fb; padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 10px 0; break-inside: avoid; }
+  .warn { border-left: 4px solid #e0a100; background: #fff8e5; padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 10px 0; break-inside: avoid; }
+  .ok { border-left: 4px solid var(--green); background: #ecf7f0; padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 10px 0; break-inside: avoid; }
+  ul { margin: 4px 0 4px 20px; padding: 0; } li { margin: 2px 0; }
+  .faq dt { font-weight: 700; margin-top: 10px; } .faq dd { margin: 2px 0 0 0; }
+  .keep { break-inside: avoid; }
+  figure.l img { max-width: 86%; }
+  .foot { margin-top: 22px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 8.8pt; color: var(--mute); }
+  @media screen { main { padding: 36px 24px 60px; } .part { margin-top: 40px; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="cover">
+  <img src="bilder/app-icon.png" alt="">
+  <div>
+    <h1>Wurfscheiben-Turnier-Manager</h1>
+    <div class="lead">Installationsanleitung für Windows 11 und macOS – Turnierauswertung Skeet &amp; Trap</div>
+  </div>
+</div>
+
+<p>Das Programm wird nicht installiert wie ein Programm aus einem App-Store, sondern einfach <b>entpackt und gestartet</b>. Weil es nicht bei Microsoft bzw. Apple registriert („signiert“) ist, fragt Windows bzw. macOS beim <b>ersten Start</b> einmal nach. Diese Anleitung zeigt Schritt für Schritt, wie das geht.</p>
+
+<table class="which">
+  <tr><th>Computer</th><th>Diese Datei herunterladen</th><th>Aussehen</th></tr>
+  <tr><td>Windows 10 / 11 (64 Bit)</td><td><span class="path">Wurfscheiben-Turnier-Manager-Plasma4Win-Windows-x64.zip</span></td><td>KDE-Plasma-Design</td></tr>
+  <tr><td>Windows 10 / 11 (64 Bit) – Alternative</td><td><span class="path">Wurfscheiben-Turnier-Manager-Gnome4Win-Windows-x64.zip</span></td><td>GNOME-Design</td></tr>
+  <tr><td>Mac mit Apple-Chip (M1, M2, M3, M4 …)</td><td><span class="path">Wurfscheiben-Turnier-Manager-Mac-AppleSilicon.zip</span></td><td>iOS-Design</td></tr>
+  <tr><td>Mac mit Intel-Prozessor</td><td><span class="path">Wurfscheiben-Turnier-Manager-Mac-Intel.zip</span></td><td>iOS-Design</td></tr>
+</table>
+
+<div class="toc"><b>Inhalt</b>
+  <ol>
+    <li>Windows: entpacken, erster Start, Verknüpfung auf dem Desktop</li>
+    <li>Mac: richtige Version wählen, in „Programme“ ziehen, erster Start</li>
+    <li>Für beide: Daten, Sicherung, Update, Deinstallation, häufige Fragen</li>
+  </ol>
+</div>
+
+<div class="note"><b>Hinweis zu den Bildern:</b> Die Bilder der Windows- und macOS-Fenster sind <b>vereinfachte Darstellungen</b>. Je nach Windows- bzw. macOS-Version können Texte, Farben und Anordnung leicht abweichen. Die roten Ziffern in den Bildern entsprechen den Schritten im Text.</div>
+
+<!-- =================== WINDOWS =================== -->
+<section class="part">
+  <div class="parthead"><span class="badge" style="background:#0067c0">Teil 1</span><h2>Installation unter Windows 11</h2></div>
+  <p>Voraussetzung: Windows 10 oder 11, 64 Bit. Benötigter Platz: ca. 360 MB. Administratorrechte sind <b>nicht</b> nötig.</p>
+
+  <div class="step"><div class="num">1</div><div>
+    <h3>ZIP-Datei entpacken</h3>
+    <p>Öffne den Ordner <b>Downloads</b> im Explorer. Klicke mit der <b>rechten Maustaste</b> auf <span class="path">Wurfscheiben-Turnier-Manager-Plasma4Win-Windows-x64.zip</span> (bzw. <span class="path">Wurfscheiben-Turnier-Manager-Gnome4Win-Windows-x64.zip</span>) und wähle <b>„Alle extrahieren …“</b>.</p>
+    <figure><img src="bilder/win-1-entpacken.png" alt="Kontextmenü mit Alle extrahieren"><figcaption>Rechtsklick auf die ZIP-Datei → „Alle extrahieren …“ (vereinfachte Darstellung)</figcaption></figure>
+  </div></div>
+
+  <div class="step"><div class="num">2</div><div>
+    <h3>Zielordner wählen und extrahieren</h3>
+    <p>Wähle einen Ordner, in dem das Programm dauerhaft bleiben soll – z. B. <span class="path">C:\Users\&lt;Name&gt;\Wurfscheiben-Turnier-Manager</span> oder einen USB-Stick. Klicke dann auf <b>„Extrahieren“</b> (<b>3</b>).</p>
+    <figure><img src="bilder/win-2-zielordner.png" alt="Dialog ZIP-komprimierte Ordner extrahieren"><figcaption>Zielordner festlegen und „Extrahieren“ (vereinfachte Darstellung)</figcaption></figure>
+    <div class="warn"><b>Wichtig:</b> Das Programm nicht direkt aus der ZIP-Datei heraus starten und die <span class="path">.exe</span> nicht allein herauskopieren – sie braucht alle Dateien in ihrem Ordner.</div>
+  </div></div>
+
+  <div class="step"><div class="num">4</div><div>
+    <h3>Programm starten</h3>
+    <p>Öffne den entpackten Ordner <span class="path">Wurfscheiben-Turnier-Manager-Plasma4Win</span> und klicke doppelt auf <b>Wurfscheiben-Turnier-Manager.exe</b> (erkennbar am blauen Symbol mit der Wurfscheibe).</p>
+    <figure><img src="bilder/win-3-programmordner.png" alt="Programmordner mit der EXE"><figcaption>Die Programmdatei im entpackten Ordner (vereinfachte Darstellung)</figcaption></figure>
+  </div></div>
+
+  <div class="step"><div class="num">5</div><div>
+    <h3>Erster Start: Windows-Warnung bestätigen</h3>
+    <p>Beim ersten Start erscheint der blaue Hinweis <b>„Der Computer wurde durch Windows geschützt“</b>. Das ist bei Programmen ohne kostenpflichtige Microsoft-Signatur normal. Klicke auf <b>„Weitere Informationen“</b>.</p>
+    <figure class="s"><img src="bilder/win-4-smartscreen-1.png" alt="SmartScreen Schritt 1"><figcaption>Auf „Weitere Informationen“ klicken (vereinfachte Darstellung)</figcaption></figure>
+  </div></div>
+
+  <div class="step"><div class="num">6</div><div>
+    <h3>„Trotzdem ausführen“</h3>
+    <p>Jetzt erscheint unten der Knopf <b>„Trotzdem ausführen“</b>. Klicke darauf – das Programm startet. Diese Abfrage kommt <b>nur beim ersten Start</b>.</p>
+    <figure class="s"><img src="bilder/win-5-smartscreen-2.png" alt="SmartScreen Schritt 2"><figcaption>„Trotzdem ausführen“ (vereinfachte Darstellung)</figcaption></figure>
+  </div></div>
+
+  <div class="keep"><h3>Tipp: Verknüpfung auf dem Desktop anlegen</h3>
+  <p>Damit du das Programm künftig direkt vom Desktop startest: <b>Rechtsklick</b> auf <b>Wurfscheiben-Turnier-Manager.exe</b> → unter Windows 11 zuerst <b>„Weitere Optionen anzeigen“</b> → <b>„Senden an“</b> (<b>1</b>) → <b>„Desktop (Verknüpfung erstellen)“</b> (<b>2</b>). Alternativ kannst du die EXE per Rechtsklick auch <b>„An Start anheften“</b>.</p>
+  <figure class="s"><img src="bilder/win-6-verknuepfung.png" alt="Senden an Desktop"><figcaption>Verknüpfung auf dem Desktop erstellen (vereinfachte Darstellung)</figcaption></figure></div>
+
+  <div class="keep"><h3>Fertig!</h3>
+  <p>So sieht das Programm unter Windows aus. Über das <b>Zahnrad</b> oben rechts erreichst du die Einstellungen (Turniername, Disziplin, Wertung, Altersklassen …). Mit der <b>Alt-Taste</b> blendest du die Menüleiste ein (Drucken, Zoom, Vollbild).</p>
+  <figure class="l"><img src="bilder/win-7-app.png" alt="Programm unter Windows"><figcaption>Wurfscheiben-Turnier-Manager unter Windows – Variante Plasma4Win (Bildschirmfoto der App, Fensterrahmen nachgestellt)</figcaption></figure></div>
+</section>
+
+<!-- =================== MAC =================== -->
+<section class="part">
+  <div class="parthead"><span class="badge" style="background:#0a7aff">Teil 2</span><h2>Installation auf dem Mac</h2></div>
+  <p>Voraussetzung: macOS 13 Ventura oder neuer. Benötigter Platz: ca. 260 MB.</p>
+
+  <h3>Welche Version brauche ich?</h3>
+  <p>Klicke oben links auf das <b>Apple-Menü  → „Über diesen Mac“</b>. Steht dort <b>„Chip: Apple M…“</b>, nimm die <b>AppleSilicon</b>-Datei. Steht dort <b>„Prozessor: Intel …“</b>, nimm die <b>Intel</b>-Datei.</p>
+  <figure><img src="bilder/mac-1-chip.png" alt="Über diesen Mac"><figcaption>Links ein Mac mit Apple-Chip, rechts ein Mac mit Intel-Prozessor (vereinfachte Darstellung)</figcaption></figure>
+
+  <div class="step"><div class="num">1</div><div>
+    <h3>Entpacken</h3>
+    <p>Klicke im Ordner <b>Downloads</b> doppelt auf die ZIP-Datei. Es entsteht ein Ordner mit der App <b>Wurfscheiben-Turnier-Manager</b>. (Safari entpackt ZIP-Dateien teilweise schon automatisch.)</p>
+  </div></div>
+
+  <div class="step"><div class="num">2</div><div>
+    <h3>In den Ordner „Programme“ ziehen</h3>
+    <p>Ziehe die App <b>Wurfscheiben-Turnier-Manager</b> (<b>1</b>) mit der Maus auf <b>„Programme“</b> in der Seitenleiste des Finders (<b>2</b>). Danach findest du sie im Launchpad und über die Spotlight-Suche (⌘ + Leertaste).</p>
+    <figure><img src="bilder/mac-2-programme.png" alt="App in Programme ziehen"><figcaption>Die App in den Ordner „Programme“ ziehen (vereinfachte Darstellung)</figcaption></figure>
+  </div></div>
+
+  <div class="step"><div class="num">3</div><div>
+    <h3>Erster Start: Hinweis schließen</h3>
+    <p>Öffne die App per Doppelklick. Weil sie nicht von Apple beglaubigt ist (dafür wäre ein kostenpflichtiges Apple-Entwicklerkonto nötig), meldet macOS <b>„Wurfscheiben-Turnier-Manager“ nicht geöffnet</b>. Klicke auf <b>„Fertig“</b> – <u>nicht</u> auf „In den Papierkorb legen“.</p>
+    <figure class="xs"><img src="bilder/mac-3-gatekeeper.png" alt="macOS-Hinweis beim ersten Start"><figcaption>Hinweis mit „Fertig“ schließen (vereinfachte Darstellung)</figcaption></figure>
+  </div></div>
+
+  <div class="step"><div class="num">4</div><div>
+    <h3>In den Systemeinstellungen freigeben</h3>
+    <p>Öffne <b>Apple-Menü  → Systemeinstellungen → Datenschutz &amp; Sicherheit</b> (<b>4</b>) und scrolle ganz nach unten zum Abschnitt <b>„Sicherheit“</b>. Dort steht „Wurfscheiben-Turnier-Manager“ wurde blockiert … – klicke daneben auf <b>„Dennoch öffnen“</b> (<b>5</b>).</p>
+    <figure><img src="bilder/mac-4-dennoch-oeffnen.png" alt="Systemeinstellungen Datenschutz und Sicherheit"><figcaption>„Dennoch öffnen“ unter Datenschutz &amp; Sicherheit (vereinfachte Darstellung)</figcaption></figure>
+  </div></div>
+
+  <div class="step"><div class="num">6</div><div>
+    <h3>Bestätigen</h3>
+    <p>Es erscheint noch einmal eine Rückfrage. Klicke auf <b>„Dennoch öffnen“</b> und bestätige mit deinem <b>Mac-Passwort</b> oder <b>Touch ID</b>. Ab jetzt startet die App ganz normal – die Abfrage kommt nicht wieder.</p>
+    <figure class="xs"><img src="bilder/mac-5-bestaetigen.png" alt="Bestätigung Dennoch öffnen"><figcaption>„Dennoch öffnen“ bestätigen (vereinfachte Darstellung)</figcaption></figure>
+  </div></div>
+
+  <div class="keep"><h3>Ältere Macs (macOS 13 Ventura / 14 Sonoma)</h3>
+  <p>Hier geht es etwas schneller: Im Ordner „Programme“ mit der <b>rechten Maustaste</b> (oder ctrl-Klick) auf die App klicken → <b>„Öffnen“</b> (<b>1</b>) → im folgenden Hinweis noch einmal <b>„Öffnen“</b>. Sollte das nicht klappen, den Weg über die Systemeinstellungen (Schritte 4–6) nehmen.</p>
+  <figure class="xs"><img src="bilder/mac-6-rechtsklick.png" alt="Rechtsklick Öffnen"><figcaption>Rechtsklick → „Öffnen“ (vereinfachte Darstellung)</figcaption></figure></div>
+
+  <div class="warn"><b>Meldung „… ist beschädigt und kann nicht geöffnet werden“?</b> Das liegt an einer Download-Markierung von macOS, nicht an einem Defekt. Öffne das Programm <b>Terminal</b> (Spotlight: „Terminal“), füge diese Zeile ein und drücke Return:
+  <pre>xattr -dr com.apple.quarantine /Applications/Wurfscheiben-Turnier-Manager.app</pre>
+  Danach startet die App per Doppelklick.</div>
+
+  <div class="keep"><h3>Fertig!</h3>
+  <p>So sieht das Programm auf dem Mac aus. Die Fensterknöpfe sitzen direkt in der Kopfleiste, die Einstellungen erreichst du über das <b>Zahnrad</b>. Drucken mit <b>⌘ P</b>, Beenden mit <b>⌘ Q</b>. Hell/Dunkel folgt automatisch der Einstellung des Macs.</p>
+  <figure class="l"><img src="bilder/mac-7-app.png" alt="Programm auf dem Mac"><figcaption>Wurfscheiben-Turnier-Manager auf dem Mac (Bildschirmfoto der App, Fensterknöpfe nachgestellt)</figcaption></figure></div>
+</section>
+
+<!-- =================== GEMEINSAM =================== -->
+<section class="part">
+  <div class="parthead"><span class="badge" style="background:#4b5863">Teil 3</span><h2>Daten, Sicherung, Update und Deinstallation</h2></div>
+
+  <h3>Wo werden die Turnierdaten gespeichert?</h3>
+  <p>Alle Eingaben werden <b>automatisch</b> gespeichert – ein „Speichern“-Knopf ist nicht nötig. Die Daten liegen im Benutzerprofil, getrennt vom Programmordner:</p>
+  <ul>
+    <li><b>Windows:</b> <span class="path">%APPDATA%\Plasma4Win</span> bzw. <span class="path">%APPDATA%\Gnome4Win</span> – je nach Variante (Menü mit Alt einblenden → Hilfe → „Speicherort der Daten anzeigen“)</li>
+    <li><b>Mac:</b> <span class="path">~/Library/Application Support/Wurfscheiben-Turnier</span> (Menü Hilfe → „Speicherort der Daten im Finder zeigen“)</li>
+  </ul>
+
+  <h3>Turnier sichern oder auf einen anderen Computer übertragen</h3>
+  <p><b>Zahnrad → „Turnier exportieren (JSON)“</b> speichert das komplette Turnier als Datei. Auf dem anderen Computer: <b>Zahnrad → „Turnier importieren …“</b>. So lassen sich auch Turniere zwischen Windows, Mac und der Browser-Version austauschen. Für Excel gibt es zusätzlich <b>„Gesamtergebnis als CSV“</b>.</p>
+  <div class="ok"><b>Empfehlung:</b> Vor und nach jedem Turnier einmal exportieren und die Datei z. B. auf einem USB-Stick ablegen.</div>
+
+  <h3>Auf eine neue Version aktualisieren</h3>
+  <ul>
+    <li><b>Windows:</b> Programm schließen, den alten Programmordner (z. B. <span class="path">Wurfscheiben-Turnier-Manager-Plasma4Win</span>) löschen und die neue ZIP-Datei an dieselbe Stelle entpacken (Schritte 1–4). Die Turnierdaten bleiben erhalten – auch beim Umstieg vom früheren „Wurfscheiben-Turnier“ auf Plasma4Win: Die Daten werden beim ersten Start automatisch übernommen.</li>
+    <li><b>Mac:</b> App beenden (⌘ Q), die neue App in „Programme“ ziehen und „Ersetzen“ wählen. Beim ersten Start ggf. erneut freigeben (Schritte 3–6). Die Turnierdaten bleiben erhalten.</li>
+  </ul>
+
+  <h3>Deinstallieren</h3>
+  <ul>
+    <li><b>Windows:</b> Den Programmordner löschen (und die Desktop-Verknüpfung). Wer auch die Daten entfernen möchte, löscht zusätzlich <span class="path">%APPDATA%\Plasma4Win</span> bzw. <span class="path">%APPDATA%\Gnome4Win</span>.</li>
+    <li><b>Mac:</b> Die App aus „Programme“ in den Papierkorb ziehen. Daten zusätzlich entfernen: <span class="path">~/Library/Application Support/Wurfscheiben-Turnier</span> löschen (im Finder: Gehe zu → Gehe zum Ordner …).</li>
+  </ul>
+
+  <h3>Häufige Fragen</h3>
+  <dl class="faq">
+    <dt>Warum warnt Windows bzw. macOS überhaupt?</dt>
+    <dd>Beide Systeme warnen bei Programmen, die nicht mit einem kostenpflichtigen Zertifikat von Microsoft bzw. Apple signiert sind. Das Programm arbeitet vollständig offline und sendet keine Daten ins Internet.</dd>
+    <dt>Das Virenschutzprogramm hat die EXE entfernt.</dt>
+    <dd>Manche Virenscanner sind bei unbekannten Programmen übervorsichtig. Die Datei im Virenschutz wiederherstellen bzw. als Ausnahme zulassen und den Ordner neu entpacken.</dd>
+    <dt>„Trotzdem ausführen“ fehlt unter Windows.</dt>
+    <dd>Zuerst auf „Weitere Informationen“ klicken – erst dann erscheint der Knopf. Fehlt er auch dann, verbietet eine Firmen-/Vereinsrichtlinie das Starten unbekannter Programme; in diesem Fall den Administrator fragen.</dd>
+    <dt>Kann ich das Programm vom USB-Stick starten?</dt>
+    <dd>Unter Windows ja – einfach auf den Stick entpacken. Die Turnierdaten werden aber auf dem jeweiligen Computer gespeichert; zum Mitnehmen „Turnier exportieren“ verwenden.</dd>
+    <dt>Brauche ich eine Internetverbindung?</dt>
+    <dd>Nein. Das Programm funktioniert komplett offline.</dd>
+  </dl>
+
+  <div class="foot">Wurfscheiben-Turnier-Manager · Installationsanleitung · Version 1.0.0 · Die Abbildungen von Windows- und macOS-Dialogen sind vereinfachte Darstellungen; Texte und Aussehen können je nach Systemversion abweichen. Windows ist eine Marke der Microsoft Corporation, macOS eine Marke von Apple Inc.</div>
+</section>
+
+</main>
+</body>
+</html>
