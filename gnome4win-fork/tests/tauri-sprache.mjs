@@ -17,12 +17,14 @@ try {
   await demo();
   await js(() => { loadDemo(); S.tab = 'ergebnisse'; save(); render(); });
   for (const l of ['en', 'es', 'fr', 'nl']) {
-    await click('#btnSettings'); await sleep(1100); await click(`[data-seg=slang] [data-v="${l}"]`); await click('.sheet [data-a=done]'); await sleep(2000);
+    await click('#btnSettings'); await sleep(1100); await click('[data-stab="darstellung"]'); await click(`[data-seg=slang] [data-v="${l}"]`); await click('.sheet [data-a=done]'); await sleep(2000);
     const r = await js(() => ({ lang: I18N.lang, tab: document.querySelector('[data-tab=ergebnisse]').textContent.trim(), n: S.participants.length }));
-    await click('#btnSettings'); await sleep(1100); await click('#sCsv'); await sleep(1200);
+    // „Turnier abschließen“ (ersetzt den CSV-Export, Änderung 40): ZIP über den Speicherdialog, Name in der Sprache der Oberfläche
+    await js(() => { sealPw = 'test'; });
+    await click('#btnSettings'); await sleep(1100); await click('[data-stab="daten"]'); await click('#sFinish'); await sleep(500); await click('.alert [data-r="1"]'); await sleep(2000);
     const toast = await js(() => document.getElementById('toast').textContent);
     await js(() => document.querySelectorAll('.backdrop').forEach(b => b.remove()));
-    out.push(`${l}: Seite=${r.lang} | Tab „${r.tab}“ | ${r.n} Teilnehmer | CSV: ${fs.readdirSync(exp).join(', ')} | Meldung: ${toast.replace(exp, '…')}`);
+    out.push(`${l}: Seite=${r.lang} | Tab „${r.tab}“ | ${r.n} Teilnehmer | Dateien: ${fs.readdirSync(exp).join(', ')} | Meldung: ${toast.replace(exp, '…')}`);
   }
   await sleep(800); await req('DELETE', `/session/${sid}`); await sleep(1500); await start();
   out.push('Neustart: Sprache ' + await js(() => I18N.lang) + ' | Tab „' + await js(() => document.querySelector('[data-tab=gesamt]').textContent.trim()) + '“');

@@ -20,7 +20,7 @@ try {
     await new Promise(r=>setTimeout(r,1800)); document.querySelector('.sheet [data-a=done]').click(); return {port:NET.port, pin:NET.pin};`);
   const base = `http://127.0.0.1:${st.port}`;
   const sq = await js(() => { const s = S.squads.find(x => x.members.length); return { id: s.id, m: s.members }; });
-  const detail = Object.fromEntries(sq.m.map(p => [p, '1111011111110111111111110']));
+  const detail = Object.fromEntries(sq.m.map(p => [p, '1111011111111111111111110']));
   const sub = await (await fetch(base + '/api/submit', { method: 'POST', headers: { 'X-Pin': st.pin, 'Content-Type': 'application/json' },
     body: JSON.stringify({ kind: 'submit', squad: sq.id, round: 0, stand: 'A', by: 'Test', results: sq.m.map(p => ({ pid: p, t1: 23, t2: null })), skipped: [], detail }) })).json();
   await sleep(5000);
