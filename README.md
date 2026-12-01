@@ -32,8 +32,11 @@ im Browser (Meldeseite `src-tauri/src/schiri.html`, Anmeldung per QR-Code/PIN, T
 Dazu: Tab „Meldungen“ (angemeldete Tablets, „Alle Tablets trennen“, Bearbeiten per PIN), Tab „Statistik“ (Fehler je Platte, je Schütze, je Stand), Meldungsprotokolle als Textdatei, automatische Sicherung des Turniers,
 Schutz gegen doppelte Stände und gegen Datenverlust auf dem Tablet. `gnome4win-fork/Meldeseite-Demo.html` zeigt die Meldeseite mit Beispieldaten.
 
+Den Fork gibt es in zwei Designs mit denselben Funktionen: **Gnome4Win-Fork** und **Plasma4Win-Fork** (die Plasma-Oberfläche wird beim Bauen
+aus der GNOME-Fassung erzeugt; auch die Meldeseite der Tablets erscheint dann im Plasma-Design).
+
 ```bash
-./gnome4win-fork/build-fork.sh          # Windows -> programme/tauri-fork/   (zusätzlich Linux zum Testen: … windows linux)
+./gnome4win-fork/build-fork.sh windows plasma   # Windows GNOME + Plasma -> programme/tauri-fork/   (Linux zum Testen: linux, plasma-linux)
 ./gnome4win-fork/tests/run-tests.sh     # Funktionstests (Browser); mit Linux-.deb als Argument auch mit dem echten Programm
 ```
 

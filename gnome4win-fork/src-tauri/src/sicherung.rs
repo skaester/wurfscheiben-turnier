@@ -1,5 +1,5 @@
 // Automatische Sicherung des Turniers (Änderung 17).
-// Ordner: Dokumente/Wurfscheiben-Turnier-Manager/Sicherungen/<Turnier>/
+// Ordner: <Speicherort der Programmdaten>/Sicherungen/<Turnier>/  (Standard: Dokumente/Wurfscheiben-Turnier-Manager)
 //   aktuell.json                  – nach jeder Änderung (wenige Sekunden später) überschrieben
 //   Sicherung_JJJJMMTT-hhmmss.json – höchstens alle paar Minuten; die neuesten `keep` bleiben erhalten
 // Die Dateien sind normale Turnierdateien (ohne Siegel) und lassen sich über „Turnier laden“ öffnen.
@@ -7,12 +7,7 @@ use serde::Serialize;
 use std::path::PathBuf;
 
 fn basis(app: &tauri::AppHandle) -> PathBuf {
-    use tauri::Manager;
-    if let Ok(d) = std::env::var("TURNIER_EXPORT_DIR") {
-        return PathBuf::from(d).join("Sicherungen");
-    }
-    let d = app.path().document_dir().or_else(|_| app.path().app_data_dir()).unwrap_or_else(|_| std::env::temp_dir());
-    d.join("Wurfscheiben-Turnier-Manager").join("Sicherungen")
+    crate::datenordner::basis(app).join("Sicherungen")
 }
 
 fn ordnername(s: &str) -> String {
@@ -80,4 +75,43 @@ pub fn backup_latest(app: tauri::AppHandle) -> Option<Letzte> {
 #[tauri::command]
 pub fn backup_dir(app: tauri::AppHandle) -> String {
     basis(&app).display().to_string()
+}
+
+#[derive(Serialize)]
+pub struct Eintrag {
+    name: String,
+    modified: u64,
+    size: u64,
+}
+
+/// Sicherungen eines Turniers, neueste zuerst (Änderung 38: ältere Sicherung wiederherstellen)
+#[tauri::command]
+pub fn backup_list(app: tauri::AppHandle, folder: String) -> Vec<Eintrag> {
+    let dir = basis(&app).join(ordnername(&folder));
+    let mut v: Vec<Eintrag> = std::fs::read_dir(&dir)
+        .map(|rd| {
+            rd.flatten()
+                .filter_map(|e| {
+                    let name = e.file_name().to_string_lossy().to_string();
+                    if !(name == "aktuell.json" || (name.starts_with("Sicherung_") && name.ends_with(".json"))) {
+                        return None;
+                    }
+                    let m = e.metadata().ok()?;
+                    let modified = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+                    Some(Eintrag { name, modified, size: m.len() })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    v.sort_by(|a, b| b.modified.cmp(&a.modified).then(b.name.cmp(&a.name)));
+    v
+}
+
+/// eine Sicherung lesen (nur Dateien aus dem Sicherungsordner dieses Turniers)
+#[tauri::command]
+pub fn backup_read(app: tauri::AppHandle, folder: String, name: String) -> Result<String, String> {
+    if name.contains('/') || name.contains('\\') || name.contains("..") || !name.ends_with(".json") {
+        return Err("Ungültiger Dateiname".into());
+    }
+    std::fs::read_to_string(basis(&app).join(ordnername(&folder)).join(&name)).map_err(|e| e.to_string())
 }

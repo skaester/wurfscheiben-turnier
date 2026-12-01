@@ -54,6 +54,13 @@ const { chromium } = require('playwright');
     console.log(`${tag}, Drucktext:\n` + txt.split('\n').slice(0, 14).map(l => '    ' + l).join('\n'));
     await p.evaluate(() => { STV.view = 'turnier'; STV.pid = null; STV.disc = null; STV.plate = {}; });
   }
+  // Änderungen 31/36: Trap mit Turbulenzautomat und „Platte wechseln: nach allen Tauben einer Platte“
+  await setup(false); await fill(); await p.click('#tabStat'); await p.waitForTimeout(200); await p.click('[data-stdisc="Trap"]'); await p.waitForTimeout(150);
+  const trap = () => p.evaluate(() => [...document.querySelectorAll('.sx [data-stplate]')].map(g => g.dataset.stplate + ':' + g.querySelectorAll('text')[1].textContent).join(' ') + ` · Automaten ${document.querySelectorAll('.sx .mach').length} · „${document.querySelector('.sx .hlab').textContent}“ · Durchgänge ${document.querySelectorAll('.sx .det .sxrow').length}`);
+  console.log('Trap, nach jeder Taube:      ', await trap());
+  await p.evaluate(() => { S.trapRotation = 'block'; S.trapBunker = 'turbo'; save(); renderStat(); }); await p.waitForTimeout(150);
+  console.log('Trap, Block je Platte, Turbo:', await trap());
+  await p.evaluate(() => { S.trapRotation = 'taube'; S.trapBunker = '15'; STV.disc = null; STV.plate = {}; save(); });
   // Englisch: keine deutschen Texte im Tab
   const e = await b.newPage({ viewport: { width: 1280, height: 1000 } }); e.on('pageerror', x => errs.push(x.message));
   await e.addInitScript(() => localStorage.setItem('wurfscheiben-turnier-v1-lang', 'en'));

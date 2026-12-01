@@ -7,6 +7,7 @@ use tauri_plugin_dialog::DialogExt;
 
 mod netz;
 mod sicherung;
+mod datenordner;
 
 const INIT_JS: &str = include_str!("init.js");
 
@@ -22,15 +23,19 @@ async fn save_file(app: tauri::AppHandle, name: String, data: Vec<u8>, title: Op
         return Ok(Some(path.display().to_string()));
     }
     let csv = name.to_lowercase().ends_with(".csv");
+    let zip = name.to_lowercase().ends_with(".zip");   // „Turnier abschließen“ (Änderung 40)
     let mut dlg = app
         .dialog()
         .file()
         .set_title(title.unwrap_or_else(|| (if csv { "Ergebnis als CSV speichern" } else { "Turnier speichern" }).into()))
         .set_file_name(&name);
     let filter = filter.unwrap_or_else(|| (if csv { "CSV-Datei" } else { "Turnierdatei" }).into());
-    dlg = if csv { dlg.add_filter(filter, &["csv"]) } else { dlg.add_filter(filter, &["json"]) };
-    if let Ok(dir) = app.path().document_dir() {
-        dlg = dlg.set_directory(dir);
+    dlg = if zip { dlg.add_filter(filter, &["zip"]) } else if csv { dlg.add_filter(filter, &["csv"]) } else { dlg.add_filter(filter, &["json"]) };
+    {   // Speicherort der Programmdaten vorschlagen (Einstellungen)
+        let dir = datenordner::basis(&app);
+        if std::fs::create_dir_all(&dir).is_ok() {
+            dlg = dlg.set_directory(dir);
+        }
     }
     match dlg.blocking_save_file() {
         Some(p) => {
@@ -53,7 +58,7 @@ fn main() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .manage(netz::Netz::default())
-        .invoke_handler(tauri::generate_handler![save_file, netz::srv_start, netz::srv_stop, netz::srv_publish, netz::srv_take, netz::srv_done, netz::srv_qr, netz::srv_presence, netz::srv_kick, netz::srv_release, netz::srv_protocol, netz::srv_protocol_dir, netz::srv_protocol_append, sicherung::backup_write, sicherung::backup_latest, sicherung::backup_dir])
+        .invoke_handler(tauri::generate_handler![save_file, netz::srv_start, netz::srv_stop, netz::srv_publish, netz::srv_take, netz::srv_done, netz::srv_qr, netz::srv_presence, netz::srv_kick, netz::srv_release, netz::srv_protocol, netz::srv_protocol_dir, netz::srv_protocol_append, netz::srv_protocol_read, sicherung::backup_write, sicherung::backup_latest, sicherung::backup_dir, sicherung::backup_list, sicherung::backup_read, datenordner::data_dir_get, datenordner::data_dir_set, datenordner::data_dir_pick])
         .setup(|app| {
             let title = app.config().product_name.clone().unwrap_or_else(|| "Wurfscheiben-Turnier-Manager".into());
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())

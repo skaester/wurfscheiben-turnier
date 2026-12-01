@@ -33,6 +33,10 @@ struct Inner {
     entwuerfe: HashMap<String, (serde_json::Value, Instant)>,
     /// Anmeldung am Stand (Schloss am Tablet): Stand → (Geräte-Kennung, Name) – immer nur ein Tablet je Stand
     staende: HashMap<String, (String, String)>,
+    /// Sperre nach falscher PIN je Gerät (IP): (Fehlversuche, gesperrt bis)
+    sperre: HashMap<std::net::IpAddr, (u32, Instant)>,
+    /// zuletzt abgelöste PIN – Anfragen damit (Tablet hat das Trennen noch nicht bemerkt) zählen nicht als Fehlversuch
+    alte_pin: String,
 }
 
 #[derive(Default, Clone)]
@@ -83,6 +87,35 @@ fn bearbeiten(netz: Netz, mut req: tiny_http::Request) {
         !g.pin.is_empty() && pin == g.pin
     };
     const JSON: &str = "application/json; charset=utf-8";
+    // Sperre gegen Durchprobieren der PIN (Änderung 33): ab dem 3. Fehlversuch 2 s, danach je Fehlversuch doppelt so lange
+    if pfad.starts_with("/api/") && pfad != "/api/tr" {
+        let ip = req.remote_addr().map(|a| a.ip());
+        if let Some(ip) = ip {
+            let jetzt = Instant::now();
+            let mut g = netz.0.lock().unwrap();
+            g.sperre.retain(|_, (_, bis)| jetzt.duration_since(*bis) < Duration::from_secs(3600));   // alte Einträge vergessen
+            if let Some((_, bis)) = g.sperre.get(&ip) {
+                if *bis > jetzt {
+                    let s = (*bis - jetzt).as_secs() + 1;
+                    drop(g);
+                    return antwort(req, 429, JSON, serde_json::json!({ "ok": false, "error": "wait", "wait": s }).to_string());
+                }
+            }
+            if pin_ok {
+                g.sperre.remove(&ip);
+            } else if !pin.is_empty() && pin == g.alte_pin {
+                drop(g);
+                return antwort(req, 401, JSON, r#"{"ok":false,"error":"pin","wait":0}"#.into());
+            } else {
+                let e = g.sperre.entry(ip).or_insert((0, jetzt));
+                e.0 += 1;
+                let warten = if e.0 >= 3 { 2u64.saturating_mul(1u64 << (e.0 - 3).min(16)) } else { 0 };
+                e.1 = jetzt + Duration::from_secs(warten);
+                drop(g);
+                return antwort(req, 401, JSON, serde_json::json!({ "ok": false, "error": "pin", "wait": warten }).to_string());
+            }
+        }
+    }
     match (req.method(), pfad.as_str()) {
         (tiny_http::Method::Get, "/") | (tiny_http::Method::Get, "/index.html") => {
             antwort(req, 200, "text/html; charset=utf-8", SEITE.to_string())
@@ -308,6 +341,9 @@ pub fn srv_stop(netz: tauri::State<Netz>) {
 #[tauri::command]
 pub fn srv_publish(netz: tauri::State<Netz>, pin: String, json: String, publ: String) {
     let mut g = netz.0.lock().unwrap();
+    if g.pin != pin && !g.pin.is_empty() {
+        g.alte_pin = std::mem::take(&mut g.pin);
+    }
     g.pin = pin;
     g.snapshot = json;
     g.publ = publ;
@@ -339,12 +375,7 @@ pub fn srv_qr(text: String) -> Result<String, String> {
 /// Ordner für die Meldungsprotokolle: Dokumente/Wurfscheiben-Turnier-Manager/Meldungen
 /// (automatischer Test: TURNIER_EXPORT_DIR)
 fn protokoll_basis(app: &tauri::AppHandle) -> std::path::PathBuf {
-    use tauri::Manager;
-    if let Ok(d) = std::env::var("TURNIER_EXPORT_DIR") {
-        return std::path::PathBuf::from(d).join("Meldungen");
-    }
-    let d = app.path().document_dir().or_else(|_| app.path().app_data_dir()).unwrap_or_else(|_| std::env::temp_dir());
-    d.join("Wurfscheiben-Turnier-Manager").join("Meldungen")
+    crate::datenordner::basis(app).join("Meldungen")   // Speicherort der Programmdaten (Einstellungen)
 }
 
 /// nur unbedenkliche Zeichen in Datei- und Ordnernamen
@@ -397,6 +428,17 @@ pub fn srv_protocol_dir(app: tauri::AppHandle) -> String {
     protokoll_basis(&app).display().to_string()
 }
 
+/// Meldungsprotokoll lesen (für „Turnier abschließen“) – nur Dateien im Ordner der Meldungsprotokolle
+#[tauri::command]
+pub fn srv_protocol_read(app: tauri::AppHandle, path: String) -> Result<String, String> {
+    let basis = protokoll_basis(&app).canonicalize().map_err(|e| e.to_string())?;
+    let p = std::path::PathBuf::from(&path).canonicalize().map_err(|e| e.to_string())?;
+    if !p.starts_with(&basis) {
+        return Err("nur Meldungsprotokolle".into());
+    }
+    std::fs::read_to_string(p).map_err(|e| e.to_string())
+}
+
 /// aktive Tablets für die Anzeige am Turnier-PC
 #[tauri::command]
 pub fn srv_presence(netz: tauri::State<Netz>) -> Vec<serde_json::Value> {
@@ -423,6 +465,7 @@ pub fn srv_release(netz: tauri::State<Netz>, stand: String) {
 #[tauri::command]
 pub fn srv_kick(netz: tauri::State<Netz>, pin: String) {
     let mut g = netz.0.lock().unwrap();
+    g.alte_pin = std::mem::take(&mut g.pin);
     g.pin = pin;
     g.staende.clear();
     g.geraete.clear();

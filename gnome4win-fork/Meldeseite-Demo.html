@@ -22,6 +22,51 @@
   --shadow:0 0 0 1px rgba(0,0,6,.09),0 1px 3px 1px rgba(0,0,6,.2),0 2px 6px 2px rgba(0,0,6,.1);
   color-scheme:dark;
 }
+/* Plasma-Aussehen (Änderung 42): der Turnier-PC der Plasma-Variante gibt „style: plasma“ mit – Breeze-Farben, kleine Rundungen, Rahmen */
+:root[data-style="plasma"]{
+  --bg:#eff0f1; --card:#fcfcfc; --bar:#dee0e2; --label:#232629; --label2:#707d8a; --label3:#a7afb6;
+  --sep:rgba(35,38,41,.16); --frame:rgba(35,38,41,.22); --fill:#e3e5e7; --fill2:#c9ced2; --btn:#fcfcfc; --btn-hover:#f0f8fd;
+  --accent:#3daee9; --accent-bg:#3daee9; --red:#da4453; --green:#27ae60; --green-bg:#27ae60; --orange:#f67400; --orange-bg:#f67400;
+  --shadow:0 1px 3px rgba(0,0,0,.08); --radius:5px;
+}
+:root[data-style="plasma"][data-theme="dark"]{
+  --bg:#202326; --card:#141618; --bar:#2a2e32; --label:#fcfcfc; --label2:#a1a9b1; --label3:#5d656d;
+  --sep:rgba(252,252,252,.12); --frame:rgba(252,252,252,.18); --fill:#292c30; --fill2:#3b4045; --btn:#292c30; --btn-hover:#1e3a4a;
+  --accent:#3daee9; --accent-bg:#3daee9; --red:#da4453; --green:#27ae60; --green-bg:#27ae60; --orange:#f67400; --orange-bg:#f67400;
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+:root[data-style="plasma"] body,:root[data-style="plasma"] button,:root[data-style="plasma"] input{font-family:"Noto Sans","Noto Sans UI","Segoe UI",Ubuntu,Cantarell,Arial,sans-serif}
+:root[data-style="plasma"] header{box-shadow:none}
+:root[data-style="plasma"] .seg{border:1px solid var(--frame);border-radius:3px}
+:root[data-style="plasma"] .seg button.on{background:color-mix(in srgb,var(--accent) 28%,var(--btn));box-shadow:inset 0 0 0 1px var(--accent)}
+:root[data-style="plasma"] .btn,:root[data-style="plasma"] .pill{border:1px solid var(--frame);border-radius:3px;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+:root[data-style="plasma"] .btn.pillbig,:root[data-style="plasma"] .dlg .b .btn{border-radius:3px}
+:root[data-style="plasma"] .btn.sugg{border-color:#1d82b8}
+:root[data-style="plasma"] .tf{border-radius:3px}
+:root[data-style="plasma"] .tile{border-radius:4px}
+:root[data-style="plasma"] .dlg{border-radius:5px}
+:root[data-style="plasma"] .toast{border-radius:5px}
+:root[data-style="plasma"] .iconbtn{border-radius:3px}
+:root[data-style="plasma"] .chk{border-radius:3px;border-width:1px}
+/* Sonnen-Modus (Änderung 35): für Tablets im Freien – reines Weiß/Schwarz, kräftige Farben, dicke Ränder, größere Felder */
+:root[data-theme="sun"]{
+  --bg:#fff; --card:#fff; --bar:#fff; --label:#000; --label2:#000; --label3:#000;
+  --sep:#000; --fill:rgba(0,0,0,.1); --fill2:rgba(0,0,0,.28); --btn:rgba(0,0,0,.1); --btn-hover:rgba(0,0,0,.18);
+  --accent:#0040a0; --accent-bg:#0040a0; --red:#b00010; --green:#006b25; --green-bg:#006b25; --orange:#8a4b00; --orange-bg:#9a5200;
+  --shadow:0 0 0 2px #000; color-scheme:light;
+}
+:root[data-theme="sun"] body{font-size:17px;font-weight:500}
+:root[data-theme="sun"] header{border-bottom:2px solid #000;box-shadow:none}
+:root[data-theme="sun"] .tf{height:58px;font-size:19px;border-width:2.5px;border-color:#000;color:#000}
+:root[data-theme="sun"] .tf.hit,:root[data-theme="sun"] .tf.hit2{color:#fff}
+:root[data-theme="sun"] .tf.miss{background:#fff;color:#b00010;border-color:#b00010;border-width:3px}
+:root[data-theme="sun"] .seg button{font-size:16px;height:40px}
+:root[data-theme="sun"] .seg button.on{background:#000;color:#fff}
+:root[data-theme="sun"] .nr{background:#000;color:#fff}
+:root[data-theme="sun"] .tile,:root[data-theme="sun"] .tile .foot{border-width:3px;border-color:#000}
+:root[data-theme="sun"] .btn.sugg{background:#0040a0}
+:root[data-theme="sun"] .chk{border-color:#000;border-width:2.5px}
+:root[data-theme="sun"] .warn{border:2px solid #000}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--label);font:15px/1.4 "Adwaita Sans","Cantarell",Inter,"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
@@ -49,6 +94,7 @@ header .ttl small{display:block;font-size:12px;color:var(--label2);white-space:n
 .seg button:disabled{opacity:.35;cursor:default}
 .seg .arr{padding:0 6px;min-width:30px}
 .seg .done{color:var(--red)}
+.seg .done.pend{color:var(--orange-bg)}   /* vorgemerkt, wartet auf Verbindung */
 .seg .done.on{background:color-mix(in srgb,var(--red) 18%,transparent)}
 .seg .dot{width:9px;height:9px;border-radius:50%}
 .seg.lk button:not(.on):not(.done){opacity:.35;cursor:not-allowed}
@@ -194,6 +240,7 @@ const IC = {
   unlock: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.75-1.4"/>'),
   sys: svg('<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 21h7M12 17v4"/><path d="M12 7.5a3 3 0 0 1 0 6z" fill="currentColor" stroke="none"/><circle cx="12" cy="10.5" r="3"/>'),
   sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+  sunhc: svg('<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M1.5 12h3M19.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke-width="2.4"/>'),
   moon: svg('<path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/>'),
   left: svg('<path d="M15 6l-6 6 6 6"/>'), right: svg('<path d="M9 6l6 6-6 6"/>'),
   target: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
@@ -218,7 +265,11 @@ const $ = s => document.querySelector(s);
 const t = s => (ST && ST.tr && ST.tr[s]) || TR[s] || s;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sqOf = () => ST && ST.squads.find(s => s.id === SQ);
-const isDone = (sq, r) => !!(sq && sq.reported && sq.reported[r]);
+/* Meldungen, die ohne Verbindung zum Turnier-PC vorgemerkt wurden (Änderung 34): werden automatisch nachgesendet */
+let OUTBOX = (() => { try { const a = JSON.parse(localStorage.getItem('outbox') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
+const outSave = () => { localStorage.setItem('outbox', JSON.stringify(OUTBOX)); idbPut('outbox', OUTBOX); };
+const isPending = (sq, r) => !!(sq && OUTBOX.some(o => o.body.squad === sq.id && o.body.round === r));
+const isDone = (sq, r) => !!(sq && sq.reported && sq.reported[r]) || isPending(sq, r);   // vorgemerkte Runden gelten am Tablet als gemeldet
 /* Vorschlag beim Wählen der Rotte / nach dem Melden: erste Runde, die weder gemeldet noch am Turnier-PC eingetragen ist
    (Runde 1 + 2 geschossen → Runde 3); sonst die erste nicht gemeldete */
 const nextRound = sq => { const all = Array.from({ length: ST.rounds }, (_, r) => r);
@@ -230,11 +281,12 @@ const tS = () => { const v = t('Stand (Anlage)'); return v === 'Stand (Anlage)' 
 /* ---------- Hell / Dunkel (System · Hell · Dunkel) ---------- */
 const mq = matchMedia('(prefers-color-scheme: dark)');
 let THEME = localStorage.getItem('theme') || 'auto';
-function applyTheme() { document.documentElement.dataset.theme = THEME === 'auto' ? (mq.matches ? 'dark' : 'light') : THEME;
-  // ein Symbol wie die Knöpfe der Kopfleiste im Manager; Antippen: System → Hell → Dunkel → System
-  const O = { auto: ['sys', 'Darstellung: System'], light: ['sun', 'Darstellung: Hell'], dark: ['moon', 'Darstellung: Dunkel'] }, [ic, lbl] = O[THEME];
+function applyTheme() { if (!['auto', 'light', 'dark', 'sun'].includes(THEME)) THEME = 'auto';
+  document.documentElement.dataset.theme = THEME === 'auto' ? (mq.matches ? 'dark' : 'light') : THEME;
+  // ein Symbol wie die Knöpfe der Kopfleiste im Manager; Antippen: System → Hell → Dunkel → Sonne → System
+  const O = { auto: ['sys', 'Darstellung: System'], light: ['sun', 'Darstellung: Hell'], dark: ['moon', 'Darstellung: Dunkel'], sun: ['sunhc', 'Darstellung: Sonne (hoher Kontrast)'] }, [ic, lbl] = O[THEME];
   $('#theme').innerHTML = `<button type="button" class="iconbtn" id="thBtn" title="${esc(t(lbl))} – ${esc(t('antippen zum Umschalten'))}" aria-label="${esc(t(lbl))}">${IC[ic]}</button>`;
-  $('#thBtn').onclick = () => { THEME = { auto: 'light', light: 'dark', dark: 'auto' }[THEME]; localStorage.setItem('theme', THEME); applyTheme(); }; }
+  $('#thBtn').onclick = () => { THEME = { auto: 'light', light: 'dark', dark: 'sun', sun: 'auto' }[THEME]; localStorage.setItem('theme', THEME); applyTheme(); }; }
 mq.addEventListener('change', applyTheme);
 
 /* ---------- Entwürfe: Eingaben bleiben auf dem Gerät, bis die Runde gemeldet ist ---------- */
@@ -323,10 +375,20 @@ async function releaseStand() {
   setLock(false); draw(); toast(`${tS()} ${STAND}: ${t('freigegeben')}`);
 }
 /* Turnier-PC hat alle Tablets getrennt (neue PIN) – bzw. falsche PIN bei der Anmeldung */
-function kicked() {
+/* Sperre nach falscher PIN (Turnier-PC): ab dem 3. Fehlversuch warten – 2 s, danach jeweils doppelt so lange */
+let WAIT_UNTIL = 0, waitT = null;
+function pinWait(sec) {
+  if (!(sec > 0)) return; WAIT_UNTIL = Date.now() + sec * 1000;
+  const tick = () => { const b = $('#login'), left = Math.ceil((WAIT_UNTIL - Date.now()) / 1000);
+    if (b) { b.disabled = left > 0; b.textContent = left > 0 ? `${t('Bitte warten')} (${left} s)` : t('Anmelden'); }
+    if (left <= 0) { clearInterval(waitT); waitT = null; } };
+  clearInterval(waitT); waitT = setInterval(tick, 250); tick();
+  toast(`${t('Zu viele Fehlversuche – bitte warten')}: ${sec} s`, true);
+}
+function kicked(wait) {
   const was = !!ST; PIN = ''; sessionStorage.removeItem('pin'); ST = null; setLock(false); SQ = null; RD = null; ELSE = null; OTHERS = []; LOCKS = []; OTHERS_SIG = '[[],[]]'; draw();
   if (was) dialog({ title: t('Vom Turnier-PC getrennt'), info: true, ok: 'OK', text: t('Der Turnier-PC hat alle Tablets getrennt. Bitte mit der neuen PIN (QR-Code am Turnier-PC) neu anmelden. Nicht gemeldete Eingaben bleiben auf diesem Gerät gespeichert.') });
-  else toast(t('Falsche PIN'), true);
+  else if (wait > 0) pinWait(wait); else toast(t('Falsche PIN'), true);
 }
 
 /* ---------- Server ---------- */
@@ -343,9 +405,10 @@ async function load(quiet) {
   const before = quiet ? JSON.stringify(ST) : null, discBefore = quiet && ST && RD != null ? discOf(RD) : '', wasStarted = quiet && started();
   try {
     const { status, j } = await api('/api/state');
-    if (status === 401) { if (ST || PIN) return kicked(); return draw(); }
+    if (status === 429) { if (!ST) { draw(); pinWait(j.wait); } return; }   // gesperrt: Wartezeit anzeigen
+    if (status === 401) { if (ST || PIN) return kicked(j.wait); return draw(); }
     const first = !ST;
-    ST = j; document.documentElement.lang = ST.lang || 'de';
+    ST = j; document.documentElement.lang = ST.lang || 'de'; if (ST.style) document.documentElement.dataset.style = ST.style;   // Aussehen der Variante (gnome / plasma)
     if (SQ && !ST.squads.some(s => s.id === SQ)) { SQ = null; RD = null; }
     if (RD != null && isDone(sqOf(), RD)) {
       if (started() && !SENDING) { const was = ELSE; ELSE = typeof sqOf().reported[RD] === 'object' ? sqOf().reported[RD] : {};   // eigene Eingaben bleiben zum Vergleich
@@ -356,8 +419,9 @@ async function load(quiet) {
     if (!STAND || STAND.charCodeAt(0) - 65 >= nStands()) { if (SLOCK) setLock(false); STAND = 'A'; localStorage.setItem('stand', STAND); }   // Anzahl Stände am Turnier-PC verkleinert
     if (first && SLOCK) setTimeout(() => claimStand(true), 0);   // nach Neuladen: Anmeldung am Stand beim Turnier-PC bestätigen
     OFFLINE = false;
-  } catch (e) { if (!quiet || !OFFLINE) toast(t('Keine Verbindung zum Turnier-PC'), true); OFFLINE = true; if (quiet) return; }
-  if (!quiet && ST && !IDB_DONE) { IDB_DONE = true; idbGet('draft').then(rec => { if (rec) adoptDraft(rec, 'local'); }); }
+  } catch (e) { if (!quiet || !OFFLINE) toast(t('Keine Verbindung zum Turnier-PC'), true); OFFLINE = true; if (quiet) return; if (!ST) return draw(); }
+  if (!quiet && ST && !IDB_DONE) { IDB_DONE = true; idbGet('draft').then(rec => { if (rec) adoptDraft(rec, 'local'); });
+    idbGet('outbox').then(a => { if (Array.isArray(a) && a.length && !OUTBOX.length) { OUTBOX = a; localStorage.setItem('outbox', JSON.stringify(a)); draw(); } }); }
   if (quiet && JSON.stringify(ST) === before) return;
   draw();
   // Mixed: Disziplin der gewählten Runde am Turnier-PC umgestellt (Skeet ↔ Trap)
@@ -413,12 +477,18 @@ $('#lock').onclick = () => { if (!ST) { const p = $('#pin'); if (p) p.focus(); r
 /* ---------- Seite ---------- */
 function draw() {
   drawHead(); const app = $('#app'); $('#bar').classList.add('hide');
+  if (!ST && PIN && OFFLINE) {
+    app.innerHTML = `<div class="status">${IC.target}<h1>${esc(t('Keine Verbindung zum Turnier-PC'))}</h1><p>${esc(t('Die Verbindung wird automatisch wieder aufgenommen. Eingaben und vorgemerkte Meldungen bleiben auf diesem Gerät gespeichert.'))}</p></div>`
+      + (OUTBOX.length ? `<div class="warn blue" style="max-width:520px;margin:18px auto 0"><b>${OUTBOX.length} ${esc(t('Meldungen warten auf die Verbindung zum Turnier-PC'))}</b></div>` : '');
+    return;
+  }
   if (!ST) {
     app.innerHTML = `<div class="status">${IC.unlock}<h1>${esc(t('Anmelden'))}</h1><p>${esc(t('Die PIN steht am Turnier-PC unter Einstellungen → Schiedsrichter-Meldungen – oder den QR-Code scannen.'))}</p>
       <div class="login"><div class="list"><div><small>PIN</small><input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></div>
       <div><small>${esc(t('Name des Schiedsrichters (optional)'))}</small><input id="ref" value="${esc(localStorage.getItem('ref') || '')}"></div></div>
       <div style="text-align:center;margin-top:18px"><button class="btn sugg pillbig" id="login">${esc(t('Anmelden'))}</button></div></div></div>`;
-    const go = async () => { PIN = $('#pin').value.trim(); localStorage.setItem('ref', $('#ref').value.trim()); sessionStorage.setItem('pin', PIN); await load(); };
+    if (Date.now() < WAIT_UNTIL) pinWait(Math.ceil((WAIT_UNTIL - Date.now()) / 1000));
+    const go = async () => { if (Date.now() < WAIT_UNTIL) return; PIN = $('#pin').value.trim(); localStorage.setItem('ref', $('#ref').value.trim()); sessionStorage.setItem('pin', PIN); await load(); };
     $('#login').onclick = go; $('#pin').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#pin').focus(); return;
   }
   const squads = ST.squads || [];
@@ -442,7 +512,8 @@ function draw() {
     <div class="cell c-rd"><span class="lbl">${esc(t('Runde'))}<span class="lkn">${IC.lock}${esc(t('gesperrt, bis gemeldet'))}</span></span><div class="seg rd">
       <button type="button" class="arr" data-go="${prev ?? ''}" ${prev == null ? 'disabled' : ''} title="${esc(t('Vorherige Runde'))}">${IC.left}</button><span class="sc">${Array.from({ length: ST.rounds }, (_, r) => { const d = isDone(sq, r);
         const pc = pcCount(sq, r);
-        return `<button type="button" data-rd="${r}" class="${r === RD ? 'on' : ''} ${d ? 'done' : ''} ${pc ? 'pc' : ''}" ${sq ? '' : 'disabled'}
+        const pend = isPending(sq, r);
+        return `<button type="button" data-rd="${r}" class="${r === RD ? 'on' : ''} ${d ? 'done' : ''} ${pend ? 'pend' : ''} ${pc ? 'pc' : ''}" ${sq ? '' : 'disabled'}
           title="${esc(d ? t('Runde') + ' ' + (r + 1) + ': ' + t('bereits gemeldet') : t('Runde') + ' ' + (r + 1) + (pc ? ' · ' + t('am Turnier-PC schon Ergebnisse eingetragen') + ' (' + pc + ' ' + t('Schützen') + ')' : ''))}">${r + 1}</button>`; }).join('')}</span><button type="button" class="arr" data-go="${next ?? ''}" ${next == null ? 'disabled' : ''} title="${esc(t('Nächste Runde'))}">${IC.right}</button></div></div>
   </div>
   <div class="c-sg">${signHTML(sq)}</div>
@@ -455,6 +526,7 @@ function draw() {
   else if (!openR.length) h += `<div class="status">${IC.done}<h1>${esc(t('Alle Runden gemeldet'))}</h1><p>${esc(t('Korrekturen nur am Turnier-PC.'))}</p></div>`;
   else if (RD == null) h += `<div class="status">${IC.target}<h1>${esc(t('Runde wählen'))}</h1><p>${esc(t('Rote Runden sind schon gemeldet und können nicht erneut geschossen werden.'))}</p></div>`;
   else h += listHTML(sq, false);
+  if (OUTBOX.length) h = `<div class="warn blue"><b>${OUTBOX.length === 1 ? esc(t('1 Meldung wartet auf die Verbindung zum Turnier-PC')) : `${OUTBOX.length} ${esc(t('Meldungen warten auf die Verbindung zum Turnier-PC'))}`}</b>${esc(t('Sie werden automatisch gesendet, sobald der Turnier-PC erreichbar ist. Die Daten bleiben bis dahin auf diesem Gerät gespeichert.'))} (${OUTBOX.map(o => `${t('Rotte')} ${o.n} · ${t('Runde')} ${o.body.round + 1}`).join('; ')})</div>` + h;
   app.innerHTML = h;
   bindAll(sq);
 }
@@ -505,7 +577,7 @@ function bindAll(sq) {
     SQ = v; RD = r; loadDraft(); draw(); };
   app.querySelectorAll('[data-gosq]').forEach(b => b.onclick = () => { if (b.dataset.gosq) pickSq(b.dataset.gosq); });
   app.querySelectorAll('[data-sq]').forEach(b => b.onclick = () => pickSq(b.dataset.sq));
-  app.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { const r = +b.dataset.rd; if (!SLOCK) return needLock(); if (isDone(sq, r) && r !== RD) return doneRound(sq, r); pickRd(r); });
+  app.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { const r = +b.dataset.rd; if (!SLOCK) return needLock(); if (isPending(sq, r)) return dialog({ title: `${t('Rotte')} ${sq.number} · ${t('Runde')} ${r + 1}`, info: true, ok: 'OK', text: t('Diese Meldung wartet auf die Verbindung zum Turnier-PC und wird automatisch gesendet.') }); if (isDone(sq, r) && r !== RD) return doneRound(sq, r); pickRd(r); });
   app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go !== '') pickRd(+b.dataset.go); });
   app.querySelectorAll('.seg .sc').forEach(sc => { const on = sc.querySelector('.on'); if (on && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = on.offsetLeft - sc.offsetLeft - (sc.clientWidth - on.offsetWidth) / 2; });   // gewählte Zahl sichtbar
   app.querySelectorAll('[data-m]').forEach(row => {
@@ -595,15 +667,41 @@ $('#send').onclick = async () => {
   if (!c.results.length) { toast(t('Mindestens ein Schütze muss angetreten sein'), true); return; }
   if (!await dialog({ title: `${t('Rotte')} ${sq.number} · ${t('Runde')} ${RD + 1} ${t('melden?')}`, text: t('Nach dem Melden kann diese Runde nur noch am Turnier-PC geändert werden.'), ok: t('Runde melden'), sugg: true })) return;
   $('#send').disabled = true; SENDING = true;
+  const body = { kind: 'submit', squad: SQ, round: RD, stand: STAND, by: localStorage.getItem('ref') || '', results: c.results, skipped: c.skipped, detail: c.detail, layout: c.layout };
+  // keine Verbindung oder Turnier-PC antwortet nicht: Meldung vormerken und automatisch nachsenden
+  const later = () => { OUTBOX.push({ body, n: sq.number, t: Date.now() }); outSave(); dropDraft(SQ, RD); RD = null; F = {}; OFF = new Set();
+    dialog({ title: t('Meldung vorgemerkt'), info: true, ok: 'OK', text: `${t('Rotte')} ${sq.number} · ${t('Runde')} ${body.round + 1}: ${t('Der Turnier-PC ist gerade nicht erreichbar. Die Meldung bleibt auf diesem Gerät gespeichert und wird automatisch gesendet, sobald die Verbindung wieder da ist. Es kann weitergeschossen werden.')}` }); };
   try {
-    const { status, j } = await api('/api/submit', { kind: 'submit', squad: SQ, round: RD, stand: STAND, by: localStorage.getItem('ref') || '', results: c.results, skipped: c.skipped, detail: c.detail, layout: c.layout });
-    if (status === 401) { SENDING = false; $('#send').disabled = false; return kicked(); }
+    const { status, j } = await api('/api/submit', body);
+    if (status === 401) { SENDING = false; $('#send').disabled = false; return kicked(j.wait); }
     else if (j.ok) { toast(`${t('Rotte')} ${sq.number} · ${t('Runde')} ${RD + 1}: ${t('gemeldet')} ✓`); dropDraft(SQ, RD); RD = null; F = {}; OFF = new Set(); }
-    else toast(j.error === 'timeout' ? t('Turnier-PC antwortet nicht – bitte erneut versuchen') : (j.error || t('Meldung abgelehnt')), true);
-  } catch (e) { toast(t('Keine Verbindung zum Turnier-PC'), true); }
-  $('#send').disabled = false; SENDING = false; await load();
+    else if (status === 503 || j.error === 'timeout') later();
+    else toast(j.error || t('Meldung abgelehnt'), true);
+  } catch (e) { later(); }
+  $('#send').disabled = false; SENDING = false; await load(OUTBOX.some(o => o.body === body));   // vorgemerkt: kein zweiter Hinweis „keine Verbindung“
   const s = sqOf(); if (s && RD == null) { RD = nextRound(s); loadDraft(); draw(); }   // gleich zur nächsten offenen Runde
 };
+/* vorgemerkte Meldungen nachsenden (alle 5 s, solange welche warten) */
+let FLUSHING = false;
+async function flushOutbox() {
+  if (FLUSHING || !OUTBOX.length || !PIN) return; FLUSHING = true; let changed = false;
+  try {
+    for (const o of [...OUTBOX]) {
+      let r; try { r = await api('/api/submit', o.body); } catch (e) { break; }        // weiterhin keine Verbindung
+      if (r.status === 401 || r.status === 429 || r.status === 503 || r.j.error === 'timeout') break;   // PIN neu / PC beschäftigt: später erneut
+      OUTBOX = OUTBOX.filter(x => x !== o); outSave(); changed = true;
+      const label = `${t('Rotte')} ${o.n} · ${t('Runde')} ${o.body.round + 1}`;
+      if (r.j.ok) { toast(`${label}: ${t('nachgesendet')} ✓`); continue; }
+      // abgelehnt – war die Meldung schon angekommen (Antwort verloren)? Sonst Eingaben wieder öffnen
+      try { const st = await api('/api/state'); const sq = st.j && st.j.squads && st.j.squads.find(x => x.id === o.body.squad), rep = sq && sq.reported && sq.reported[o.body.round];
+        if (rep && (rep.by || '') === (o.body.by || '') && (rep.stand || '') === (o.body.stand || '')) { toast(`${label}: ${t('nachgesendet')} ✓`); continue; } } catch (e) {}
+      const F2 = {}; Object.entries(o.body.detail || {}).forEach(([id, d]) => F2[id] = [...d]);
+      localStorage.setItem(dKey(o.body.squad, o.body.round), JSON.stringify({ F: F2, off: o.body.skipped || [], t: Date.now() }));
+      dialog({ title: t('Nachgesendete Meldung abgelehnt'), info: true, ok: 'OK', text: `${label}: ${r.j.error || t('Meldung abgelehnt')}. ${t('Die Eingaben sind wieder offen und können geprüft und erneut gemeldet werden.')}` });
+    }
+  } finally { FLUSHING = false; }
+  if (changed) { await load(true); draw(); }
+}
 $('#discard').onclick = async () => { const sq = sqOf(); if (!sq || RD == null) return;
   if (!await dialog({ title: t('Eingaben verwerfen?'), text: `${t('Rotte')} ${sq.number} · ${t('Runde')} ${RD + 1}: ${t('Alle Eingaben dieser Runde werden gelöscht. Danach können Rotte und Runde wieder gewählt werden.')}`, ok: t('Verwerfen'), destr: true })) return;
   dropDraft(SQ, RD); F = {}; OFF = new Set();
@@ -636,13 +734,13 @@ function toast(text, err) { let el = $('.toast'); if (!el) { el = document.creat
   el.className = 'toast' + (err ? ' err' : ''); el.textContent = text; clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 3500); }
 
 /* Stand regelmäßig auffrischen (Disziplin je Runde, gemeldete Runden anderer Tablets, Stände) – auch während der Eingabe, ohne sie zu verlieren */
-setInterval(async () => { if (ST && !$('.modal') && !document.hidden && !SENDING) { await load(true); hello(); } }, 5000);   // Stand vom Turnier-PC (Disziplin je Runde, gemeldete Runden, Stände …)
+setInterval(async () => { if (OUTBOX.length && !SENDING) await flushOutbox(); if (ST && !$('.modal') && !document.hidden && !SENDING) { await load(true); hello(); } else if (!ST && PIN && OFFLINE && !$('.modal')) await load(true); }, 5000);   // Stand vom Turnier-PC (Disziplin je Runde, gemeldete Runden, Stände …)
 
 /* ---------- Demo: als Datei geöffnet → Beispieldaten + Demo-Leiste (Disziplin, Wertung, Stände) ---------- */
-let DEMO = null, DEMO_DRAFT = null;
+let DEMO = null, DEMO_DRAFT = null; const DEMO_LOCK = { n: 0, until: 0 };
 if (location.protocol === 'file:') {
   const q = new URLSearchParams(location.search);
-  const cfg = { disc: ['trap', 'skeet', 'mixed'].includes(q.get('disc')) ? q.get('disc') : 'skeet', mode: q.get('mode') === 'jagd' || q.has('jagd') ? 'jagd' : 'sport',
+  const cfg = { style: q.get('style') === 'plasma' ? 'plasma' : 'gnome', disc: ['trap', 'skeet', 'mixed'].includes(q.get('disc')) ? q.get('disc') : 'skeet', mode: q.get('mode') === 'jagd' || q.has('jagd') ? 'jagd' : 'sport',
     o: q.get('o') === '0' ? 0 : 1, st: Math.min(8, Math.max(1, parseInt(q.get('st'), 10) || 3)), rd: [4, 8, 12].includes(+q.get('rd')) ? +q.get('rd') : 4, sq: [3, 8, 12].includes(+q.get('sq')) ? +q.get('sq') : 3 };
   const names = [['Fischer, Sabine', 'Damen II'], ['Weber, Michael', 'Herren III'], ['Meyer, Andreas', 'Herren III'], ['Schmidt, Petra', 'Damen IV'], ['Schneider, Klaus', 'Herren IV'], ['Wolf, Jürgen', 'Herren V'],
     ['Becker, Lena', 'Damen I'], ['Hoffmann, Tim', 'Herren I'], ['Koch, Uwe', 'Herren IV'], ['Richter, Anna', 'Damen III'], ['Klein, Paul', 'Junioren'], ['Wagner, Eva', 'Damen II'],
@@ -653,7 +751,7 @@ if (location.protocol === 'file:') {
   const discs = Array.from({ length: cfg.rd }, (_, r) => cfg.disc === 'trap' ? 'Trap' : cfg.disc === 'skeet' ? 'Skeet' : (r % 2 ? 'Trap' : 'Skeet'));
   const KEY = 'demo-rep:' + cfg.disc + ':' + cfg.mode + ':' + cfg.sq + ':' + cfg.rd;   // gemeldete Runden bleiben beim Neuladen erhalten
   let rep = {}; try { rep = JSON.parse(sessionStorage.getItem(KEY) || 'null') || { s1: { 0: { at: 1 } } }; } catch (e) {}
-  const D = { name: 'Vereinsmeisterschaft (Demo)', lang: 'de', stands: cfg.st, jagd: cfg.mode === 'jagd', targets: cfg.mode === 'jagd' ? 15 : 25, rounds: cfg.rd, disc: discs, tr: {},
+  const D = { style: cfg.style, name: 'Vereinsmeisterschaft (Demo)', lang: 'de', stands: cfg.st, jagd: cfg.mode === 'jagd', targets: cfg.mode === 'jagd' ? 15 : 25, rounds: cfg.rd, disc: discs, tr: {},
     squads: Array.from({ length: cfg.sq }, (_, s) => s).map(s => ({ id: 's' + s, number: s + 1, color: cols[s % cols.length], pc: s === 0 && cfg.rd >= 3 ? { 2: 3 } : {},   // Demo: Rotte 1 · Runde 3 hat am PC schon Ergebnisse
       reported: rep['s' + s] || {},
       members: names.slice(s * 5, s * 5 + 5).map(([n, ak], i) => ({ id: `p${s}${i}`, nr: s * 5 + i + 1, name: n, ak, sch: ak === 'Schüler I' })) })) };
@@ -662,7 +760,11 @@ if (location.protocol === 'file:') {
   const other = { id: 'demo2', stand: 'B', lock: sessionStorage.getItem('demo-kicked') !== '1', squad: 's2', round: 0, started: true, by: 'Schiri Demo' };
   let DPIN = sessionStorage.getItem('demo-pin') || '';   // PIN am Turnier-PC (Demo: erst beliebig); „alle Tablets trennen“ vergibt eine neue
   DEMO = async (path, body) => {
-    if (DPIN && PIN !== DPIN) return { status: 401, j: { ok: false } };
+    if (sessionStorage.getItem('demo-offline') === '1') { await new Promise(r => setTimeout(r, 150)); throw new Error('offline'); }   // Demo: WLAN aus
+    if (DPIN && Date.now() < (DEMO_LOCK.until || 0)) return { status: 429, j: { ok: false, error: 'wait', wait: Math.ceil((DEMO_LOCK.until - Date.now()) / 1000) } };
+    if (DPIN && PIN !== DPIN && PIN === (DEMO_LOCK.old || 'demo')) return { status: 401, j: { ok: false, wait: 0 } };   // abgelöste PIN zählt nicht
+    if (DPIN && PIN !== DPIN) { DEMO_LOCK.n++; const w = DEMO_LOCK.n >= 3 ? 2 * 2 ** (DEMO_LOCK.n - 3) : 0; DEMO_LOCK.until = Date.now() + w * 1000; return { status: 401, j: { ok: false, wait: w } }; }
+    DEMO_LOCK.n = 0;
     if (path === '/api/stand') { if (body.lock && cfg.o && other.lock && other.stand === body.stand) return { status: 200, j: { ok: false, error: 'busy', by: other.by } };
       return { status: 200, j: { ok: true } }; }
     if (path === '/api/state') return { status: 200, j: JSON.parse(JSON.stringify(D)) };
@@ -682,11 +784,12 @@ if (location.protocol === 'file:') {
     .demo b{color:var(--label2);font-weight:700;letter-spacing:.04em}.demo .seg button{height:30px;font-size:13px}.demo .grow{flex:1}`;
   document.head.appendChild(css);
   const go = c => { Object.keys(localStorage).filter(k => k.startsWith('draft:') || k === 'active').forEach(k => localStorage.removeItem(k));
-    location.replace(location.pathname + '?' + new URLSearchParams({ disc: c.disc, mode: c.mode, st: c.st, rd: c.rd, sq: c.sq, o: c.o }) + location.hash); };
+    location.replace(location.pathname + '?' + new URLSearchParams({ style: c.style, disc: c.disc, mode: c.mode, st: c.st, rd: c.rd, sq: c.sq, o: c.o }) + location.hash); };
   const seg = (k, opts) => `<span class="seg">${opts.map(([v, l]) => `<button type="button" data-dk="${k}" data-dv="${v}" class="${String(cfg[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</span>`;
   const bar = document.createElement('div'); bar.className = 'demo';
-  bar.innerHTML = `<b>DEMO</b>${seg('disc', [['trap', 'Trap'], ['skeet', 'Skeet'], ['mixed', 'Mixed']])}${seg('mode', [['sport', 'sportlich'], ['jagd', 'jagdlich']])}
-    <span>Stände</span>${seg('st', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [8, '8']])}<span>Runden</span>${seg('rd', [[4, '4'], [8, '8'], [12, '12']])}<span>Rotten</span>${seg('sq', [[3, '3'], [8, '8'], [12, '12']])}<span>2. Tablet</span>${seg('o', [[1, 'an'], [0, 'aus']])}
+  document.documentElement.dataset.style = cfg.style;
+  bar.innerHTML = `<b>DEMO</b>${seg('style', [['gnome', 'GNOME'], ['plasma', 'Plasma']])}${seg('disc', [['trap', 'Trap'], ['skeet', 'Skeet'], ['mixed', 'Mixed']])}${seg('mode', [['sport', 'sportlich'], ['jagd', 'jagdlich']])}
+    <span>Stände</span>${seg('st', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [8, '8']])}<span>Runden</span>${seg('rd', [[4, '4'], [8, '8'], [12, '12']])}<span>Rotten</span>${seg('sq', [[3, '3'], [8, '8'], [12, '12']])}<span>2. Tablet</span>${seg('o', [[1, 'an'], [0, 'aus']])}<span>WLAN</span><span class="seg" id="demoNet"><button type="button" data-net="1">an</button><button type="button" data-net="0">aus</button></span>
     <button type="button" class="btn" id="demoKick" style="padding:5px 12px;font-size:13px" title="wie der Schalter am Turnier-PC: alle Tablets werden getrennt, es gibt eine neue PIN">Turnier-PC: alle Tablets trennen</button><span>PIN: <b id="demoPin"></b></span>
     <button type="button" class="btn" id="demoElse" style="padding:5px 12px;font-size:13px" title="simuliert: ein anderes Tablet meldet die Runde, die hier gerade eingegeben wird">2. Tablet meldet meine Runde</button><span class="grow"></span><span>Passwort Zurücksetzen: <b>demo</b></span>
     <button type="button" class="btn" id="demoReset" style="padding:5px 12px;font-size:13px">Demo neu starten</button>`;
@@ -695,16 +798,18 @@ if (location.protocol === 'file:') {
   bar.querySelector('#demoElse').onclick = () => { if (SQ == null || RD == null) return toast('Erst Rotte und Runde wählen', true);
     const sq = D.squads.find(x => x.id === SQ); sq.reported[RD] = { stand: 'B', by: 'Schiri Demo' }; keep(); toast('Demo: das 2. Tablet hat gemeldet – Anzeige folgt beim nächsten Abgleich (≤ 5 s)'); };
   bar.querySelector('#demoPin').textContent = DPIN || 'beliebig';
-  bar.querySelector('#demoKick').onclick = () => { DPIN = String(1000 + Math.floor(Math.random() * 9000)); sessionStorage.setItem('demo-pin', DPIN); sessionStorage.setItem('demo-kicked', '1');
+  const netShow = () => bar.querySelectorAll('[data-net]').forEach(b => b.classList.toggle('on', b.dataset.net === (sessionStorage.getItem('demo-offline') === '1' ? '0' : '1')));
+  bar.querySelectorAll('[data-net]').forEach(b => b.onclick = () => { sessionStorage.setItem('demo-offline', b.dataset.net === '0' ? '1' : '0'); netShow(); }); netShow();
+  bar.querySelector('#demoKick').onclick = () => { DEMO_LOCK.old = DPIN || 'demo'; DPIN = String(1000 + Math.floor(Math.random() * 9000)); sessionStorage.setItem('demo-pin', DPIN); sessionStorage.setItem('demo-kicked', '1');
     other.lock = false; bar.querySelector('#demoPin').textContent = DPIN; load(true); };
   bar.querySelector('#demoReset').onclick = () => { Object.keys(sessionStorage).filter(k => k.startsWith('demo-')).forEach(k => sessionStorage.removeItem(k)); sessionStorage.removeItem('pin');
-    ['stand', 'slock'].forEach(k => localStorage.removeItem(k)); idbDel('slock'); setTimeout(() => go(cfg), 150); };
+    ['stand', 'slock', 'outbox'].forEach(k => localStorage.removeItem(k)); idbDel('slock'); idbDel('outbox'); setTimeout(() => go(cfg), 150); };
   if (!PIN && !sessionStorage.getItem('demo-pin')) { PIN = 'demo'; sessionStorage.setItem('pin', PIN); }   // Demo: gleich mit dem Turnier-PC verbunden
 }
 
 applyTheme();
 if (DEMO) { (PIN ? load() : draw()); }
-else fetch('/api/tr', { cache: 'no-store' }).then(r => r.json()).then(j => { TR = j.tr || {}; if (j.lang) document.documentElement.lang = j.lang; }).catch(() => {}).finally(() => { applyTheme(); if (PIN) load(); else draw(); });
+else fetch('/api/tr', { cache: 'no-store' }).then(r => r.json()).then(j => { TR = j.tr || {}; if (j.lang) document.documentElement.lang = j.lang; if (j.style) document.documentElement.dataset.style = j.style; }).catch(() => {}).finally(() => { applyTheme(); if (PIN) load(); else draw(); });
 </script>
 </body>
 </html>
