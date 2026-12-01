@@ -20,7 +20,7 @@ try {
   await js(() => document.querySelector('.sheet [data-a=done]').click()); await sleep(400);
   const qr = st.qrUrl.replace(/^http:\/\/[^/]+/, `http://127.0.0.1:${st.port}`);
   b = await chromium.launch(); const errs = [];
-  const tab = async name => { const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 }); await ctx.addInitScript(n => localStorage.setItem('ref', n), name);
+  const tab = async name => { const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 }); await ctx.addInitScript(n => { try { localStorage.setItem('ref', n); } catch (e) {} }, name);   // auf about:blank gibt es keinen Speicher
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(qr); await p.waitForTimeout(900); return p; };
   const c1 = await tab('Schiri Eins'), c2 = await tab('Schiri Zwei');
   const dlg = p => p.evaluate(() => { const d = document.querySelector('.dlg'); return d ? d.innerText.replace(/\n+/g, ' | ') : 'kein Dialog'; });
@@ -65,6 +65,12 @@ try {
   await c2.fill('#pin', pin0); await c2.click('#login'); await sleep(600); out.push('Tablet 2 mit alter PIN: ' + await c2.evaluate(() => (document.querySelector('.toast') || {}).textContent));
   await c2.fill('#pin', pin1); await c2.click('#login'); await sleep(900);
   out.push('Tablet 2 mit neuer PIN, Stand A anmelden (vorher Tablet 1): ' + await standAn(c2, 'A'));
+  // Tablet 1 öffnet die Seite neu über den neuen QR-Code: Schloss offen, Stand frei wählbar
+  const qr1 = (await js(() => netQrUrl())).replace(/^http:\/\/[^/]+/, `http://127.0.0.1:${st.port}`);
+  await c1.goto('about:blank'); await c1.goto(qr1); await c1.waitForTimeout(1500);
+  out.push('Tablet 1 per neuem QR-Code: angemeldet ' + await c1.evaluate(() => SLOCK) + ' · Stand ' + await c1.$eval('#stile .num', e => e.textContent) + ' · Kachel „' + (await c1.innerText('#stile')).replace(/\s+/g, ' ') + '“');
+  out.push('  noch laufende (gemeldete) Runde von vorhin: ' + await c1.evaluate(() => started()) + ' → Stand antippen: ' + await c1.evaluate(() => { document.getElementById('stile').click(); return STAND; }));
+  out.push('  Stand C anmelden → ' + await standAn(c1, 'C') + ' · laufende Runde weiter: ' + await c1.evaluate(() => `Rotte ${sqOf().number} · Runde ${RD + 1} · Felder ${Object.values(F).flat().filter(x => x).length} · Stand ${STAND}`));
   out.push('Seitenfehler Tablets: ' + (errs.join(' | ') || 'keine') + ' · Programm: ' + ((await js(() => __errs.join(' | '))) || 'keine'));
 } catch (e) { out.push('FEHLER ' + e.stack); }
 console.log(out.join('\n'));

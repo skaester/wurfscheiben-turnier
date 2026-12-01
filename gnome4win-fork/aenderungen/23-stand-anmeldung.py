@@ -33,10 +33,10 @@ REF = ['Nicht gemeldete Eingaben gefunden', 'Tauben', 'zuletzt vor', 'Diese Eing
  'Das Tablet wird vom Stand abgemeldet. Danach kann ein anderes Tablet diesen Stand anmelden.', 'Freigeben', 'freigegeben', 'Vom Turnier-PC getrennt',
  'Der Turnier-PC hat alle Tablets getrennt. Bitte mit der neuen PIN (QR-Code am Turnier-PC) neu anmelden. Nicht gemeldete Eingaben bleiben auf diesem Gerät gespeichert.',
  'Stand nicht mehr angemeldet', 'ist inzwischen an einem anderen Tablet angemeldet. Bitte den Stand prüfen und neu anmelden.', 'Nicht verbunden',
- 'Tablet angemeldet – zum Freigeben antippen', 'antippen, um das Tablet an diesem Stand anzumelden', 'angemeldet', 'belegt', 'antippen',
+ 'Tablet angemeldet – zum Freigeben antippen', 'antippen, um das Tablet an diesem Stand anzumelden', 'angemeldet', 'belegt',
  'Zum Wechseln des Stands erst das Schloss oben links öffnen.', 'Antippen schaltet zum nächsten Stand', 'Tablet am Stand anmelden',
  'Links auf den Stand tippen, bis der richtige Stand angezeigt wird – dann auf das Schloss oben links. Das Tablet bleibt an diesem Stand angemeldet, auch nach dem Melden einer Runde, bis das Schloss wieder geöffnet wird.',
- 'Laufende Runde', 'nach dem Anmelden geht es mit den gespeicherten Eingaben weiter.', 'anmelden']
+ 'Laufende Runde', 'nach dem Anmelden geht es mit den gespeicherten Eingaben weiter.', 'anmelden','abgemeldet']
 
 for f in sys.argv[1:]:
     s = open(f).read()

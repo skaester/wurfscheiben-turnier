@@ -88,9 +88,11 @@ main{max-width:1240px;margin:0 auto;padding:12px 14px 110px}
 .tile.stand:not(.locked):active{filter:brightness(.93)}
 .tile.stand.taken{--c:var(--orange)}
 .tile.stand.locked{cursor:default}
-.tile.stand.locked .cap{color:var(--accent);font-weight:600}
-:root[data-theme="dark"] .tile.stand.locked .cap{color:var(--label)}
-@media (max-width:900px){ .tile{width:130px} .tile .num{font-size:60px} .tile .foot{font-size:16px} .toolbox .mid{padding:0 12px} }
+.tile .foot svg.gi{display:inline-block;width:15px;height:15px;vertical-align:-2px;stroke-width:2.2;margin-right:4px}
+.tile.stand .foot{font-size:15px;padding:6px 4px 7px}   /* Status: angemeldet / nicht angemeldet / belegt */
+.tile.stand.locked .foot{color:var(--accent);font-weight:600}
+.tile.stand:not(.locked) .foot{color:var(--label2)}
+@media (max-width:900px){ .tile{width:130px} .tile .num{font-size:60px} .tile .foot{font-size:16px} .tile.stand .foot{font-size:12.5px;padding:7px 3px 8px} .toolbox .mid{padding:0 12px} }
 @media (max-width:600px){ .toolbox{grid-template-columns:1fr 1fr;gap:10px} .toolbox .mid{grid-column:1 / 3;grid-row:2;padding:0} .tile{width:auto} .c-sg{justify-self:end} }
 .lbl{font-size:13px;color:var(--label2);padding-left:2px}
 .seg .sc{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none;box-shadow:inset 1px 0 0 var(--sep)}   /* Zahlen wischbar, Pfeile bleiben stehen */
@@ -199,13 +201,16 @@ const IC = {
 let F = {};                    // Eingaben je Schütze: '' | '1' (Treffer / Treffer 1) | '2' (Treffer 2) | '0' (Fehler)
 let OFF = new Set();           // abgewählte Schützen (nicht angetreten)
 let STAND = localStorage.getItem('stand') || 'A';   // Stand, an dem dieses Gerät steht (A, B, C …) – Antippen der Kachel schaltet weiter
-let SLOCK = !!STAND && localStorage.getItem('slock') === STAND;   // Tablet am Stand angemeldet (Schloss zu) – nur ein Tablet je Stand
+let SLOCK = false;   // Tablet am Stand angemeldet (Schloss zu) – nur ein Tablet je Stand; gespeichert als „Stand|PIN“ (gilt nur mit derselben PIN)
 let DEV = localStorage.getItem('dev') || (() => { const d = Math.random().toString(36).slice(2, 12); localStorage.setItem('dev', d); return d; })();   // Kennung dieses Geräts
 let OTHERS = [];        // andere aktive Tablets (vom Turnier-PC): {stand, squad, round, started, by}
 let ELSE = null;        // laufende Runde wurde von einem anderen Tablet gemeldet: {stand, by} – eigene Eingaben bleiben zum Vergleich
 let SENDING = false;
 let TR = {}, ST = null, PIN = sessionStorage.getItem('pin') || '', SQ = null, RD = null;
 { const m = location.hash.match(/pin=(\d{3,8})/); if (m) { PIN = m[1]; sessionStorage.setItem('pin', PIN); history.replaceState(null, '', location.pathname + location.search); } }
+/* Anmeldung am Stand gilt nur mit der PIN, unter der sie gemacht wurde – nach „Alle Tablets trennen“ (neue PIN) ist das Schloss offen */
+const slockOk = v => { const [st, pn] = String(v || '').split('|'); return st && pn && pn === PIN ? st : null; };
+{ const st = slockOk(localStorage.getItem('slock')); if (st && st === STAND) SLOCK = true; }
 const $ = s => document.querySelector(s);
 const t = s => (ST && ST.tr && ST.tr[s]) || TR[s] || s;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -286,11 +291,11 @@ function resume() { if (SQ != null) return; try { const a = JSON.parse(localStor
   SQ = a.sq; RD = a.rd; if (a.st && a.st !== STAND) { setLock(false); STAND = a.st; localStorage.setItem('stand', STAND); } loadDraft(); } catch (e) {} }
 
 /* ---------- Stand anmelden (Schloss): immer nur ein Tablet je Stand ---------- */
-const setLock = v => { SLOCK = !!v; if (v) { localStorage.setItem('slock', STAND); idbPut('slock', STAND); } else { localStorage.removeItem('slock'); idbDel('slock'); } };
+const setLock = v => { SLOCK = !!v; if (v) { const x = STAND + '|' + PIN; localStorage.setItem('slock', x); idbPut('slock', x); } else { localStorage.removeItem('slock'); idbDel('slock'); } };
 /* Geräte-Kennung und Anmeldung am Stand zusätzlich in der IndexedDB: localStorage geht bei hartem Beenden / schnellem Neuladen manchmal verloren */
 const DEV_READY = (async () => { const [d, sl] = await Promise.all([idbGet('dev'), idbGet('slock')]);
   if (d && d !== DEV) { DEV = d; localStorage.setItem('dev', d); } else if (!d) idbPut('dev', DEV);
-  if (sl && !SLOCK) { STAND = sl; SLOCK = true; localStorage.setItem('stand', sl); localStorage.setItem('slock', sl); } })();
+  const st = slockOk(sl); if (st && !SLOCK) { STAND = st; SLOCK = true; localStorage.setItem('stand', st); localStorage.setItem('slock', sl); } })();
 let LOCKS = [];   // Stände, an denen andere Tablets angemeldet sind: [{stand, by}] (vom Turnier-PC)
 const takenBy = st => LOCKS.filter(o => o.stand === st);
 const needLock = () => toast(t('Erst den Stand anmelden: Stand antippen, bis er stimmt – dann das Schloss oben links.'), true);
@@ -420,9 +425,9 @@ function draw() {
   const sqi = squads.findIndex(s => s.id === SQ);
   const sqPrev = sqi > 0 ? squads[sqi - 1].id : null, sqNext = sqi < squads.length - 1 ? squads[sqi + 1].id : null;
   const tk = takenBy(STAND);
-  const cap = SLOCK ? `${IC.lock}${esc(t('angemeldet'))}` : tk.length ? `${esc(t('belegt'))}${tk[0].by ? ' · ' + esc(tk[0].by) : ''}` : nStands() > 1 ? esc(t('antippen')) : '';
+  const foot = SLOCK ? `${IC.lock}${esc(t('angemeldet'))}` : tk.length ? `${esc(t('belegt'))}${tk[0].by ? ' · ' + esc(tk[0].by) : ''}` : `${IC.unlock}${esc(t('abgemeldet'))}`;
   let h = `<div class="toolbox ${SLOCK ? '' : 'unl'}">
-  <button type="button" class="tile stand ${SLOCK ? 'locked' : ''} ${!SLOCK && tk.length ? 'taken' : ''}" id="stile" title="${esc(SLOCK ? t('Zum Wechseln des Stands erst das Schloss oben links öffnen.') : t('Antippen schaltet zum nächsten Stand'))}"><div class="num">${STAND}</div><div class="cap">${cap}</div><div class="foot">${esc(tS())}</div></button>
+  <button type="button" class="tile stand ${SLOCK ? 'locked' : ''} ${!SLOCK && tk.length ? 'taken' : ''}" id="stile" title="${esc(SLOCK ? t('Zum Wechseln des Stands erst das Schloss oben links öffnen.') : t('Antippen schaltet zum nächsten Stand'))}"><div class="num">${STAND}</div><div class="cap">${esc(tS())}</div><div class="foot">${foot || '&nbsp;'}</div></button>
   <div class="mid ${SLOCK ? '' : 'off'}">
     <div class="cell c-sq"><span class="lbl">${esc(t('Rotte'))}<span class="lkn">${IC.lock}${esc(t('gesperrt'))}</span></span><div class="seg sq">${arr('data-gosq', sqPrev, -1, 'Vorherige Rotte')}<span class="sc">${squads.map(s =>
       `<button type="button" data-sq="${s.id}" class="${s.id === SQ ? 'on' : ''} ${OTHERS.some(o => o.squad === s.id) ? 'busy' : ''}" title="${esc(t('Rotte') + ' ' + s.number + ' · ' + s.members.length + ' ' + t('Schützen') + (OTHERS.some(o => o.squad === s.id) ? ' · ' + t('auch an einem anderen Tablet') + ' (' + OTHERS.filter(o => o.squad === s.id).map(who).join('; ') + ')' : ''))}"><span class="dot" style="background:${esc(s.color)}"></span>${s.number}</button>`).join('')}</span>${arr('data-gosq', sqNext, 1, 'Nächste Rotte')}</div></div>
@@ -476,7 +481,7 @@ function bindAll(sq) {
   const app = $('#app'); helloSoon();
   // Stand-Kachel: antippen schaltet A → B → C … → A (nur ohne Anmeldung am Stand)
   const st = $('#stile'); if (st) st.onclick = () => { if (SLOCK) return toast(t('Zum Wechseln des Stands erst das Schloss oben links öffnen.'), true);
-    if (started()) return lockedMsg(); if (nStands() < 2) return;
+    if (nStands() < 2) return;   // ohne Anmeldung frei wählbar – auch mit laufender Runde (nach dem Trennen); festgehalten wird der Stand vom Schloss
     STAND = standL((STAND.charCodeAt(0) - 65 + 1) % nStands()); localStorage.setItem('stand', STAND); draw(); };
   const cl = $('#claim'); if (cl) cl.onclick = () => claimStand();
   const busyOk = async (s, r) => { const o = r == null ? [] : othersAt(s.id, r);

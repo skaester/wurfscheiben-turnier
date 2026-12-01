@@ -46,6 +46,15 @@ const URL = 'file://' + require('path').resolve(__dirname, '..') + '/src-tauri/s
   await p.fill('#pin', '1234'); await p.click('#login'); await p.waitForTimeout(400); console.log('alte/falsche PIN:', await p.innerText('.toast'));
   await p.fill('#pin', np); await p.click('#login'); await p.waitForTimeout(600); console.log('neue PIN:', await lockTitle());
   await p.click('#stile'); await p.waitForTimeout(200); console.log('Stand jetzt', await p.$eval('#stile .num', e => e.textContent), (await p.innerText('#stile')).replace(/\s+/g, ' '));
+  // angemeldet an C, dann trennt der Turnier-PC erneut – das Tablet öffnet die Seite neu über den neuen QR-Code (Seite wird neu geladen)
+  await p.click('#stile'); await p.click('#lock'); await p.waitForTimeout(400); console.log('vor 2. Trennen:', await lockTitle());
+  await p.click('#demoKick'); await p.waitForTimeout(600); await p.click('.modal [data-r="1"]');
+  const np2 = await p.innerText('#demoPin');
+  await p.goto('about:blank'); await p.goto(URL + '#pin=' + np2);   // neuer Aufruf (nur das #… zu ändern lädt die Seite nicht neu) await p.waitForTimeout(900);
+  console.log('per QR mit neuer PIN neu geöffnet:', await lockTitle(), '| Kachel:', (await p.innerText('#stile')).replace(/\s+/g, ' '));
+  await p.click('#stile'); await p.waitForTimeout(200); console.log('  Stand antippen →', await p.$eval('#stile .num', e => e.textContent));
+  await p.reload(); await p.waitForTimeout(900); console.log('  Neuladen (gleiche PIN, nicht angemeldet):', await lockTitle());
+  await p.click('#lock'); await p.waitForTimeout(400); await p.reload(); await p.waitForTimeout(900); console.log('  angemeldet + Neuladen:', await lockTitle());
   await shot('7-neu-angemeldet');
   // Hochformat Tablet / Handy
   for (const [w, h, n] of [[800, 1280, '8-hochformat'], [390, 844, '9-handy']]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(300); await shot(n); }
