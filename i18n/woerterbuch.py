@@ -824,4 +824,5 @@ W = [
 ('abgemeldet', 'not registered', 'no registrado', 'afgemeld', 'non inscrit'),
 # ---------- Änderung 25
 ('Antippen schaltet zur nächsten Rotte', 'Tap to switch to the next squad', 'Toca para pasar a la siguiente escuadra', 'Tik om naar de volgende ploeg te gaan', 'Toucher pour passer à la planche suivante'),
+('Alle anderen Rotten werden gerade an anderen Tablets geschossen.', 'All other squads are currently being shot on other tablets.', 'Todas las demás escuadras están tirando ahora en otras tabletas.', 'Alle andere ploegen schieten nu op andere tablets.', 'Toutes les autres planches tirent en ce moment sur d’autres tablettes.'),
 ]

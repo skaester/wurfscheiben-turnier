@@ -493,7 +493,10 @@ function bindAll(sq) {
   const cl = $('#claim'); if (cl) cl.onclick = () => claimStand();
   // Rottentafel: antippen schaltet 1 → 2 → 3 … → 1 (nur angemeldet und vor dem ersten Schuss)
   const sg = $('#sgtile'); if (sg) sg.onclick = () => { if (!SLOCK) return needLock(); if (started()) return lockedMsg();
-    const list = ST.squads || [], i = list.findIndex(x => x.id === SQ); if (list.length) pickSq(list[(i + 1) % list.length].id); };
+    // Rotten, die gerade an einem anderen Tablet (anderer Stand) geschossen werden, überspringen
+    const list = ST.squads || [], i = list.findIndex(x => x.id === SQ), busy = id => OTHERS.some(o => o.squad === id);
+    for (let k = 1; k <= list.length; k++) { const c = list[(i + k + list.length) % list.length]; if (c.id === SQ) break; if (!busy(c.id)) return pickSq(c.id); }
+    toast(t('Alle anderen Rotten werden gerade an anderen Tablets geschossen.'), true); };
   const busyOk = async (s, r) => { const o = r == null ? [] : othersAt(s.id, r);
     return !o.length || dialog({ title: t('Achtung'), text: `${t('Rotte')} ${s.number} · ${t('Runde')} ${r + 1} ${t('wird gerade an einem anderen Tablet eingegeben')}: ${o.map(who).join('; ')}.`, ok: t('Trotzdem hier eingeben') }); };
   const pickRd = async r => { if (!SLOCK) return needLock(); if (r === RD) return; if (started()) return lockedMsg(); if (!await busyOk(sqOf(), r)) return; RD = r; loadDraft(); draw(); };

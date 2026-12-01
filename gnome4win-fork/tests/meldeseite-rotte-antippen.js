@@ -25,5 +25,12 @@ const { chromium } = require('playwright');
   await p.click('[data-m] .tf[data-i="0"]'); await p.waitForTimeout(150);
   await p.click('#sgtile'); await p.waitForTimeout(150); console.log('nach 1. Schuss:'.padEnd(22), await st(), '· Toast:', await toast());
   await p.mouse.move(1, 700); await p.screenshot({ path: __O + '/rotte-antippen.png', clip: { x: 0, y: 0, width: 1180, height: 420 } });
+  // zweites Tablet (Demo: Stand B, Rotte 3 in Arbeit) → Rotte 3 wird beim Durchschalten übersprungen
+  const q = await (await b.newContext({ viewport: { width: 1180, height: 820 } })).newPage(); q.on('pageerror', e => errs.push(e.message));
+  await q.goto('file://' + __R + '/src-tauri/src/schiri.html?disc=skeet&mode=sport&st=2&rd=4&sq=3&o=1#pin=1234'); await q.waitForTimeout(600);
+  await standAn(q, 'A'); await q.waitForTimeout(5500);   // Abgleich mit dem „Turnier-PC“ (andere Tablets)
+  const sq = () => q.evaluate(() => `Rotte ${SQ ? sqOf().number : '-'}` + (document.querySelector('.modal') ? ' · Dialog offen' : ''));
+  const seq = []; for (let i = 0; i < 4; i++) { await q.click('#sgtile'); await q.waitForTimeout(200); seq.push(await sq()); }
+  console.log('mit 2. Tablet an Rotte 3:', seq.join(' → '));
   console.log('Fehler:', errs.join(' | ') || 'keine'); await b.close();
 })();
