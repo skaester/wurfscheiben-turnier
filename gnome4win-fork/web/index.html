@@ -2417,7 +2417,7 @@ function renderMeld(){
   const v=$('#view'), {sqs, sq, r, e}=meldSel(), J=isJagd(), M=maxT(), disc=isMixed()?roundDisc(r):S.discipline;
   const nRep=Object.values(S.netRep||{}).reduce((a,x)=>a+Object.keys(x).length,0);
   const arr=(k,val,dir,t)=>`<button type="button" data-${k}="${val??''}" ${val==null?'disabled':''} title="${t}" aria-label="${t}">${gIcon(dir<0?'<path d="M15 6l-6 6 6 6"/>':'<path d="M9 6l6 6-6 6"/>')}</button>`;
-  const rRep=i=>sqs.some(s=>meldRep(s,i)), si=sqs.findIndex(s=>s===sq);
+  const rRep=i=>!!(sq && meldRep(sq,i)), si=sqs.findIndex(s=>s===sq);   /* Runde gemeldet – für die gewählte Rotte (wie am Tablet) */
   let h=header('Meldungen', nRep ? `${nRep} ${nRep===1?'Meldung':'Meldungen'} von Tablets · Ergebnisse mit allen Tauben, wie am Tablet eingegeben` : 'Noch keine Meldungen von Tablets.');
   if(NET.on) h+='<div class="mtabs" id="mTabs"></div>';
   if(!sqs.length){ v.innerHTML=h+'<div class="mempty">Keine Rotten eingeteilt</div>'; meldTabletsUpdate(); return; }
