@@ -55,6 +55,7 @@ mit Datum, betroffenen Dateien und – für die Oberfläche – dem Änderungssk
 | 25 | 01.12.2026 | **Meldeseite: Rottentafel antippen schaltet die Rotte weiter** (1 → 2 → … → 1, wie die Stand-Kachel) – nur wenn das Tablet am Stand angemeldet ist und der erste Schütze noch nicht geschossen hat (sonst Hinweis). **Vorschlag der Runde:** beim Wählen der Rotte und nach dem Melden die erste Runde, die weder gemeldet noch am Turnier-PC eingetragen ist (Runde 1 + 2 geschossen → Runde 3); gibt es keine, die erste nicht gemeldete. | `aenderungen/25-rotte-antippen.py` (Text für die Freigabe), `i18n/woerterbuch.py` | `src/schiri.html` (`nextRound`, `#sgtile`) |
 | 26 | 01.12.2026 | **Korrektur Rottentafel antippen:** Rotten, die gerade an einem anderen Tablet (anderer Stand) geschossen werden, werden beim Durchschalten übersprungen (vorher blieb man an der Rückfrage „wird gerade an einem anderen Tablet eingegeben“ hängen). Sind alle anderen Rotten belegt: Hinweis. Gezielte Wahl über die Rottenleiste fragt weiterhin nach. | `aenderungen/25-rotte-antippen.py` (+1 Text), `i18n/woerterbuch.py` | `src/schiri.html` |
 | 27 | 01.12.2026 | **Korrektur Tab „Meldungen“:** Die Rundenleiste zeigt jetzt die Meldungen der gewählten Rotte (wie am Tablet). Vorher war eine Runde grün, sobald irgendeine Rotte sie gemeldet hatte – nach dem Zurücksetzen einer Runde blieb sie deshalb grün, wenn eine andere Rotte sie ebenfalls gemeldet hatte. Die Rottenleiste zeigt wie bisher die Meldungen der gewählten Runde. | `aenderungen/27-meldungen-rundenleiste.py` | – |
+| 28 | 01.12.2026 | **Tab „Statistik“** (hinter „Meldungen“; nur sichtbar, wenn Meldungen mit Einzeltauben vorliegen). Ansicht ganzes Turnier / je Runde / je Schütze, Filter Stand. Kennzahlen: Trefferquote, Tauben, Treffer/Fehler (jagdlich: davon 2. Schuss – zählt als Treffer), beste Quote bzw. Platz. **Lageplan „Fehler je Platte“**: Skeet (Halbkreis Platte 1–7, Platte 8 zwischen Hoch- und Niederhaus) bzw. Trap (Graben, Platte 1–5), Farbe nach Fehlerquote; Platte antippen → Einzelheiten (Skeet: einzeln Hochhaus/Niederhaus, Doublette gesamt/Hochhaus-/Niederhaus-Taube; Trap: je Durchgang) und die Schützen mit den meisten Fehlern; je Schütze mit Vergleich zum Feld. Dazu je Stand, je Runde, sortierbare Schützentabelle (Klick → Ansicht des Schützen), Drucken als Text. | `aenderungen/28-tab-statistik.py`, `i18n/woerterbuch.py` (+51) | – |
 
 ### Hinweise zu Änderung 1
 - Der Server lauscht auf allen Netzwerkkarten (0.0.0.0), Port 8080 (belegt → bis 8089). Ohne gültige PIN gibt es nur die leere Meldeseite und die Texte (`/api/tr`), keine Teilnehmerdaten.
@@ -91,10 +92,17 @@ mit Datum, betroffenen Dateien und – für die Oberfläche – dem Änderungssk
   oder „Alle Tablets trennen“ gewählt wird. Seine nicht gemeldeten Eingaben bleiben beim Server und werden dem Ersatz-Tablet angeboten (Änderung 19).
 - Andere Varianten: Skript 23 anwenden, `i18n/build.py` ausführen, `netz.rs`, `main.rs` und `schiri.html` übernehmen.
 
+### Hinweise zu Änderung 28
+- Grundlage sind nur Runden, die vom Tablet mit Einzeltauben gemeldet wurden (`S.netRep[rotte][runde].detail`, `.layout`, `.stand`) – inklusive Korrekturen
+  im Tab „Meldungen“. Am Turnier-PC nur als Summe eingetragene Runden fehlen in der Statistik.
+- Skeet: Platte aus der Wurffolge der Meldung (Gruppe „St. n“, „H“/„N“, Doublette = zusammengeschrieben). Ohne gültige Wurffolge zählt die Runde in den
+  Kennzahlen, aber nicht im Lageplan.
+- Trap: Platte aus der Reihenfolge – der Schütze auf Platz j der Rotte beginnt auf Platte j und rückt nach jeder Taube eine Platte weiter (vom Nutzer bestätigt).
+
 ### Funktionstests
 - `tests/run-tests.sh` – Browser-Tests (Playwright/Chromium) der Meldeseite und der Oberfläche am Turnier-PC.
 - `tests/run-tests.sh ../programme/tauri-fork/Wurfscheiben-Turnier-Manager-Gnome4Win-Fork-Test_1.0.0_amd64.deb` – zusätzlich mit dem echten
   Programm (Linux-Build über `./build-fork.sh linux`, `tauri-driver` und `xvfb-run` nötig): zwei Tablets, Prüfungen, Disziplin live,
   doppelter Stand, Protokoll + Bearbeiten, automatische Sicherung, Tablet-Ausfall / Task beenden, Grundfunktion, Sprache.
 - Ausgaben (Protokolle, Bilder) in `tests/out/`; Beispieldaten aus `../tests/testdaten.js`.
-- Stand build27 (01.12.2026): alle 27 Tests in Ordnung (neu: `meldeseite-rotte-antippen.js`, `pc-meldungen-zuruecksetzen.js`). Mit Änderung 23 neu: `meldeseite-stand-anmeldung.js`; Hilfe `stand-hilfe.js` meldet in den Tests das Tablet am Stand an. `run-tests.sh` beendet vor jedem Programmtest übrig gebliebene `tauri-driver`/`WebKitWebDriver` früherer Läufe (die blockierten sonst den Treiber-Port).
+- Stand build28 (01.12.2026): alle 28 Tests in Ordnung (neu: `pc-tab-statistik.js`). Mit Änderung 23 neu: `meldeseite-stand-anmeldung.js`; Hilfe `stand-hilfe.js` meldet in den Tests das Tablet am Stand an. `run-tests.sh` beendet vor jedem Programmtest übrig gebliebene `tauri-driver`/`WebKitWebDriver` früherer Läufe (die blockierten sonst den Treiber-Port).
