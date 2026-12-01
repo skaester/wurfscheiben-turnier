@@ -1,6 +1,6 @@
 // Änderung 05: neue Meldeseite (GNOME-Stil) + Stände – echter Server im Tauri-Programm, zwei Tablets
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
+import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');   // Ordner gnome4win-fork
 const { chromium } = require('playwright');
 const bin = process.argv[2], shotDir = process.argv[3];
@@ -26,10 +26,10 @@ try {
   b = await chromium.launch(); const errs = [];
   const tab = async () => { const p = await (await b.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 })).newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(qr); await p.waitForTimeout(900); return p; };
   const c1 = await tab(), c2 = await tab();
-  out.push('Tablet 1 per QR angemeldet: ' + await c1.evaluate(() => !!ST && !location.hash) + ' · Stände: ' + await c1.$$eval('[data-st]', a => a.map(x => x.textContent).join(',')) + ' · Hinweis: ' + await c1.$eval('.status h1', e => e.textContent));
+  out.push('Tablet 1 per QR angemeldet: ' + await c1.evaluate(() => !!ST && !location.hash) + ' · Stände: ' + await c1.evaluate(() => Array.from({ length: nStands() }, (_, i) => standL(i)).join(',')) + ' · Hinweis: ' + await c1.$eval('.status h1', e => e.textContent));
   await js(() => { S.discipline = 'Mixed'; S.roundDisc = ['Skeet', 'Trap', 'Skeet', 'Trap']; save(); render(); }); await sleep(800);
   await c1.reload(); await c1.waitForTimeout(900);
-  await c1.click('[data-st="A"]'); await c1.click('.seg.sq [data-sq]:first-child'); await c1.click('[data-rd="1"]'); await c1.waitForTimeout(200);
+  await standAn(c1, 'A'); await c1.click('.seg.sq [data-sq]:first-child'); await c1.click('[data-rd="1"]'); await c1.waitForTimeout(200);
   const info = () => c1.evaluate(() => `${document.querySelector('h2').textContent} · Tafel „${document.querySelector('.sign').innerText.replace(/\n/g, ' ')}“`);
   out.push('Mixed, Tablet auf Runde 2: ' + await info());
   await js(() => document.querySelector('.ctrl [data-rd="1"], [data-seg] [data-rd="1"], [data-rd="1"]').click()); await sleep(6000);

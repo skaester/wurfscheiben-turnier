@@ -1,6 +1,6 @@
 // Änderung 19 mit echtem Server: Tablet hart beenden, Gerätespeicher löschen → Stand kommt vom Turnier-PC zurück; Melden löscht ihn dort
 import { spawn, execSync } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
+import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');   // Ordner gnome4win-fork
 const { chromium } = require('playwright');
 const bin = process.argv[2];
@@ -22,7 +22,7 @@ try {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tablet-'));
   let ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 1180, height: 820 } }); let p = ctx.pages()[0] || await ctx.newPage();
   await p.goto(qr); await p.waitForTimeout(900);
-  await p.click('[data-st="B"]'); await p.click('.seg.sq [data-sq]:nth-child(2)'); await p.waitForTimeout(900);
+  await standAn(p, 'B'); await p.click('.seg.sq [data-sq]:nth-child(2)'); await p.waitForTimeout(900);
   for (const r of await p.$$('[data-m]')) { await r.$eval('.pill', e => e.click()); await p.waitForTimeout(50); }
   await (await p.$$('[data-m]'))[4].$eval('.tf[data-i="3"]', e => e.click()); await p.waitForTimeout(1200);
   const vor = await p.evaluate(() => sqOf().members.map(m => m.nr + ':' + (F[m.id] || []).filter(y => y === '1').length).join(' '));
@@ -37,6 +37,13 @@ try {
   out.push('Angebot: ' + await p.evaluate(() => (document.querySelector('.dlg') || {}).innerText?.replace(/\n+/g, ' | ') || 'keins'));
   await p.click('.modal [data-r="1"]'); await p.waitForTimeout(800);
   out.push(`Treffer je Schütze vorher ${vor} → nach Abschuss, Tablet komplett leer, übernommen: ` + await p.evaluate(() => sqOf().members.map(m => m.nr + ':' + (F[m.id] || []).filter(y => y === '1').length).join(' ') + ` · Stand ${STAND} · Rotte ${SQ ? sqOf().number : '-'} · „${(document.querySelector('.toast') || {}).textContent || '–'}“`));
+  // Stand B hält noch das ausgefallene Tablet → am Turnier-PC im Tab Meldungen freigeben
+  out.push('Ersatz-Tablet meldet Stand B an: ' + await standAn(p, 'B') + ' → ' + await p.evaluate(() => (document.querySelector('.dlg') || {}).innerText?.replace(/\n+/g, ' | ') || 'kein Dialog'));
+  await p.click('.modal [data-r="1"]');
+  out.push('Turnier-PC gibt Stand B frei: ' + await jsA(`S.tab='meldungen'; render(); await new Promise(r=>setTimeout(r,3500)); const t=document.querySelector('[data-mst="B"]'); if(!t) return 'keine Kachel B';
+    const vor=t.innerText.replace(/\\n+/g,' '); t.click(); await new Promise(r=>setTimeout(r,400)); document.querySelector('.alert [data-r="1"]').click(); await new Promise(r=>setTimeout(r,800));
+    return vor+' → '+document.getElementById('mTabs').innerText.replace(/\\n+/g,' | ');`));
+  out.push('Ersatz-Tablet meldet Stand B an: ' + await standAn(p, 'B'));
   await p.click('#send'); await p.click('.modal [data-r="1"]'); await sleep(2500);
   out.push('Meldung: ' + await p.evaluate(() => (document.querySelector('.toast') || {}).textContent) + ' · Programm Rotte 2/R1: ' + await js(() => S.squads[1].members.map(x => t1(x, 0)).join(',')));
   await sleep(5500);   // nächster Abgleich schickt „Zwischenstand löschen“

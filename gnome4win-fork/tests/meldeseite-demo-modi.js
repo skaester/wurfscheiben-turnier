@@ -1,3 +1,4 @@
+const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = require('path').resolve(__dirname, '..'), __O = require('path').join(__dirname, 'out');   // Ordner gnome4win-fork / Ausgaben
 require('fs').mkdirSync(__O, { recursive: true });
 const { chromium } = require('playwright');
@@ -9,7 +10,7 @@ const U = 'file://' + __R + '/src-tauri/src/schiri.html';
   console.log('Start:', await p.evaluate(() => `angemeldet ${!!ST} · ${document.querySelector('.demo').innerText.replace(/\s+/g, ' ')}`));
   for (const disc of ['trap', 'skeet', 'mixed']) for (const mode of ['sport', 'jagd']) {
     await p.click(`[data-dk="disc"][data-dv="${disc}"]`); await p.waitForTimeout(400); await p.click(`[data-dk="mode"][data-dv="${mode}"]`); await p.waitForTimeout(400);
-    await p.click('[data-st="A"]'); await p.click('[data-sq="s0"]'); await p.waitForTimeout(150);
+    await standAn(p, 'A'); await p.click('[data-sq="s0"]'); await p.waitForTimeout(150);
     const info = async () => p.evaluate(() => `${document.querySelector('h2').textContent} · Gruppen ${[...document.querySelector('.tg').querySelectorAll('.gl')].map(x => x.textContent).join(',')} · Felder ${document.querySelector('.tg').dataset.cnt} · Tafel „${document.querySelector('.sign').innerText.replace(/\n/g, ' ')}“`);
     console.log(`${disc}/${mode} R1:`, await info());
     if (disc === 'mixed') { await p.click('[data-rd="1"]'); await p.waitForTimeout(150); console.log(`${disc}/${mode} R2:`, await info()); }

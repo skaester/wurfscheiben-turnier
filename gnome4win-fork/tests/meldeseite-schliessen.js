@@ -1,3 +1,4 @@
+const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = require('path').resolve(__dirname, '..'), __O = require('path').join(__dirname, 'out');   // Ordner gnome4win-fork / Ausgaben
 require('fs').mkdirSync(__O, { recursive: true });
 // Seite schließen und wieder öffnen: bleiben die Eingaben erhalten?
@@ -14,12 +15,13 @@ const { chromium } = require('playwright');
     if (q.headers['x-pin'] !== pin) { r.writeHead(401); return r.end('{"error":"pin"}'); }
     if (q.url === '/api/state') { r.writeHead(200); return r.end(state); }
     if (q.url === '/api/hello') { r.writeHead(200); return r.end('{"ok":true,"others":[]}'); }
+    if (q.url === '/api/stand') { r.writeHead(200); return r.end('{"ok":true}'); }   // Tablet am Stand anmelden
     r.writeHead(404); r.end(); }).listen(0);
   const base = `http://127.0.0.1:${srv.address().port}/`;
   const ctx = await b.newContext({ viewport: { width: 1180, height: 820 } });   // derselbe Browser auf dem Tablet
   let p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto(base + '#pin=' + pin); await p.waitForTimeout(600);
-  await p.click('[data-st="A"]'); await p.click('.seg.sq [data-sq]:first-child'); await p.waitForTimeout(800);
+  await standAn(p, 'A'); await p.click('.seg.sq [data-sq]:first-child'); await p.waitForTimeout(800);
   console.log('Handler:', await p.evaluate(() => String(document.querySelector('[data-m] .pill').onclick).slice(0, 120)));
   await p.click('[data-m] .pill'); await p.waitForTimeout(300); console.log('nach echtem Klick:', await p.evaluate(() => Object.values(F)[0].join('')), '· Dialog', await p.evaluate(() => (document.querySelector('.dlg') || {}).innerText));
   console.log('Auswahl:', await p.evaluate(() => `SQ ${SQ} RD ${RD} Liste ${document.querySelectorAll('[data-m]').length} Dialog ${!!document.querySelector('.modal')}`));

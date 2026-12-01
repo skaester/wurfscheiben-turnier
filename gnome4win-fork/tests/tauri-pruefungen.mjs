@@ -1,6 +1,6 @@
 // End-to-End: Tauri-Fork (Linux) mit Schiedsrichter-Server; Meldungen per HTTP und über die Meldeseite (Chromium)
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
+import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');   // Ordner gnome4win-fork
 const { chromium } = require('playwright');
 const bin = process.argv[2], shotDir = process.argv[3];
@@ -47,6 +47,7 @@ try {
   await pg.goto(base + '/'); await pg.waitForTimeout(500);
   await pg.screenshot({ path: shotDir + '/s1-login.png' });
   await pg.fill('#pin', st.pin); await pg.fill('#ref', 'Schiri Müller'); await pg.click('#login'); await pg.waitForTimeout(800);
+  out.push('Tablet am Stand A angemeldet: ' + await standAn(pg, 'A'));
   await pg.click('[data-sq]:nth-child(2)'); await pg.waitForTimeout(200); await pg.click('[data-rd="0"]'); await pg.waitForTimeout(200);
   const rows = await pg.$$('[data-m]'); for (let i = 0; i < rows.length; i++) { if (i === 2) { await rows[i].$eval('.chk', c => { c.checked = false; c.dispatchEvent(new Event('change')); }); continue; } await (await rows[i].$('.pill')).click(); const f = await rows[i].$$('.tf'); for (let k = 0; k < 10 - i; k++) await f[k].click(); }
   await pg.screenshot({ path: shotDir + '/s2-eingabe.png' });

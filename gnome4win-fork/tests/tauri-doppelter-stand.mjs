@@ -1,6 +1,6 @@
-// Änderung 13: zwei Tablets – gleicher Stand, gleiche Rotte/Runde, Meldung des anderen Tablets; Anzeige am Turnier-PC
+// Änderung 13/23: zwei Tablets – nur ein Tablet je Stand, gleiche Rotte/Runde, Meldung des anderen Tablets; Anzeige am Turnier-PC; alle Tablets trennen
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
+import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');   // Ordner gnome4win-fork
 const { chromium } = require('playwright');
 const bin = process.argv[2], shotDir = process.argv[3];
@@ -24,12 +24,18 @@ try {
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(qr); await p.waitForTimeout(900); return p; };
   const c1 = await tab('Schiri Eins'), c2 = await tab('Schiri Zwei');
   const dlg = p => p.evaluate(() => { const d = document.querySelector('.dlg'); return d ? d.innerText.replace(/\n+/g, ' | ') : 'kein Dialog'; });
-  await c1.click('[data-st="A"]'); await sleep(6500);
-  out.push('Tablet 2 sieht Stand A belegt: ' + await c2.$eval('[data-st="A"]', e => e.classList.contains('busy') + ' · ' + e.title));
-  await c2.click('[data-st="A"]'); await c2.waitForTimeout(200); out.push('Tablet 2 wählt A → ' + await dlg(c2));
-  await c2.click('.modal [data-r="1"]'); await sleep(6500);
-  await js(() => render()); await sleep(800);
-  out.push('Turnier-PC: ' + await js(() => { const e = document.getElementById('netDev'); return e.innerText.replace(/\n+/g, ' | ') + ' · rot markiert: ' + e.querySelectorAll('.bad').length; }));
+  const tile = p => p.$eval('#stile', e => e.className.replace(/\s+/g, ' ').trim() + ' | ' + e.innerText.replace(/\n+/g, ' '));
+  out.push('Tablet 1 meldet Stand A an: ' + await standAn(c1, 'A')); await sleep(6000);
+  await c2.evaluate(() => { STAND = 'A'; draw(); }); await sleep(300);
+  out.push('Tablet 2 sieht Stand A: ' + await tile(c2));
+  out.push('Tablet 2 meldet Stand A an: ' + await standAn(c2, 'A') + ' → ' + await dlg(c2));
+  await c2.click('.modal [data-r="1"]');
+  out.push('Tablet 2 meldet Stand B an: ' + await standAn(c2, 'B')); await sleep(4000);
+  await js(() => { S.tab = 'meldungen'; render(); }); await sleep(3500);
+  out.push('Turnier-PC, Tab Meldungen: ' + await js(() => { const e = document.getElementById('mTabs'); return e ? e.innerText.replace(/\n+/g, ' | ') : 'kein Feld'; }));
+  fs.writeFileSync(shotDir + '/pc-meldungen-tablets.png', Buffer.from(await req('GET', `/session/${sid}/screenshot`), 'base64'));
+  await js(() => { S.tab = 'ergebnisse'; render(); }); await sleep(3500);
+  out.push('Turnier-PC, Ergebnisse: ' + await js(() => { const e = document.getElementById('netDev'); return e.innerText.replace(/\n+/g, ' | ') + ' · rot markiert: ' + e.querySelectorAll('.bad').length; }));
   fs.writeFileSync(shotDir + '/pc-tablets.png', Buffer.from(await req('GET', `/session/${sid}/screenshot`), 'base64'));
   // gleiche Rotte und Runde
   await c1.click('.seg.sq [data-sq]:nth-child(1)'); await sleep(6500);
@@ -44,9 +50,21 @@ try {
   out.push('  Tablet 1 Liste nur lesen: ' + await c1.evaluate(() => !!document.querySelector('.list.ro')) + ' · Eingaben noch da: ' + await c1.evaluate(() => Object.values(F).flat().filter(x => x).length) + ' · Melden-Knopf sichtbar: ' + await c1.evaluate(() => !document.querySelector('#send').classList.contains('hide')));
   await c1.click('.modal [data-r="1"]'); await c1.screenshot({ path: shotDir + '/t1-anderes-tablet.png' });
   out.push('  Programm: Rotte 1 Runde 1 gemeldet von ' + await js(() => { const x = S.netRep[S.squads[0].id][0]; return x.by + ', Stand ' + x.stand; }));
-  // Abmelden → verschwindet beim Turnier-PC
+  // Stand freigeben → Turnier-PC zeigt Stand B frei
   await c2.click('#lock'); await c2.click('.modal [data-r="1"]'); await sleep(3500);
-  out.push('nach Abmelden Tablet 2, Turnier-PC: ' + await js(() => document.getElementById('netDev').innerText));
+  out.push('Tablet 2 gibt Stand B frei, Turnier-PC: ' + await js(() => document.getElementById('netDev').innerText.replace(/\n+/g, ' | ')));
+  // Turnier-PC: alle Tablets trennen → neue PIN, Tablets müssen sich neu anmelden
+  const pin0 = await js(() => NET.pin);
+  await jsA(`S.tab='meldungen'; render(); await new Promise(r=>setTimeout(r,3500)); document.getElementById('mKick').click(); await new Promise(r=>setTimeout(r,400));
+    document.querySelector('.alert [data-r="1"]').click(); await new Promise(r=>setTimeout(r,800)); return 1;`);
+  const pin1 = await js(() => NET.pin);
+  out.push('alle Tablets trennen: neue PIN ' + (pin1 !== pin0) + ' · Tab Meldungen: ' + await js(() => document.getElementById('mTabs').innerText.replace(/\n+/g, ' | ')));
+  await sleep(6000);
+  for (const [n, p] of [['Tablet 1', c1], ['Tablet 2', c2]]) out.push(n + ' → ' + await dlg(p) + ' · Anmeldeseite: ' + await p.evaluate(() => !!document.getElementById('pin')));
+  for (const p of [c1, c2]) await p.click('.modal [data-r="1"]');
+  await c2.fill('#pin', pin0); await c2.click('#login'); await sleep(600); out.push('Tablet 2 mit alter PIN: ' + await c2.evaluate(() => (document.querySelector('.toast') || {}).textContent));
+  await c2.fill('#pin', pin1); await c2.click('#login'); await sleep(900);
+  out.push('Tablet 2 mit neuer PIN, Stand A anmelden (vorher Tablet 1): ' + await standAn(c2, 'A'));
   out.push('Seitenfehler Tablets: ' + (errs.join(' | ') || 'keine') + ' · Programm: ' + ((await js(() => __errs.join(' | '))) || 'keine'));
 } catch (e) { out.push('FEHLER ' + e.stack); }
 console.log(out.join('\n'));

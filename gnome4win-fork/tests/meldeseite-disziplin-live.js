@@ -1,3 +1,4 @@
+const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = require('path').resolve(__dirname, '..'), __O = require('path').join(__dirname, 'out');   // Ordner gnome4win-fork / Ausgaben
 require('fs').mkdirSync(__O, { recursive: true });
 // Echte Oberfläche (Mixed) + Meldeseite über einen Test-Server; am „Turnier-PC“ die Disziplin umschalten
@@ -12,10 +13,11 @@ const { chromium } = require('playwright');
     if (q.url === '/') { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return r.end(fs.readFileSync(__R + '/src-tauri/src/schiri.html')); }
     if (q.url === '/api/tr') { r.writeHead(200); return r.end('{"lang":"de","tr":{}}'); }
     if (q.url === '/api/state') { r.writeHead(200); return r.end(state); }
+    if (q.url === '/api/stand') { r.writeHead(200); return r.end('{"ok":true}'); }   // Tablet am Stand anmelden
     r.writeHead(404); r.end(); }).listen(0);
   const p = await (await b.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 })).newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto(`http://127.0.0.1:${srv.address().port}/#pin=1234`); await p.waitForTimeout(500);
-  await p.click('[data-st="A"]'); await p.click('.seg.sq [data-sq]:first-child'); await p.click('[data-rd="1"]'); await p.waitForTimeout(200);
+  await standAn(p, 'A'); await p.click('.seg.sq [data-sq]:first-child'); await p.click('[data-rd="1"]'); await p.waitForTimeout(200);
   const info = () => p.evaluate(() => `${document.querySelector('h2').textContent} · Gruppen ${[...document.querySelector('.tg').querySelectorAll('.gl')].map(x => x.textContent).slice(0, 3).join(',')}… · Tafel „${document.querySelector('.sign').innerText.replace(/\n/g, ' ')}“`);
   console.log('vorher:          ', await info());
   // Turnier-PC: Runde 2 im Tab Ergebnisse auf Skeet umschalten (Klick auf die Runde wie am PC)

@@ -1,6 +1,6 @@
 // Änderung 05: neue Meldeseite (GNOME-Stil) + Stände – echter Server im Tauri-Programm, zwei Tablets
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
+import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');   // Ordner gnome4win-fork
 const { chromium } = require('playwright');
 const bin = process.argv[2], shotDir = process.argv[3];
@@ -26,13 +26,13 @@ try {
   b = await chromium.launch(); const errs = [];
   const tab = async () => { const p = await (await b.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 })).newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(qr); await p.waitForTimeout(900); return p; };
   const c1 = await tab(), c2 = await tab();
-  out.push('Tablet 1 per QR angemeldet: ' + await c1.evaluate(() => !!ST && !location.hash) + ' · Stände: ' + await c1.$$eval('[data-st]', a => a.map(x => x.textContent).join(',')) + ' · Hinweis: ' + await c1.$eval('.status h1', e => e.textContent));
+  out.push('Tablet 1 per QR angemeldet: ' + await c1.evaluate(() => !!ST && !location.hash) + ' · Stände: ' + await c1.evaluate(() => Array.from({ length: nStands() }, (_, i) => standL(i)).join(',')) + ' · Hinweis: ' + await c1.$eval('.status h1', e => e.textContent));
   // Tablet 1: Stand A, Rotte 1; Tablet 2: Stand B, Rotte 2 – beide Runde 1
-  const play = async (p, st, sqn, misses) => { await p.click(`[data-st="${st}"]`); await p.click(`[data-sq]:nth-child(${sqn})`); await p.waitForTimeout(150);
+  const play = async (p, st, sqn, misses) => { await standAn(p, st); await p.click(`[data-sq]:nth-child(${sqn})`); await p.waitForTimeout(150);
     const rows = await p.$$('[data-m]'); for (let i = 0; i < rows.length; i++) { await rows[i].$eval('.pill', e => e.click()); for (let k = 0; k < misses + i; k++) await rows[i].$eval(`.tf[data-i="${k}"]`, e => e.click()); } };
   await play(c1, 'A', 1, 2); await play(c2, 'B', 2, 4);
   // gesperrt nach dem ersten Schuss
-  await c1.click('[data-st="B"]'); await c1.click('[data-rd="1"]'); await c1.click('[data-sq]:nth-child(2)');
+  await c1.click('#stile'); await c1.click('[data-rd="1"]'); await c1.click('[data-sq]:nth-child(2)');
   out.push('Tablet 1 nach Wechselversuch: ' + await c1.evaluate(() => `Stand ${STAND}, Rotte ${sqOf().number}, Runde ${RD + 1}`) + ' · ' + await c1.$eval('.toast', e => e.textContent));
   await c1.screenshot({ path: shotDir + '/t1-laufend.png' });
   // Neuladen: laufende Runde kommt wieder
@@ -54,7 +54,7 @@ try {
   out.push('Zurücksetzen richtiges Passwort: ' + await c1.evaluate(() => document.querySelector('.toast').textContent) + ' · Programm Rotte 1 Runde 1: ' + await js(() => S.squads[0].members.map(p => t1(p, 0)).join(',') + ' gemeldet: ' + !!(S.netRep[S.squads[0].id] || {})[0]));
   // Stände am Server auf 1 → Tablet zeigt nur A
   await js(() => { S.netStands = 1; save(); }); await sleep(800); await c2.reload(); await c2.waitForTimeout(900);
-  out.push('Server 1 Stand → Tablet 2: ' + await c2.$$eval('[data-st]', a => a.map(x => x.textContent).join(',')) + ', gewählt ' + await c2.evaluate(() => STAND));
+  out.push('Server 1 Stand → Tablet 2: ' + await c2.evaluate(() => Array.from({ length: nStands() }, (_, i) => standL(i)).join(',')) + ', gewählt ' + await c2.evaluate(() => STAND));
   /* Sprache: im Browser geprüft (Programm startet beim Wechsel neu) */ if (0) {
   await js(() => { I18N.setLang('en'); save(); }); await sleep(800); await c2.reload(); await c2.waitForTimeout(900);
   out.push('Englisch: ' + await c2.evaluate(() => [...document.querySelectorAll('.lbl')].map(x => x.firstChild.textContent).join(' / ') + ' · ' + document.querySelector('#theme button').title));

@@ -1,3 +1,4 @@
+const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = require('path').resolve(__dirname, '..'), __O = require('path').join(__dirname, 'out');   // Ordner gnome4win-fork / Ausgaben
 require('fs').mkdirSync(__O, { recursive: true });
 const { chromium } = require('playwright');
@@ -5,7 +6,7 @@ const { chromium } = require('playwright');
   for (const [n, vp] of [['viel-quer', { width: 1180, height: 820 }], ['viel-hoch', { width: 820, height: 1180 }]]) {
     const p = await (await b.newContext({ viewport: vp, deviceScaleFactor: 2 })).newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + __R + '/src-tauri/src/schiri.html?disc=mixed&mode=sport&st=8&rd=12&sq=12&o=0'); await p.waitForTimeout(400);
-    await p.click('[data-st="G"]'); await p.waitForTimeout(100);
+    await standAn(p, 'G'); await p.waitForTimeout(100);
     for (let i = 0; i < 9; i++) { await p.click('.seg.sq > .arr:last-child'); await p.waitForTimeout(60); }   // per Pfeil bis Rotte 10
     await p.click('.seg.rd > .arr:last-child'); await p.click('.seg.rd > .arr:last-child'); await p.click('.seg.rd > .arr:last-child'); await p.waitForTimeout(150);
     const r = await p.evaluate(() => [...document.querySelectorAll('.toolbox .seg')].map(sg => { const sc = sg.querySelector('.sc'), on = sc.querySelector('.on'), cell = sg.closest('.cell').getBoundingClientRect(), g = sg.getBoundingClientRect(), a = [...sg.querySelectorAll(':scope > .arr')].map(x => x.getBoundingClientRect()), o = on && on.getBoundingClientRect(), s = sc.getBoundingClientRect();

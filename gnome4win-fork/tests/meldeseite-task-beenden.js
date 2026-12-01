@@ -1,3 +1,4 @@
+const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = require('path').resolve(__dirname, '..'), __O = require('path').join(__dirname, 'out');   // Ordner gnome4win-fork / Ausgaben
 require('fs').mkdirSync(__O, { recursive: true });
 // Browser hart beenden: Wiederherstellung aus IndexedDB bzw. vom Turnier-PC (Test-Server verhält sich wie netz.rs)
@@ -16,6 +17,7 @@ const { chromium } = require('playwright');
     if (q.url === '/api/hello') { let body = ''; q.on('data', c => body += c); q.on('end', () => { const v = JSON.parse(body); const mine = drafts[v.id] || null;
       if (MODE !== 'idb') { if (v.draft === null) delete drafts[v.id]; else if (v.draft) drafts[v.id] = v.draft; }
       r.writeHead(200); r.end(JSON.stringify({ ok: true, others: [], mine })); }); return; }
+    if (q.url === '/api/stand') { r.writeHead(200); return r.end('{"ok":true}'); }   // Tablet am Stand anmelden
     r.writeHead(404); r.end(); }).listen(0);
   const base = `http://127.0.0.1:${srv.address().port}/`;
   const kill = dir => { cp.execSync(`pgrep -f "${dir}" || true`).toString().trim().split(/\s+/).filter(Boolean).forEach(x => { try { process.kill(+x, 'SIGKILL'); } catch (e) {} }); };
@@ -25,7 +27,7 @@ const { chromium } = require('playwright');
     let ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 1180, height: 820 } });
     let p = ctx.pages()[0] || await ctx.newPage();
     await p.goto(base + '#pin=1234'); await p.waitForTimeout(700);
-    await p.click('[data-st="A"]'); await p.click('.seg.sq [data-sq]:first-child'); await p.waitForTimeout(800);
+    await standAn(p, 'A'); await p.click('.seg.sq [data-sq]:first-child'); await p.waitForTimeout(800);
     let rows = await p.$$('[data-m]'); await rows[0].$eval('.pill', e => e.click()); await p.waitForTimeout(7000);
     rows = await p.$$('[data-m]'); await rows[1].$eval('.pill', e => e.click()); await rows[2].$eval('.tf[data-i="0"]', e => e.click());
     await p.waitForTimeout(600);   // ~0,6 s nach dem letzten Tipp

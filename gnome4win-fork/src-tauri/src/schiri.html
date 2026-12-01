@@ -56,7 +56,6 @@ header .ttl small{display:block;font-size:12px;color:var(--label2);white-space:n
 .lbl .lkn{display:none;color:var(--accent);font-weight:600;margin-left:6px}
 .lbl .lkn svg.gi{display:inline-block;width:13px;height:13px;vertical-align:-2px;stroke-width:2.2;margin-right:2px}
 .started .lbl .lkn{display:inline}
-.seg.st button{min-width:44px}
 /* von einem anderen Tablet belegt (Stand bzw. Rotte) */
 .seg button.busy,.seg button.pc{position:relative}
 .seg button.pc::after{content:"";position:absolute;left:25%;right:25%;bottom:3px;height:3px;border-radius:2px;background:var(--accent)}
@@ -69,28 +68,30 @@ header .ttl small{display:block;font-size:12px;color:var(--label2);white-space:n
 .list.ro{opacity:.8}
 
 main{max-width:1240px;margin:0 auto;padding:12px 14px 110px}
-/* Felder (Karten) um Stand bzw. Runde + Rotte – wie „Anzahl Runden“ am Turnier-PC */
-/* eine gemeinsame Box: Stand oben, durch eine Linie getrennt Runde + Rotte (wie „Zwischenergebnis“ am Turnier-PC) */
-.toolbox{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin:4px 0 12px;overflow:hidden;
-  display:grid;grid-template-columns:minmax(0,max-content) minmax(0,max-content) 1fr auto}   /* Runde und Rotte teilen sich den Platz; wer weniger braucht, gibt ab */
-.toolbox .cell{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;min-width:0;padding:10px 14px 12px}
-.toolbox .cell .seg{align-self:flex-start}
-.toolbox .c-sq .seg{align-self:flex-start}
-.toolbox .c-st{grid-column:1 / 4;grid-row:1}
-.toolbox .c-fill{grid-column:3;grid-row:2;border-top:1px solid var(--sep)}
-/* Reihenfolge wie die Auswahl: Stand → Rotte → Runde */
-.toolbox .c-sq{grid-column:1;grid-row:2;border-top:1px solid var(--sep)}
-.toolbox .c-rd{grid-column:2;grid-row:2;border-top:1px solid var(--sep);align-items:flex-start;position:relative}   /* gleicher Abstand zum Trenner wie Rotte zur Kante */
-.toolbox .c-rd::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--sep)}   /* Trenner mit Abstand zu den Kanten */
-.toolbox .c-sg{grid-column:4;grid-row:1 / 3;justify-content:center;padding:10px 14px 10px 20px}
-/* Tafel rechts: gewählte Rotte groß in ihrer Farbe, darunter „Rotte“ und die Disziplin der Runde */
-.sign{width:190px;border:2px solid var(--label);border-radius:8px;overflow:hidden;text-align:center;line-height:1.1;
-  --c:var(--fill2);background:color-mix(in srgb,var(--c) 38%,var(--card))}
-.sign .num{font-size:82px;font-weight:500;padding:2px 0 0;font-variant-numeric:tabular-nums}
-.sign .cap{font-size:18px;padding:0 0 5px}
-.sign .disc{font-size:18px;padding:4px 0 5px;border-top:2px solid var(--label);background:var(--card)}
-.sign.empty{opacity:.45}
-@media (max-width:900px){ .sign{width:150px} .sign .num{font-size:62px} .sign .cap,.sign .disc{font-size:16px} .toolbox .c-sg{padding:10px 12px} }
+/* eine Box: links die Stand-Kachel, in der Mitte Rotte und Runde (durch eine Linie getrennt), rechts die Rottentafel */
+.toolbox{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin:4px 0 12px;padding:12px;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch}
+.toolbox .mid{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:0 18px}
+.toolbox .cell{display:flex;flex-direction:column;gap:5px;min-width:0;padding:4px 0}
+.toolbox .cell .seg{align-self:flex-start;max-width:100%}
+.toolbox .hr{height:1px;background:var(--sep);margin:10px 14px}   /* Trenner mit Abstand zu den Kanten */
+.toolbox .mid.off .seg{opacity:.4}
+/* Kacheln wie die Rottenschilder am Stand: große Zahl/Buchstabe, darunter Text, unten eine Leiste */
+.tile{width:170px;border:2px solid var(--label);border-radius:8px;overflow:hidden;text-align:center;line-height:1.1;padding:0;margin:0;
+  display:flex;flex-direction:column;--c:var(--fill2);background:color-mix(in srgb,var(--c) 38%,var(--card));font:inherit;color:inherit}
+.tile .num{flex:1;display:flex;align-items:center;justify-content:center;font-size:82px;font-weight:500;padding:2px 0 0;font-variant-numeric:tabular-nums}
+.tile .cap{font-size:15px;padding:0 6px 6px;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .cap svg.gi{display:inline-block;width:14px;height:14px;vertical-align:-2px;stroke-width:2.2;margin-right:3px}
+.tile .foot{font-size:18px;padding:4px 6px 5px;border-top:2px solid var(--label);background:var(--card);min-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.empty{opacity:.45}
+.tile.stand{--c:var(--accent);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tile.stand:not(.locked):active{filter:brightness(.93)}
+.tile.stand.taken{--c:var(--orange)}
+.tile.stand.locked{cursor:default}
+.tile.stand.locked .cap{color:var(--accent);font-weight:600}
+:root[data-theme="dark"] .tile.stand.locked .cap{color:var(--label)}
+@media (max-width:900px){ .tile{width:130px} .tile .num{font-size:60px} .tile .foot{font-size:16px} .toolbox .mid{padding:0 12px} }
+@media (max-width:600px){ .toolbox{grid-template-columns:1fr 1fr;gap:10px} .toolbox .mid{grid-column:1 / 3;grid-row:2;padding:0} .tile{width:auto} .c-sg{justify-self:end} }
 .lbl{font-size:13px;color:var(--label2);padding-left:2px}
 .seg .sc{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none;box-shadow:inset 1px 0 0 var(--sep)}   /* Zahlen wischbar, Pfeile bleiben stehen */
 .seg .sc::-webkit-scrollbar{display:none}
@@ -197,8 +198,9 @@ const IC = {
 /* ---------- Zustand ---------- */
 let F = {};                    // Eingaben je Schütze: '' | '1' (Treffer / Treffer 1) | '2' (Treffer 2) | '0' (Fehler)
 let OFF = new Set();           // abgewählte Schützen (nicht angetreten)
-let STAND = localStorage.getItem('stand') || null;   // Stand, an dem dieses Gerät steht (A, B, C …) – wählt der Client
-const DEV = localStorage.getItem('dev') || (() => { const d = Math.random().toString(36).slice(2, 12); localStorage.setItem('dev', d); return d; })();   // Kennung dieses Geräts
+let STAND = localStorage.getItem('stand') || 'A';   // Stand, an dem dieses Gerät steht (A, B, C …) – Antippen der Kachel schaltet weiter
+let SLOCK = !!STAND && localStorage.getItem('slock') === STAND;   // Tablet am Stand angemeldet (Schloss zu) – nur ein Tablet je Stand
+let DEV = localStorage.getItem('dev') || (() => { const d = Math.random().toString(36).slice(2, 12); localStorage.setItem('dev', d); return d; })();   // Kennung dieses Geräts
 let OTHERS = [];        // andere aktive Tablets (vom Turnier-PC): {stand, squad, round, started, by}
 let ELSE = null;        // laufende Runde wurde von einem anderen Tablet gemeldet: {stand, by} – eigene Eingaben bleiben zum Vergleich
 let SENDING = false;
@@ -253,14 +255,14 @@ function adoptDraft(rec, src) {
   if (started() && (SQ !== rec.sq || RD !== rec.rd)) return false;                                  // hier läuft schon eine andere Runde
   localStorage.setItem(dKey(rec.sq, rec.rd), JSON.stringify({ F: rec.F, off: rec.off || [], t: rec.t || Date.now() }));
   localStorage.setItem('active', JSON.stringify({ sq: rec.sq, rd: rec.rd, st: rec.st }));
-  SQ = rec.sq; RD = rec.rd; if (rec.st) { STAND = rec.st; localStorage.setItem('stand', STAND); } loadDraft(); draw();
+  SQ = rec.sq; RD = rec.rd; if (rec.st && rec.st !== STAND) { setLock(false); STAND = rec.st; localStorage.setItem('stand', STAND); } loadDraft(); draw();
   toast(`${t('Eingaben wiederhergestellt')} (${src === 'server' ? t('vom Turnier-PC') : t('aus dem Gerätespeicher')})`);
   return true;
 }
 function lockUI() { const on = started(); document.querySelectorAll('.toolbox').forEach(tl => tl.classList.toggle('started', on));
-  document.querySelectorAll('.seg.rd, .seg.sq, .seg.st').forEach(x => x.classList.toggle('lk', on));
+  document.querySelectorAll('.seg.rd, .seg.sq').forEach(x => x.classList.toggle('lk', on));
   const d = $('#discard'); d.classList.toggle('hide', !on); d.textContent = t('Eingaben verwerfen'); }
-const lockedMsg = () => toast(t('Die Runde läuft – Stand, Rotte und Runde sind gesperrt, bis die Runde gemeldet ist.'), true);
+const lockedMsg = () => toast(t('Die Runde läuft – Rotte und Runde sind gesperrt, bis die Runde gemeldet ist.'), true);
 function loadDraft() { F = {}; OFF = new Set(); try { const d = JSON.parse(localStorage.getItem(dKey(SQ, RD)) || 'null'); if (d) { F = d.F || {}; OFF = new Set(d.off || []); } } catch (e) {} }
 /* Zwischenstand eines Tablets, das nicht mehr verbunden ist (Absturz, Gerät ausgefallen): hier übernehmen? */
 async function offerOrphan(list) {
@@ -281,7 +283,39 @@ const dropDraft = (s, r) => { localStorage.removeItem(dKey(s, r)); localStorage.
 function resume() { if (SQ != null) return; try { const a = JSON.parse(localStorage.getItem('active') || 'null'); if (!a) return;
   const s = ST.squads.find(x => x.id === a.sq); if (!s || a.rd >= ST.rounds) { dropDraft(a.sq, a.rd); return; }
   if (isDone(s, a.rd)) ELSE = typeof s.reported[a.rd] === 'object' ? s.reported[a.rd] : {};
-  SQ = a.sq; RD = a.rd; if (a.st) { STAND = a.st; localStorage.setItem('stand', STAND); } loadDraft(); } catch (e) {} }
+  SQ = a.sq; RD = a.rd; if (a.st && a.st !== STAND) { setLock(false); STAND = a.st; localStorage.setItem('stand', STAND); } loadDraft(); } catch (e) {} }
+
+/* ---------- Stand anmelden (Schloss): immer nur ein Tablet je Stand ---------- */
+const setLock = v => { SLOCK = !!v; if (v) { localStorage.setItem('slock', STAND); idbPut('slock', STAND); } else { localStorage.removeItem('slock'); idbDel('slock'); } };
+/* Geräte-Kennung und Anmeldung am Stand zusätzlich in der IndexedDB: localStorage geht bei hartem Beenden / schnellem Neuladen manchmal verloren */
+const DEV_READY = (async () => { const [d, sl] = await Promise.all([idbGet('dev'), idbGet('slock')]);
+  if (d && d !== DEV) { DEV = d; localStorage.setItem('dev', d); } else if (!d) idbPut('dev', DEV);
+  if (sl && !SLOCK) { STAND = sl; SLOCK = true; localStorage.setItem('stand', sl); localStorage.setItem('slock', sl); } })();
+let LOCKS = [];   // Stände, an denen andere Tablets angemeldet sind: [{stand, by}] (vom Turnier-PC)
+const takenBy = st => LOCKS.filter(o => o.stand === st);
+const needLock = () => toast(t('Erst den Stand anmelden: Stand antippen, bis er stimmt – dann das Schloss oben links.'), true);
+async function claimStand(quiet) {
+  if (!ST || !STAND) return false;
+  let r; try { r = await api('/api/stand', { id: DEV, stand: STAND, lock: true, by: localStorage.getItem('ref') || '' }); } catch (e) { toast(t('Keine Verbindung zum Turnier-PC'), true); return false; }
+  if (r.status === 401) { kicked(); return false; }
+  if (r.j && r.j.ok) { setLock(true); draw(); if (!quiet) toast(`${tS()} ${STAND}: ${t('Tablet angemeldet')}`); return true; }
+  setLock(false); draw();
+  dialog({ title: t('Stand belegt'), info: true, ok: 'OK',
+    text: `${tS()} ${STAND} ${t('ist schon an einem anderen Tablet angemeldet')}${r.j && r.j.by ? ' (' + r.j.by + ')' : ''}. ${t('Es kann immer nur ein Tablet an einem Stand angemeldet sein. Dort zuerst das Schloss öffnen – oder am Turnier-PC alle Tablets trennen.')}` });
+  return false;
+}
+async function releaseStand() {
+  if (started()) return toast(t('Die Runde läuft – der Stand bleibt angemeldet, bis die Runde gemeldet oder verworfen ist.'), true);
+  if (!await dialog({ title: `${tS()} ${STAND} ${t('freigeben?')}`, text: t('Das Tablet wird vom Stand abgemeldet. Danach kann ein anderes Tablet diesen Stand anmelden.'), ok: t('Freigeben') })) return;
+  try { await api('/api/stand', { id: DEV, stand: STAND, lock: false }); } catch (e) {}
+  setLock(false); draw(); toast(`${tS()} ${STAND}: ${t('freigegeben')}`);
+}
+/* Turnier-PC hat alle Tablets getrennt (neue PIN) – bzw. falsche PIN bei der Anmeldung */
+function kicked() {
+  const was = !!ST; PIN = ''; sessionStorage.removeItem('pin'); ST = null; setLock(false); SQ = null; RD = null; ELSE = null; OTHERS = []; LOCKS = []; OTHERS_SIG = '[[],[]]'; draw();
+  if (was) dialog({ title: t('Vom Turnier-PC getrennt'), info: true, ok: 'OK', text: t('Der Turnier-PC hat alle Tablets getrennt. Bitte mit der neuen PIN (QR-Code am Turnier-PC) neu anmelden. Nicht gemeldete Eingaben bleiben auf diesem Gerät gespeichert.') });
+  else toast(t('Falsche PIN'), true);
+}
 
 /* ---------- Server ---------- */
 async function api(path, body) {
@@ -293,10 +327,12 @@ async function api(path, body) {
 /* load(true): stilles Auffrischen – nur neu zeichnen, wenn sich am Turnier-PC etwas geändert hat */
 let OFFLINE = false;
 async function load(quiet) {
+  await DEV_READY;
   const before = quiet ? JSON.stringify(ST) : null, discBefore = quiet && ST && RD != null ? discOf(RD) : '', wasStarted = quiet && started();
   try {
     const { status, j } = await api('/api/state');
-    if (status === 401) { ST = null; if (PIN) { toast(t('Falsche PIN'), true); PIN = ''; sessionStorage.removeItem('pin'); } return draw(); }
+    if (status === 401) { if (ST || PIN) return kicked(); return draw(); }
+    const first = !ST;
     ST = j; document.documentElement.lang = ST.lang || 'de';
     if (SQ && !ST.squads.some(s => s.id === SQ)) { SQ = null; RD = null; }
     if (RD != null && isDone(sqOf(), RD)) {
@@ -305,7 +341,8 @@ async function load(quiet) {
       else { dropDraft(SQ, RD); RD = null; F = {}; OFF = new Set(); ELSE = null; }
     } else ELSE = null;
     resume();
-    if (nStands() === 1) STAND = 'A'; else if (STAND && STAND.charCodeAt(0) - 65 >= nStands()) STAND = null;
+    if (!STAND || STAND.charCodeAt(0) - 65 >= nStands()) { if (SLOCK) setLock(false); STAND = 'A'; localStorage.setItem('stand', STAND); }   // Anzahl Stände am Turnier-PC verkleinert
+    if (first && SLOCK) setTimeout(() => claimStand(true), 0);   // nach Neuladen: Anmeldung am Stand beim Turnier-PC bestätigen
     OFFLINE = false;
   } catch (e) { if (!quiet || !OFFLINE) toast(t('Keine Verbindung zum Turnier-PC'), true); OFFLINE = true; if (quiet) return; }
   if (!quiet && ST && !IDB_DONE) { IDB_DONE = true; idbGet('draft').then(rec => { if (rec) adoptDraft(rec, 'local'); }); }
@@ -326,23 +363,26 @@ const pcAsk = async () => { const sq = sqOf(), n = pcCount(sq, RD); if (!n || st
   const ok = await dialog({ title: t('Achtung'), text: `${t('Rotte')} ${sq.number} · ${t('Runde')} ${RD + 1}: ${t('Am Turnier-PC sind für diese Runde schon Ergebnisse eingetragen')} (${n} ${t('Schützen')}). ${t('Beim Melden müssen die Werte übereinstimmen, sonst wird die Meldung abgelehnt.')}`, ok: t('Trotzdem hier eingeben') });
   if (ok) PC_OK = SQ + ':' + RD; return ok; };
 const othersAt = (sq, r) => OTHERS.filter(o => o.squad === sq && o.round === r);
-const othersStand = st => OTHERS.filter(o => o.stand === st);
 /* beim Turnier-PC melden: Stand, Rotte, Runde (alle 5 s und bei jeder Auswahl) – Antwort: die anderen aktiven Tablets */
-let helloT = null, OTHERS_SIG = '[]';   // „keine anderen Tablets“ – nicht unnötig neu zeichnen
+let helloT = null, OTHERS_SIG = '[[],[]]';   // „keine anderen Tablets“ – nicht unnötig neu zeichnen
 async function hello(bye) {
+  await DEV_READY;
   if (!ST && !bye) return;
-  const body = { id: DEV, stand: STAND, squad: SQ, round: RD, started: started(), by: localStorage.getItem('ref') || '', ...(bye ? { bye: true } : {}) };
+  const body = { id: DEV, stand: STAND, lock: SLOCK, squad: SQ, round: RD, started: started(), by: localStorage.getItem('ref') || '', ...(bye ? { bye: true } : {}) };
   // Zwischenstand: laufende Runde mitschicken (auch wiederholt, falls eine Übertragung verloren ging); null = gemeldet/verworfen
   if (!bye && started() && !ELSE) body.draft = draftRec(); else if (!bye && DRAFT_CLEAR) body.draft = null;
   if (CLAIM && !bye) body.claim = CLAIM;
   const clearing = body.draft === null;
   let j = null; try { const r = await api('/api/hello', body); if (r.status !== 200) return; j = r.j; } catch (e) { return; }
   if (Array.isArray(j.others)) OTHERS = j.others;
+  if (Array.isArray(j.locks)) LOCKS = j.locks;
+  if (j.lost && SLOCK && !bye) { setLock(false); draw();   // Stand inzwischen von einem anderen Tablet angemeldet (z. B. nach „alle Tablets trennen“)
+    dialog({ title: t('Stand nicht mehr angemeldet'), info: true, ok: 'OK', text: `${tS()} ${STAND} ${t('ist inzwischen an einem anderen Tablet angemeldet. Bitte den Stand prüfen und neu anmelden.')}` }); }
   if (clearing) DRAFT_CLEAR = false; else if (body.draft) DRAFT_SENT = true;
   if (body.claim) CLAIM = null;
   if (!MINE_DONE && !bye) { MINE_DONE = true; if (j.mine && adoptDraft(j.mine, 'server')) return; }
   if (!bye) offerOrphan(j.orphans);
-  const sig = JSON.stringify(OTHERS.map(o => [o.stand, o.squad, o.round, o.started, o.by]));
+  const sig = JSON.stringify([OTHERS.map(o => [o.stand, o.squad, o.round, o.started, o.by]), LOCKS]);
   if (sig !== OTHERS_SIG) { OTHERS_SIG = sig; if (ST && !bye) draw(); }
 }
 const helloSoon = () => { clearTimeout(helloT); helloT = setTimeout(hello, 300); };
@@ -351,15 +391,12 @@ const helloSoon = () => { clearTimeout(helloT); helloT = setTimeout(hello, 300);
 function drawHead() {
   $('#title').textContent = ST ? (ST.name || t('Schiedsrichter-Meldung')) : t('Schiedsrichter-Meldung');
   $('#subtitle').textContent = ST ? [t('Schiedsrichter-Meldung'), ST.jagd ? t('jagdlich') : t('sportlich'), ST.targets + ' ' + t('Scheiben je Runde')].join(' · ') : '';
-  const lk = $('#lock'); lk.innerHTML = ST ? IC.lock : IC.unlock; lk.classList.toggle('on', !!ST);
-  lk.title = ST ? t('Angemeldet – zum Abmelden antippen') : t('Abgemeldet'); lk.setAttribute('aria-label', lk.title);
+  const on = !!ST && SLOCK, lk = $('#lock'); lk.innerHTML = on ? IC.lock : IC.unlock; lk.classList.toggle('on', on);
+  lk.title = !ST ? t('Nicht verbunden') : on ? `${tS()} ${STAND}: ${t('Tablet angemeldet – zum Freigeben antippen')}` : `${tS()} ${STAND}: ${t('antippen, um das Tablet an diesem Stand anzumelden')}`;
+  lk.setAttribute('aria-label', lk.title);
   document.title = t('Schiedsrichter-Meldung');
 }
-$('#lock').onclick = async () => {
-  if (!ST) { const p = $('#pin'); if (p) p.focus(); return; }
-  if (!await dialog({ title: t('Abmelden?'), text: t('Nicht gemeldete Eingaben bleiben auf diesem Gerät gespeichert.'), ok: t('Abmelden') })) return;
-  await hello(true); PIN = ''; sessionStorage.removeItem('pin'); ST = null; SQ = null; RD = null; ELSE = null; OTHERS = []; draw();
-};
+$('#lock').onclick = () => { if (!ST) { const p = $('#pin'); if (p) p.focus(); return; } SLOCK ? releaseStand() : claimStand(); };
 
 /* ---------- Seite ---------- */
 function draw() {
@@ -380,22 +417,28 @@ function draw() {
   const prev = openR.filter(r => r < (RD ?? ST.rounds)).pop(), next = openR.find(r => r > (RD ?? -1));
   // Pfeile wie bei den Runden: vorheriger / nächster Stand bzw. Rotte
   const arr = (attr, v, dir, title) => `<button type="button" class="arr" ${attr}="${v ?? ''}" ${v == null ? 'disabled' : ''} title="${esc(t(title))}">${dir < 0 ? IC.left : IC.right}</button>`;
-  const si = STAND ? STAND.charCodeAt(0) - 65 : -1, sqi = squads.findIndex(s => s.id === SQ);
-  const stPrev = si > 0 ? standL(si - 1) : null, stNext = si < nStands() - 1 ? standL(si + 1) : null;
+  const sqi = squads.findIndex(s => s.id === SQ);
   const sqPrev = sqi > 0 ? squads[sqi - 1].id : null, sqNext = sqi < squads.length - 1 ? squads[sqi + 1].id : null;
-  let h = `<div class="toolbox"><div class="cell c-st"><span class="lbl">${esc(tS())}<span class="lkn">${IC.lock}${esc(t('gesperrt'))}</span></span><div class="seg st">${arr('data-gost', stPrev, -1, 'Vorheriger Stand')}<span class="sc">${Array.from({ length: nStands() }, (_, i) => standL(i)).map(L =>
-      `<button type="button" data-st="${L}" class="${L === STAND ? 'on' : ''} ${othersStand(L).length ? 'busy' : ''}" title="${esc(tS() + ' ' + L + (othersStand(L).length ? ' · ' + t('auch an einem anderen Tablet') + ' (' + othersStand(L).map(o => o.by || '?').join(', ') + ')' : ''))}">${L}</button>`).join('')}</span>${arr('data-gost', stNext, 1, 'Nächster Stand')}</div></div>
-  <div class="cell c-sg">${signHTML(sq)}</div>
+  const tk = takenBy(STAND);
+  const cap = SLOCK ? `${IC.lock}${esc(t('angemeldet'))}` : tk.length ? `${esc(t('belegt'))}${tk[0].by ? ' · ' + esc(tk[0].by) : ''}` : nStands() > 1 ? esc(t('antippen')) : '';
+  let h = `<div class="toolbox ${SLOCK ? '' : 'unl'}">
+  <button type="button" class="tile stand ${SLOCK ? 'locked' : ''} ${!SLOCK && tk.length ? 'taken' : ''}" id="stile" title="${esc(SLOCK ? t('Zum Wechseln des Stands erst das Schloss oben links öffnen.') : t('Antippen schaltet zum nächsten Stand'))}"><div class="num">${STAND}</div><div class="cap">${cap}</div><div class="foot">${esc(tS())}</div></button>
+  <div class="mid ${SLOCK ? '' : 'off'}">
     <div class="cell c-sq"><span class="lbl">${esc(t('Rotte'))}<span class="lkn">${IC.lock}${esc(t('gesperrt'))}</span></span><div class="seg sq">${arr('data-gosq', sqPrev, -1, 'Vorherige Rotte')}<span class="sc">${squads.map(s =>
-      `<button type="button" data-sq="${s.id}" class="${s.id === SQ ? 'on' : ''} ${OTHERS.some(o => o.squad === s.id) ? 'busy' : ''}" title="${esc(t('Rotte') + ' ' + s.number + ' · ' + s.members.length + ' ' + t('Schützen') + (OTHERS.some(o => o.squad === s.id) ? ' · ' + t('auch an einem anderen Tablet') + ' (' + OTHERS.filter(o => o.squad === s.id).map(who).join('; ') + ')' : ''))}"><span class="dot" style="background:${esc(s.color)}"></span>${s.number}</button>`).join('')}</span>${arr('data-gosq', sqNext, 1, 'Nächste Rotte')}</div></div>    <div class="cell c-rd"><span class="lbl">${esc(t('Runde'))}<span class="lkn">${IC.lock}${esc(t('gesperrt, bis gemeldet'))}</span></span><div class="seg rd">
+      `<button type="button" data-sq="${s.id}" class="${s.id === SQ ? 'on' : ''} ${OTHERS.some(o => o.squad === s.id) ? 'busy' : ''}" title="${esc(t('Rotte') + ' ' + s.number + ' · ' + s.members.length + ' ' + t('Schützen') + (OTHERS.some(o => o.squad === s.id) ? ' · ' + t('auch an einem anderen Tablet') + ' (' + OTHERS.filter(o => o.squad === s.id).map(who).join('; ') + ')' : ''))}"><span class="dot" style="background:${esc(s.color)}"></span>${s.number}</button>`).join('')}</span>${arr('data-gosq', sqNext, 1, 'Nächste Rotte')}</div></div>
+    <div class="hr"></div>
+    <div class="cell c-rd"><span class="lbl">${esc(t('Runde'))}<span class="lkn">${IC.lock}${esc(t('gesperrt, bis gemeldet'))}</span></span><div class="seg rd">
       <button type="button" class="arr" data-go="${prev ?? ''}" ${prev == null ? 'disabled' : ''} title="${esc(t('Vorherige Runde'))}">${IC.left}</button><span class="sc">${Array.from({ length: ST.rounds }, (_, r) => { const d = isDone(sq, r);
         const pc = pcCount(sq, r);
         return `<button type="button" data-rd="${r}" class="${r === RD ? 'on' : ''} ${d ? 'done' : ''} ${pc ? 'pc' : ''}" ${sq ? '' : 'disabled'}
           title="${esc(d ? t('Runde') + ' ' + (r + 1) + ': ' + t('bereits gemeldet') : t('Runde') + ' ' + (r + 1) + (pc ? ' · ' + t('am Turnier-PC schon Ergebnisse eingetragen') + ' (' + pc + ' ' + t('Schützen') + ')' : ''))}">${r + 1}</button>`; }).join('')}</span><button type="button" class="arr" data-go="${next ?? ''}" ${next == null ? 'disabled' : ''} title="${esc(t('Nächste Runde'))}">${IC.right}</button></div></div>
-<div class="c-fill"></div>
+  </div>
+  <div class="c-sg">${signHTML(sq)}</div>
   </div>`;
-  if (!STAND) h += `<div class="status">${IC.target}<h1>${esc(t('Stand wählen'))}</h1><p>${esc(t('Oben den Stand antippen, an dem dieses Gerät steht.'))}</p></div>`;
-  else if (!sq) h += `<div class="status">${IC.target}<h1>${esc(t('Rotte wählen'))}</h1><p>${esc(t('Rechts die eigene Rotte antippen.'))}</p></div>`;
+  if (!SLOCK) h += `<div class="status">${IC.unlock}<h1>${esc(t('Tablet am Stand anmelden'))}</h1><p>${esc(t('Links auf den Stand tippen, bis der richtige Stand angezeigt wird – dann auf das Schloss oben links. Das Tablet bleibt an diesem Stand angemeldet, auch nach dem Melden einer Runde, bis das Schloss wieder geöffnet wird.'))}</p>
+    ${started() ? `<p style="margin-top:10px"><b>${esc(t('Laufende Runde'))}:</b> ${esc(t('Rotte'))} ${sq ? sq.number : ''} · ${esc(t('Runde'))} ${RD + 1} – ${esc(t('nach dem Anmelden geht es mit den gespeicherten Eingaben weiter.'))}</p>` : ''}
+    <div style="margin-top:18px"><button class="btn sugg pillbig" id="claim">${esc(tS())} ${STAND} ${esc(t('anmelden'))}</button></div></div>`;
+  else if (!sq) h += `<div class="status">${IC.target}<h1>${esc(t('Rotte wählen'))}</h1><p>${esc(t('Oben die eigene Rotte antippen.'))}</p></div>`;
   else if (ELSE && RD != null) h += listHTML(sq, true);
   else if (!openR.length) h += `<div class="status">${IC.done}<h1>${esc(t('Alle Runden gemeldet'))}</h1><p>${esc(t('Korrekturen nur am Turnier-PC.'))}</p></div>`;
   else if (RD == null) h += `<div class="status">${IC.target}<h1>${esc(t('Runde wählen'))}</h1><p>${esc(t('Rote Runden sind schon gemeldet und können nicht erneut geschossen werden.'))}</p></div>`;
@@ -409,11 +452,10 @@ function listHTML(sq, ro) {
     // Warnungen: anderes Tablet am selben Stand bzw. an derselben Rotte/Runde, oder Runde dort schon gemeldet
     if (ro) h += `<div class="warn red"><b>${esc(t('Von einem anderen Tablet gemeldet'))}${esc(elseWho())}</b>${esc(t('Diese Runde wurde gerade von einem anderen Tablet gemeldet. Deine Eingaben stehen nur noch zum Vergleich da – Korrekturen nur am Turnier-PC.'))}</div>`;
     else {
-      const dupR = othersAt(SQ, RD), dupS = othersStand(STAND);
+      const dupR = othersAt(SQ, RD);
       if (dupR.length) h += `<div class="warn"><b>${esc(t('Achtung'))}</b>${esc(t('Rotte'))} ${sq.number} · ${esc(t('Runde'))} ${RD + 1} ${esc(t('wird gerade an einem anderen Tablet eingegeben'))}: ${esc(dupR.map(who).join('; '))}</div>`;
       const pc = pcCount(sq, RD);
       if (pc) h += `<div class="warn blue"><b>${esc(t('Am Turnier-PC sind für diese Runde schon Ergebnisse eingetragen'))} (${pc} ${esc(t('Schützen'))})</b>${esc(t('Beim Melden müssen die Werte übereinstimmen, sonst wird die Meldung abgelehnt.'))}</div>`;
-      if (dupR.length) {} else if (dupS.length) h += `<div class="warn"><b>${esc(t('Achtung'))}</b>${esc(tS())} ${STAND} ${esc(t('wird schon von einem anderen Tablet benutzt'))}: ${esc(dupS.map(o => o.by || t('anderes Tablet')).join('; '))}</div>`;
     }
     const L = layout(RD), skeet = discOf(RD) === 'Skeet';
     h += `<h2>${esc(tS())} ${STAND} · ${esc(t('Rotte'))} ${sq.number} · ${esc(t('Runde'))} ${RD + 1}${discOf(RD) ? ' · ' + esc(discOf(RD)) : ''}</h2>
@@ -432,20 +474,20 @@ function listHTML(sq, ro) {
 }
 function bindAll(sq) {
   const app = $('#app'); helloSoon();
-  const pickSt = async v => { if (v === STAND) return; if (started()) return lockedMsg();
-    const o = othersStand(v); if (o.length && !await dialog({ title: t('Achtung'), text: `${tS()} ${v} ${t('wird schon von einem anderen Tablet benutzt')}: ${o.map(x => x.by || t('anderes Tablet')).join('; ')}.`, ok: t('Trotzdem wählen') })) return;
-    STAND = v; localStorage.setItem('stand', STAND); draw(); };
+  // Stand-Kachel: antippen schaltet A → B → C … → A (nur ohne Anmeldung am Stand)
+  const st = $('#stile'); if (st) st.onclick = () => { if (SLOCK) return toast(t('Zum Wechseln des Stands erst das Schloss oben links öffnen.'), true);
+    if (started()) return lockedMsg(); if (nStands() < 2) return;
+    STAND = standL((STAND.charCodeAt(0) - 65 + 1) % nStands()); localStorage.setItem('stand', STAND); draw(); };
+  const cl = $('#claim'); if (cl) cl.onclick = () => claimStand();
   const busyOk = async (s, r) => { const o = r == null ? [] : othersAt(s.id, r);
     return !o.length || dialog({ title: t('Achtung'), text: `${t('Rotte')} ${s.number} · ${t('Runde')} ${r + 1} ${t('wird gerade an einem anderen Tablet eingegeben')}: ${o.map(who).join('; ')}.`, ok: t('Trotzdem hier eingeben') }); };
-  const pickRd = async r => { if (r === RD) return; if (started()) return lockedMsg(); if (!await busyOk(sqOf(), r)) return; RD = r; loadDraft(); draw(); };
-  const pickSq = async v => { if (v === SQ) return; if (started()) return lockedMsg(); const s = ST.squads.find(x => x.id === v);
+  const pickRd = async r => { if (!SLOCK) return needLock(); if (r === RD) return; if (started()) return lockedMsg(); if (!await busyOk(sqOf(), r)) return; RD = r; loadDraft(); draw(); };
+  const pickSq = async v => { if (!SLOCK) return needLock(); if (v === SQ) return; if (started()) return lockedMsg(); const s = ST.squads.find(x => x.id === v);
     const r = Array.from({ length: ST.rounds }, (_, k) => k).find(k => !isDone(s, k)) ?? null; if (!await busyOk(s, r)) return;
     SQ = v; RD = r; loadDraft(); draw(); };
-  app.querySelectorAll('[data-st]').forEach(b => b.onclick = () => pickSt(b.dataset.st));
-  app.querySelectorAll('[data-gost]').forEach(b => b.onclick = () => { if (b.dataset.gost) pickSt(b.dataset.gost); });
   app.querySelectorAll('[data-gosq]').forEach(b => b.onclick = () => { if (b.dataset.gosq) pickSq(b.dataset.gosq); });
   app.querySelectorAll('[data-sq]').forEach(b => b.onclick = () => pickSq(b.dataset.sq));
-  app.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { const r = +b.dataset.rd; if (isDone(sq, r) && r !== RD) return doneRound(sq, r); pickRd(r); });
+  app.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { const r = +b.dataset.rd; if (!SLOCK) return needLock(); if (isDone(sq, r) && r !== RD) return doneRound(sq, r); pickRd(r); });
   app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go !== '') pickRd(+b.dataset.go); });
   app.querySelectorAll('.seg .sc').forEach(sc => { const on = sc.querySelector('.on'); if (on && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = on.offsetLeft - sc.offsetLeft - (sc.clientWidth - on.offsetWidth) / 2; });   // gewählte Zahl sichtbar
   app.querySelectorAll('[data-m]').forEach(row => {
@@ -486,7 +528,7 @@ new ResizeObserver(sizeFields).observe(document.querySelector('#app'));
 function signHTML(sq) {
   const ds = [...new Set((ST.disc || []).filter(Boolean))];
   const disc = sq && RD != null && discOf(RD) ? discOf(RD) : ds.join(' / ');
-  return `<div class="sign ${sq ? '' : 'empty'}" style="${sq ? `--c:${esc(sq.color)}` : ''}" aria-hidden="true"><div class="num">${sq ? sq.number : '–'}</div><div class="cap">${esc(t('Rotte'))}</div>${disc ? `<div class="disc">${esc(disc)}</div>` : ''}</div>`;
+  return `<div class="tile sign ${sq ? '' : 'empty'}" style="${sq ? `--c:${esc(sq.color)}` : ''}" aria-hidden="true"><div class="num">${sq ? sq.number : '–'}</div><div class="cap">${esc(t('Rotte'))}</div><div class="foot">${esc(disc)}</div></div>`;
 }
 
 /* ---------- Wurffolgen ---------- */
@@ -536,7 +578,7 @@ $('#send').onclick = async () => {
   $('#send').disabled = true; SENDING = true;
   try {
     const { status, j } = await api('/api/submit', { kind: 'submit', squad: SQ, round: RD, stand: STAND, by: localStorage.getItem('ref') || '', results: c.results, skipped: c.skipped, detail: c.detail, layout: c.layout });
-    if (status === 401) { PIN = ''; sessionStorage.removeItem('pin'); ST = null; toast(t('Falsche PIN'), true); }
+    if (status === 401) { SENDING = false; $('#send').disabled = false; return kicked(); }
     else if (j.ok) { toast(`${t('Rotte')} ${sq.number} · ${t('Runde')} ${RD + 1}: ${t('gemeldet')} ✓`); dropDraft(SQ, RD); RD = null; F = {}; OFF = new Set(); }
     else toast(j.error === 'timeout' ? t('Turnier-PC antwortet nicht – bitte erneut versuchen') : (j.error || t('Meldung abgelehnt')), true);
   } catch (e) { toast(t('Keine Verbindung zum Turnier-PC'), true); }
@@ -555,7 +597,7 @@ async function doneRound(sq, r) {
   if (!pw) return;
   try {
     const { status, j } = await api('/api/reset', { kind: 'reset', squad: sq.id, round: r, pw, by: localStorage.getItem('ref') || '' });
-    if (status === 401) { PIN = ''; sessionStorage.removeItem('pin'); ST = null; toast(t('Falsche PIN'), true); }
+    if (status === 401) return kicked();
     else if (j.ok) toast(`${t('Rotte')} ${sq.number} · ${t('Runde')} ${r + 1}: ${t('zurückgesetzt – wieder offen')}`);
     else toast(j.error === 'timeout' ? t('Turnier-PC antwortet nicht – bitte erneut versuchen') : (j.error || t('Meldung abgelehnt')), true);
   } catch (e) { toast(t('Keine Verbindung zum Turnier-PC'), true); }
@@ -598,11 +640,15 @@ if (location.protocol === 'file:') {
       members: names.slice(s * 5, s * 5 + 5).map(([n, ak], i) => ({ id: `p${s}${i}`, nr: s * 5 + i + 1, name: n, ak, sch: ak === 'Schüler I' })) })) };
   const keep = () => sessionStorage.setItem(KEY, JSON.stringify(Object.fromEntries(D.squads.map(s => [s.id, s.reported]))));
   // simuliertes zweites Tablet (Stand B, Rotte 3, Runde 1)
-  const other = { id: 'demo2', stand: 'B', squad: 's2', round: 0, started: true, by: 'Schiri Demo' };
+  const other = { id: 'demo2', stand: 'B', lock: sessionStorage.getItem('demo-kicked') !== '1', squad: 's2', round: 0, started: true, by: 'Schiri Demo' };
+  let DPIN = sessionStorage.getItem('demo-pin') || '';   // PIN am Turnier-PC (Demo: erst beliebig); „alle Tablets trennen“ vergibt eine neue
   DEMO = async (path, body) => {
+    if (DPIN && PIN !== DPIN) return { status: 401, j: { ok: false } };
+    if (path === '/api/stand') { if (body.lock && cfg.o && other.lock && other.stand === body.stand) return { status: 200, j: { ok: false, error: 'busy', by: other.by } };
+      return { status: 200, j: { ok: true } }; }
     if (path === '/api/state') return { status: 200, j: JSON.parse(JSON.stringify(D)) };
     if (path === '/api/hello') { const mine = DEMO_DRAFT; if (body.draft === null) DEMO_DRAFT = null; else if (body.draft) DEMO_DRAFT = body.draft;
-      return { status: 200, j: { ok: true, others: cfg.o ? [other] : [], mine } }; }
+      return { status: 200, j: { ok: true, others: cfg.o ? [other] : [], locks: cfg.o && other.lock ? [{ stand: other.stand, by: other.by }] : [], mine } }; }
     const sq = D.squads.find(s => s.id === body.squad);
     if (path === '/api/submit') { sq.reported[body.round] = { at: Date.now() }; keep(); showSent(body, sq); return { status: 200, j: { ok: true } }; }
     if (path === '/api/reset') { if (body.pw !== 'demo') return { status: 200, j: { ok: false, error: 'Falsches Passwort' } }; delete sq.reported[body.round]; keep(); return { status: 200, j: { ok: true } }; }
@@ -622,14 +668,19 @@ if (location.protocol === 'file:') {
   const bar = document.createElement('div'); bar.className = 'demo';
   bar.innerHTML = `<b>DEMO</b>${seg('disc', [['trap', 'Trap'], ['skeet', 'Skeet'], ['mixed', 'Mixed']])}${seg('mode', [['sport', 'sportlich'], ['jagd', 'jagdlich']])}
     <span>Stände</span>${seg('st', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [8, '8']])}<span>Runden</span>${seg('rd', [[4, '4'], [8, '8'], [12, '12']])}<span>Rotten</span>${seg('sq', [[3, '3'], [8, '8'], [12, '12']])}<span>2. Tablet</span>${seg('o', [[1, 'an'], [0, 'aus']])}
-    <button type="button" class="btn" id="demoElse" style="padding:5px 12px;font-size:13px" title="simuliert: ein anderes Tablet meldet die Runde, die hier gerade eingegeben wird">2. Tablet meldet meine Runde</button><span class="grow"></span><span>Passwort zum Zurücksetzen: <b>demo</b></span>
+    <button type="button" class="btn" id="demoKick" style="padding:5px 12px;font-size:13px" title="wie der Schalter am Turnier-PC: alle Tablets werden getrennt, es gibt eine neue PIN">Turnier-PC: alle Tablets trennen</button><span>PIN: <b id="demoPin"></b></span>
+    <button type="button" class="btn" id="demoElse" style="padding:5px 12px;font-size:13px" title="simuliert: ein anderes Tablet meldet die Runde, die hier gerade eingegeben wird">2. Tablet meldet meine Runde</button><span class="grow"></span><span>Passwort Zurücksetzen: <b>demo</b></span>
     <button type="button" class="btn" id="demoReset" style="padding:5px 12px;font-size:13px">Demo neu starten</button>`;
   document.querySelector('header').after(bar);
   bar.querySelectorAll('[data-dk]').forEach(b => b.onclick = () => go({ ...cfg, [b.dataset.dk]: b.dataset.dv }));
   bar.querySelector('#demoElse').onclick = () => { if (SQ == null || RD == null) return toast('Erst Rotte und Runde wählen', true);
     const sq = D.squads.find(x => x.id === SQ); sq.reported[RD] = { stand: 'B', by: 'Schiri Demo' }; keep(); toast('Demo: das 2. Tablet hat gemeldet – Anzeige folgt beim nächsten Abgleich (≤ 5 s)'); };
-  bar.querySelector('#demoReset').onclick = () => { Object.keys(sessionStorage).filter(k => k.startsWith('demo-rep:')).forEach(k => sessionStorage.removeItem(k)); localStorage.removeItem('stand'); go(cfg); };
-  if (!PIN) { PIN = 'demo'; sessionStorage.setItem('pin', PIN); }   // Demo: gleich angemeldet
+  bar.querySelector('#demoPin').textContent = DPIN || 'beliebig';
+  bar.querySelector('#demoKick').onclick = () => { DPIN = String(1000 + Math.floor(Math.random() * 9000)); sessionStorage.setItem('demo-pin', DPIN); sessionStorage.setItem('demo-kicked', '1');
+    other.lock = false; bar.querySelector('#demoPin').textContent = DPIN; load(true); };
+  bar.querySelector('#demoReset').onclick = () => { Object.keys(sessionStorage).filter(k => k.startsWith('demo-')).forEach(k => sessionStorage.removeItem(k)); sessionStorage.removeItem('pin');
+    ['stand', 'slock'].forEach(k => localStorage.removeItem(k)); idbDel('slock'); setTimeout(() => go(cfg), 150); };
+  if (!PIN && !sessionStorage.getItem('demo-pin')) { PIN = 'demo'; sessionStorage.setItem('pin', PIN); }   // Demo: gleich mit dem Turnier-PC verbunden
 }
 
 applyTheme();

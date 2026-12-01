@@ -53,7 +53,7 @@ fn main() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .manage(netz::Netz::default())
-        .invoke_handler(tauri::generate_handler![save_file, netz::srv_start, netz::srv_stop, netz::srv_publish, netz::srv_take, netz::srv_done, netz::srv_qr, netz::srv_presence, netz::srv_protocol, netz::srv_protocol_dir, netz::srv_protocol_append, sicherung::backup_write, sicherung::backup_latest, sicherung::backup_dir])
+        .invoke_handler(tauri::generate_handler![save_file, netz::srv_start, netz::srv_stop, netz::srv_publish, netz::srv_take, netz::srv_done, netz::srv_qr, netz::srv_presence, netz::srv_kick, netz::srv_release, netz::srv_protocol, netz::srv_protocol_dir, netz::srv_protocol_append, sicherung::backup_write, sicherung::backup_latest, sicherung::backup_dir])
         .setup(|app| {
             let title = app.config().product_name.clone().unwrap_or_else(|| "Wurfscheiben-Turnier-Manager".into());
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())

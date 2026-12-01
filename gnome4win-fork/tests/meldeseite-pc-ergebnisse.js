@@ -1,3 +1,4 @@
+const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = require('path').resolve(__dirname, '..'), __O = require('path').join(__dirname, 'out');   // Ordner gnome4win-fork / Ausgaben
 require('fs').mkdirSync(__O, { recursive: true });
 // Echte Oberfläche + Meldeseite über einen Test-Server: am „Turnier-PC“ Ergebnisse eintragen, Tablet reagiert
@@ -13,10 +14,11 @@ const { chromium } = require('playwright');
     if (q.url === '/api/tr') { r.writeHead(200); return r.end('{"lang":"de","tr":{}}'); }
     if (q.url === '/api/state') { r.writeHead(200); return r.end(state); }
     if (q.url === '/api/hello') { r.writeHead(200); return r.end('{"ok":true,"others":[]}'); }
+    if (q.url === '/api/stand') { r.writeHead(200); return r.end('{"ok":true}'); }   // Tablet am Stand anmelden
     r.writeHead(404); r.end(); }).listen(0);
   const p = await (await b.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 })).newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto(`http://127.0.0.1:${srv.address().port}/#pin=1234`); await p.waitForTimeout(500);
-  await p.click('[data-st="A"]'); await p.click('.seg.sq [data-sq]:first-child'); await p.waitForTimeout(200);
+  await standAn(p, 'A'); await p.click('.seg.sq [data-sq]:first-child'); await p.waitForTimeout(200);
   // Turnier-PC trägt für Rotte 1, Runde 2 drei Schützen ein
   await app.evaluate(() => { S.squads[0].members.slice(0, 3).forEach(id => (S.scores[id] = [])[1] = 22); save(); });
   state = await app.evaluate(() => JSON.stringify(netSnapshot()));

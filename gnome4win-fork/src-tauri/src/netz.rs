@@ -31,6 +31,8 @@ struct Inner {
     geraete: HashMap<String, (serde_json::Value, Instant)>,
     /// Zwischenstand je Tablet (Eingaben der laufenden Runde) – geht nach einem Absturz des Tablets nicht verloren
     entwuerfe: HashMap<String, (serde_json::Value, Instant)>,
+    /// Anmeldung am Stand (Schloss am Tablet): Stand → (Geräte-Kennung, Name) – immer nur ein Tablet je Stand
+    staende: HashMap<String, (String, String)>,
 }
 
 #[derive(Default, Clone)]
@@ -127,6 +129,37 @@ fn bearbeiten(netz: Netz, mut req: tiny_http::Request) {
                 std::thread::sleep(Duration::from_millis(100));
             }
         }
+        // Tablet am Stand anmelden / freigeben: {id, stand, lock, by} – belegt → {ok:false, error:"busy", by}
+        (tiny_http::Method::Post, "/api/stand") => {
+            if !pin_ok {
+                return antwort(req, 401, JSON, r#"{"ok":false,"error":"pin"}"#.into());
+            }
+            let mut body = String::new();
+            if req.as_reader().take(4097).read_to_string(&mut body).is_err() || body.len() > 4096 {
+                return antwort(req, 400, JSON, r#"{"ok":false,"error":"body"}"#.into());
+            }
+            let v: serde_json::Value = serde_json::from_str(&body).unwrap_or(serde_json::Value::Null);
+            let id = v.get("id").and_then(|x| x.as_str()).unwrap_or("").to_string();
+            let stand = v.get("stand").and_then(|x| x.as_str()).unwrap_or("").to_string();
+            if id.is_empty() || id.len() > 64 || stand.len() != 1 || !stand.chars().all(|c| c.is_ascii_uppercase()) {
+                return antwort(req, 400, JSON, r#"{"ok":false,"error":"stand"}"#.into());
+            }
+            let by: String = v.get("by").and_then(|x| x.as_str()).unwrap_or("").chars().take(60).collect();
+            let mut g = netz.0.lock().unwrap();
+            if v.get("lock").and_then(|x| x.as_bool()).unwrap_or(false) {
+                let belegt = g.staende.get(&stand).filter(|(o, _)| *o != id).map(|(_, b)| b.clone());
+                if let Some(oby) = belegt {
+                    drop(g);
+                    return antwort(req, 200, JSON, serde_json::json!({ "ok": false, "error": "busy", "by": oby }).to_string());
+                }
+                g.staende.retain(|_, (o, _)| *o != id);   // ein Tablet ist nur an einem Stand angemeldet
+                g.staende.insert(stand, (id, by));
+            } else if g.staende.get(&stand).map(|(o, _)| *o == id).unwrap_or(false) {
+                g.staende.remove(&stand);
+            }
+            drop(g);
+            antwort(req, 200, JSON, r#"{"ok":true}"#.into())
+        }
         // Tablet meldet sich (alle 5 s): {id, stand, squad, round, started, by} → Antwort: die anderen aktiven Tablets
         (tiny_http::Method::Post, "/api/hello") => {
             if !pin_ok {
@@ -146,7 +179,7 @@ fn bearbeiten(netz: Netz, mut req: tiny_http::Request) {
             };
             // Zwischenstand: Objekt = speichern, null = löschen (gemeldet/verworfen), fehlt = unverändert
             let entwurf = v.as_object_mut().and_then(|o| o.remove("draft"));
-            let (andere, mein, verwaist) = {
+            let (andere, mein, verwaist, sperren, verloren) = {
                 let mut g = netz.0.lock().unwrap();
                 let jetzt = Instant::now();
                 g.geraete.retain(|_, (_, t)| jetzt.duration_since(*t) < AKTIV);
@@ -161,6 +194,30 @@ fn bearbeiten(netz: Netz, mut req: tiny_http::Request) {
                     Some(serde_json::Value::Null) => { g.entwuerfe.remove(&id); }
                     _ => {}
                 }
+                // Anmeldung am Stand abgleichen: Tablet hält sich für angemeldet → nach Neustart des Servers wieder eintragen,
+                // es sei denn, ein anderes Tablet hat den Stand inzwischen (dann „verloren“); sonst eigene Anmeldung lösen
+                let mut verloren = false;
+                if v.get("bye").is_none() {
+                    let st = v.get("stand").and_then(|x| x.as_str()).unwrap_or("").to_string();
+                    let by: String = v.get("by").and_then(|x| x.as_str()).unwrap_or("").chars().take(60).collect();
+                    if v.get("lock").and_then(|x| x.as_bool()).unwrap_or(false) && st.len() == 1 {
+                        let fremd = g.staende.get(&st).map(|(o, _)| *o != id).unwrap_or(false);
+                        if fremd {
+                            verloren = true;
+                        } else {
+                            g.staende.retain(|k, (o, _)| *o != id || *k == st);
+                            g.staende.insert(st, (id.clone(), by));
+                        }
+                    } else {
+                        g.staende.retain(|_, (o, _)| *o != id);
+                    }
+                }
+                let sperren: Vec<serde_json::Value> = g
+                    .staende
+                    .iter()
+                    .filter(|(_, (o, _))| *o != id)
+                    .map(|(k, (_, b))| serde_json::json!({ "stand": k, "by": b }))
+                    .collect();
                 if v.get("bye").and_then(|x| x.as_bool()).unwrap_or(false) {
                     g.geraete.remove(&id);
                 } else {
@@ -173,9 +230,9 @@ fn bearbeiten(netz: Netz, mut req: tiny_http::Request) {
                     .filter(|(k, _)| k.as_str() != id && !g.geraete.contains_key(k.as_str()))
                     .map(|(k, (d, t))| serde_json::json!({ "id": k, "draft": d, "age": jetzt.duration_since(*t).as_secs() }))
                     .collect();
-                (liste(&g, Some(&id)), mein, verwaist)
+                (liste(&g, Some(&id)), mein, verwaist, sperren, verloren)
             };
-            antwort(req, 200, JSON, serde_json::json!({ "ok": true, "others": andere, "mine": mein, "orphans": verwaist }).to_string())
+            antwort(req, 200, JSON, serde_json::json!({ "ok": true, "others": andere, "mine": mein, "orphans": verwaist, "locks": sperren, "lost": verloren }).to_string())
         }
         _ => antwort(req, 404, "text/plain; charset=utf-8", "Nicht gefunden".into()),
     }
@@ -188,9 +245,11 @@ fn liste(g: &Inner, ohne: Option<&str>) -> Vec<serde_json::Value> {
         .geraete
         .iter()
         .filter(|(k, (_, t))| Some(k.as_str()) != ohne && jetzt.duration_since(*t) < AKTIV)
-        .map(|(_, (d, t))| {
+        .map(|(k, (d, t))| {
             let mut d = d.clone();
             d["age"] = serde_json::json!(jetzt.duration_since(*t).as_secs());
+            let st = d["stand"].as_str().unwrap_or("").to_string();
+            d["lock"] = serde_json::json!(g.staende.get(&st).map(|(o, _)| o == k).unwrap_or(false));
             d
         })
         .collect();
@@ -341,5 +400,30 @@ pub fn srv_protocol_dir(app: tauri::AppHandle) -> String {
 /// aktive Tablets für die Anzeige am Turnier-PC
 #[tauri::command]
 pub fn srv_presence(netz: tauri::State<Netz>) -> Vec<serde_json::Value> {
-    liste(&netz.0.lock().unwrap(), None)
+    let g = netz.0.lock().unwrap();
+    let mut v = liste(&g, None);
+    // angemeldete Stände, deren Tablet sich gerade nicht meldet (Bildschirm aus, außer Reichweite …)
+    let jetzt = Instant::now();
+    for (st, (id, by)) in &g.staende {
+        if !g.geraete.get(id).map(|(_, t)| jetzt.duration_since(*t) < AKTIV).unwrap_or(false) {
+            v.push(serde_json::json!({ "stand": st, "by": by, "lock": true, "offline": true }));
+        }
+    }
+    v.sort_by(|a, b| a["stand"].as_str().unwrap_or("").cmp(b["stand"].as_str().unwrap_or("")));
+    v
+}
+
+/// Einen Stand am Turnier-PC freigeben (z. B. Tablet ausgefallen) – ohne neue PIN; die übrigen Tablets bleiben angemeldet
+#[tauri::command]
+pub fn srv_release(netz: tauri::State<Netz>, stand: String) {
+    netz.0.lock().unwrap().staende.remove(&stand);
+}
+
+/// Alle Tablets trennen: neue PIN, alle Anmeldungen an den Ständen lösen (Zwischenstände bleiben erhalten)
+#[tauri::command]
+pub fn srv_kick(netz: tauri::State<Netz>, pin: String) {
+    let mut g = netz.0.lock().unwrap();
+    g.pin = pin;
+    g.staende.clear();
+    g.geraete.clear();
 }

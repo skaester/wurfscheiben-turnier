@@ -28,8 +28,8 @@ Weiterentwicklung findet im Ordner `gnome4win-fork/` statt: eigene Oberfläche (
 Jede Änderung steht in `gnome4win-fork/ÄNDERUNGEN.md` (mit Skripten in `aenderungen/`), damit andere Varianten nachgezogen werden können.
 
 Neu im Fork: **Schiedsrichter-Meldungen über das lokale Netz** – der Turnier-PC ist Server, Schiedsrichter melden ihre Runde mit dem Tablet
-im Browser (Meldeseite `src-tauri/src/schiri.html`, Anmeldung per QR-Code/PIN, Stände A, B, C …, jede Taube einzeln, H/N und Doubletten).
-Dazu: Tab „Meldungen“ (mit Bearbeiten per PIN), Meldungsprotokolle als Textdatei, automatische Sicherung des Turniers,
+im Browser (Meldeseite `src-tauri/src/schiri.html`, Anmeldung per QR-Code/PIN, Tablet per Schloss am Stand A, B, C … angemeldet – ein Tablet je Stand, jede Taube einzeln, H/N und Doubletten).
+Dazu: Tab „Meldungen“ (angemeldete Tablets, „Alle Tablets trennen“, Bearbeiten per PIN), Meldungsprotokolle als Textdatei, automatische Sicherung des Turniers,
 Schutz gegen doppelte Stände und gegen Datenverlust auf dem Tablet. `gnome4win-fork/Meldeseite-Demo.html` zeigt die Meldeseite mit Beispieldaten.
 
 ```bash

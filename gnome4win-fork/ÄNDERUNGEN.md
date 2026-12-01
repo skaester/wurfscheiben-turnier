@@ -50,6 +50,7 @@ mit Datum, betroffenen Dateien und – für die Oberfläche – dem Änderungssk
 | 20 | 30.11.2026 | **Meldeseite: Rotte vor Runde** – Reihenfolge wie die Auswahl (Stand → Rotte → Runde): Rotte links, Runde rechts neben dem Trenner (auch in der HTML-Reihenfolge). | – | `src/schiri.html` (`.c-sq`/`.c-rd`) |
 | 21 | 30.11.2026 | **Gemeldete Runde im Tab „Meldungen“ bearbeiten.** Schalter „Bearbeiten“ (bei Meldungen mit Einzeltauben) fragt die PIN der Schiedsrichter ab (falsche PIN: kein Zugang; Server aus: Hinweis). Danach Felder anklicken – sportlich Treffer ↔ Fehler, jagdlich Treffer 1 → Treffer 2 → Fehler (Doubletten im jagdlichen Skeet ohne Treffer 2); geänderte Felder blau umrandet, Summen laufen mit; Runde/Rotte/Tab gesperrt. Schalter aus → „Änderungen übernehmen?“ (sonst „verwerfen?“). Übernehmen setzt T1/T2 und die Einzeltauben, vermerkt die Änderung (`edits`, „zuletzt geändert …“) und hängt im SELBEN Protokoll eine neue Tabelle „RUNDE AM TURNIER-PC GEÄNDERT“ an (Änderungen je Schütze: alt → neu, geänderte Tauben; danach die vollständigen neuen Rundendaten). | `aenderungen/21-meldung-bearbeiten.py` + Wörterbuch-Einträge | `src/netz.rs` (`srv_protocol_append` – nur im Protokollordner), `src/main.rs` |
 | 22 | 30.11.2026 | **Aufräumen + Funktionstests im Projekt.** Doppelte Meldeseite `entwurf/` entfernt (einzige Quelle `src-tauri/src/schiri.html`; `build-fork.sh` erzeugt daraus `Meldeseite-Demo.html`); 23 nicht mehr benutzte bzw. doppelte Texte aus der Freigabe (`REF_STR`) entfernt; unbenutzten Befehl `srv_addrs` und eine CSS-Regel entfernt. Korrektur: Warnung vor dem Umschalten (Änderung 12) zählte bei sportlicher Wertung alte Werte „Treffer 2. Schuss“ mit. Funktionstests jetzt in `tests/` (14 Browser-Tests, 10 Tests mit dem Programm) – Start: `tests/run-tests.sh [deb]`. | `aenderungen/12-warnung-umschalten.py` (geändert) | `src/netz.rs`, `src/main.rs` (`srv_addrs` entfernt), `src/schiri.html` |
+| 23 | 01.12.2026 | **Tablet am Stand anmelden (Schloss), ein Tablet je Stand, „Alle Tablets trennen“.** Meldeseite neu aufgeteilt: links die Stand-Kachel (Antippen schaltet A → B → C …), in der Mitte Rotte und Runde (durch eine Linie getrennt), rechts die Rottentafel. Nach der PIN-Anmeldung ist das Schloss offen; ein Druck darauf meldet das Tablet am angezeigten Stand an (nur ein Tablet je Stand – sonst Meldung „Stand belegt“), erst dann sind Rotte, Runde und Eingabe frei. Das Tablet bleibt angemeldet (auch nach dem Melden und Neuladen), bis das Schloss wieder geöffnet wird (nicht während einer laufenden Runde). Abmelden vom Server am Tablet entfällt. Turnier-PC: Einstellungen „Neue PIN“ → „Alle Tablets trennen…“ (neue PIN, alle Anmeldungen gelöst, Zwischenstände bleiben); Tab Meldungen: Feld „Tablets“ mit einer Kachel je Stand (angemeldet / nicht erreichbar / frei) und „Alle Tablets trennen…“; Klick auf einen belegten Stand gibt nur diesen frei (Tablet ausgefallen). | `aenderungen/23-stand-anmeldung.py`, `i18n/woerterbuch.py` (+42) | `src/netz.rs` (`/api/stand`, Abgleich in `/api/hello`: `locks`, `lost`; `srv_kick`, `srv_release`; `srv_presence` mit `lock`/`offline`), `src/main.rs`, `src/schiri.html` |
 
 ### Hinweise zu Änderung 1
 - Der Server lauscht auf allen Netzwerkkarten (0.0.0.0), Port 8080 (belegt → bis 8089). Ohne gültige PIN gibt es nur die leere Meldeseite und die Texte (`/api/tr`), keine Teilnehmerdaten.
@@ -76,10 +77,20 @@ mit Datum, betroffenen Dateien und – für die Oberfläche – dem Änderungssk
 - `src/schiri.html` ist die einzige Quelle der Meldeseite (bis Änderung 20 gab es zusätzlich `entwurf/schiri.html`). `build-fork.sh` kopiert sie nach `Meldeseite-Demo.html`. Als Datei geöffnet (file://) läuft sie mit Beispieldaten
   (PIN beliebig, Passwort „demo“, `?jagd` = jagdlich).
 
+### Hinweise zu Änderung 23
+- Die Anmeldung am Stand führt der Server (`staende`: Stand → Tablet). Ein Tablet ist höchstens an einem Stand angemeldet. Nach einem Neustart des Servers
+  tragen sich die Tablets beim nächsten Abgleich (`/api/hello` mit `lock:true`) wieder ein; hat inzwischen ein anderes Tablet den Stand, meldet der Server `lost`
+  und das Tablet zeigt „Stand nicht mehr angemeldet“.
+- Geräte-Kennung und Anmeldung am Stand stehen zusätzlich in der IndexedDB (wie die Zwischenstände): Nach hartem Beenden oder schnellem Neuladen
+  ist das Tablet weiter am selben Stand angemeldet.
+- Ein ausgefallenes Tablet hält seinen Stand (im Tab Meldungen orange: „nicht erreichbar“), bis er dort per Klick auf die Kachel freigegeben
+  oder „Alle Tablets trennen“ gewählt wird. Seine nicht gemeldeten Eingaben bleiben beim Server und werden dem Ersatz-Tablet angeboten (Änderung 19).
+- Andere Varianten: Skript 23 anwenden, `i18n/build.py` ausführen, `netz.rs`, `main.rs` und `schiri.html` übernehmen.
+
 ### Funktionstests
 - `tests/run-tests.sh` – Browser-Tests (Playwright/Chromium) der Meldeseite und der Oberfläche am Turnier-PC.
 - `tests/run-tests.sh ../programme/tauri-fork/Wurfscheiben-Turnier-Manager-Gnome4Win-Fork-Test_1.0.0_amd64.deb` – zusätzlich mit dem echten
   Programm (Linux-Build über `./build-fork.sh linux`, `tauri-driver` und `xvfb-run` nötig): zwei Tablets, Prüfungen, Disziplin live,
   doppelter Stand, Protokoll + Bearbeiten, automatische Sicherung, Tablet-Ausfall / Task beenden, Grundfunktion, Sprache.
 - Ausgaben (Protokolle, Bilder) in `tests/out/`; Beispieldaten aus `../tests/testdaten.js`.
-- Stand build22 (01.12.2026): alle 24 Tests in Ordnung. `run-tests.sh` beendet vor jedem Programmtest übrig gebliebene `tauri-driver`/`WebKitWebDriver` früherer Läufe (die blockierten sonst den Treiber-Port).
+- Stand build23 (01.12.2026): alle 25 Tests in Ordnung (build22: 24). Mit Änderung 23 neu: `meldeseite-stand-anmeldung.js`; Hilfe `stand-hilfe.js` meldet in den Tests das Tablet am Stand an. `run-tests.sh` beendet vor jedem Programmtest übrig gebliebene `tauri-driver`/`WebKitWebDriver` früherer Läufe (die blockierten sonst den Treiber-Port).

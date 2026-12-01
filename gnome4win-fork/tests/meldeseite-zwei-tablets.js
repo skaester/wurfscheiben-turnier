@@ -1,3 +1,4 @@
+const { standAn } = require('./stand-hilfe.js');   // Tablet am Stand anmelden
 const __R = require('path').resolve(__dirname, '..'), __O = require('path').join(__dirname, 'out');   // Ordner gnome4win-fork / Ausgaben
 require('fs').mkdirSync(__O, { recursive: true });
 const { chromium } = require('playwright');
@@ -7,11 +8,11 @@ const { chromium } = require('playwright');
   const dlg = () => p.evaluate(() => { const d = document.querySelector('.dlg'); return d ? d.innerText.replace(/\n+/g, ' | ') : 'kein Dialog'; });
   const st = () => p.evaluate(() => `Stand ${STAND} · Rotte ${SQ ? sqOf().number : '-'} · Runde ${RD == null ? '-' : RD + 1}`);
   const warn = async () => (await p.evaluate(() => (document.querySelector('.warn') || {}).innerText || 'keiner')).replace(/\n/g, ' | ');
-  console.log('Markierung Stand B:', await p.$eval('[data-st="B"]', e => e.className.trim() + ' | ' + e.title));
-  await p.click('[data-st="B"]'); await p.waitForTimeout(200); console.log('Stand B antippen →', await dlg());
-  await p.click('.modal [data-r="0"]'); await p.waitForTimeout(150); console.log('  Abbrechen →', await st());
-  await p.click('[data-st="B"]'); await p.waitForTimeout(150); await p.click('.modal [data-r="1"]'); await p.waitForTimeout(200); console.log('  Trotzdem →', await st());
-  await p.click('[data-st="A"]'); await p.waitForTimeout(150);
+  await p.click('#stile'); await p.waitForTimeout(150);
+  console.log('Kachel Stand B:', await p.$eval('#stile', e => e.className.replace(/\s+/g, ' ').trim() + ' | ' + e.innerText.replace(/\n/g, ' ')));
+  console.log('Schloss an Stand B →', await standAn(p, 'B'), '·', await dlg());
+  await p.click('.modal [data-r="1"]'); await p.waitForTimeout(150); console.log('  danach:', await st(), '· angemeldet', await p.evaluate(() => SLOCK));
+  console.log('Schloss an Stand A →', await standAn(p, 'A'), '·', await st());
   await p.click('[data-sq="s2"]'); await p.waitForTimeout(200); console.log('Rotte 3 (Runde 1 woanders in Arbeit) →', await dlg());
   await p.click('.modal [data-r="1"]'); await p.waitForTimeout(200); console.log('  Trotzdem →', await st(), '· Hinweis:', await warn());
   await p.mouse.move(1, 700); await p.screenshot({ path: __O + '/dup-warn.png' });
