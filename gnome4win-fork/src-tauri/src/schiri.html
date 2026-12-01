@@ -84,6 +84,9 @@ main{max-width:1240px;margin:0 auto;padding:12px 14px 110px}
 .tile .cap svg.gi{display:inline-block;width:14px;height:14px;vertical-align:-2px;stroke-width:2.2;margin-right:3px}
 .tile .foot{font-size:18px;padding:4px 6px 5px;border-top:2px solid var(--label);background:var(--card);min-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.empty{opacity:.45}
+.tile.sign{cursor:default;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tile.sign.free{cursor:pointer}.tile.sign.free:active{filter:brightness(.93)}
+.tile.sign.empty.free{opacity:.7}
 .tile.stand{--c:var(--accent);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .tile.stand:not(.locked):active{filter:brightness(.93)}
 .tile.stand.taken{--c:var(--orange)}
@@ -216,6 +219,10 @@ const t = s => (ST && ST.tr && ST.tr[s]) || TR[s] || s;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sqOf = () => ST && ST.squads.find(s => s.id === SQ);
 const isDone = (sq, r) => !!(sq && sq.reported && sq.reported[r]);
+/* Vorschlag beim Wählen der Rotte / nach dem Melden: erste Runde, die weder gemeldet noch am Turnier-PC eingetragen ist
+   (Runde 1 + 2 geschossen → Runde 3); sonst die erste nicht gemeldete */
+const nextRound = sq => { const all = Array.from({ length: ST.rounds }, (_, r) => r);
+  return all.find(r => !isDone(sq, r) && !(sq.pc && +sq.pc[r])) ?? all.find(r => !isDone(sq, r)) ?? null; };
 const nStands = () => Math.max(1, Math.min(26, parseInt(ST && ST.stands, 10) || 1));   // Anzahl Stände kommt vom Turnier-PC
 const standL = i => String.fromCharCode(65 + i);
 const tS = () => { const v = t('Stand (Anlage)'); return v === 'Stand (Anlage)' ? 'Stand' : v; };   // Stand A, B, C (englisch „Range“)
@@ -484,11 +491,14 @@ function bindAll(sq) {
     if (nStands() < 2) return;   // ohne Anmeldung frei wählbar – auch mit laufender Runde (nach dem Trennen); festgehalten wird der Stand vom Schloss
     STAND = standL((STAND.charCodeAt(0) - 65 + 1) % nStands()); localStorage.setItem('stand', STAND); draw(); };
   const cl = $('#claim'); if (cl) cl.onclick = () => claimStand();
+  // Rottentafel: antippen schaltet 1 → 2 → 3 … → 1 (nur angemeldet und vor dem ersten Schuss)
+  const sg = $('#sgtile'); if (sg) sg.onclick = () => { if (!SLOCK) return needLock(); if (started()) return lockedMsg();
+    const list = ST.squads || [], i = list.findIndex(x => x.id === SQ); if (list.length) pickSq(list[(i + 1) % list.length].id); };
   const busyOk = async (s, r) => { const o = r == null ? [] : othersAt(s.id, r);
     return !o.length || dialog({ title: t('Achtung'), text: `${t('Rotte')} ${s.number} · ${t('Runde')} ${r + 1} ${t('wird gerade an einem anderen Tablet eingegeben')}: ${o.map(who).join('; ')}.`, ok: t('Trotzdem hier eingeben') }); };
   const pickRd = async r => { if (!SLOCK) return needLock(); if (r === RD) return; if (started()) return lockedMsg(); if (!await busyOk(sqOf(), r)) return; RD = r; loadDraft(); draw(); };
   const pickSq = async v => { if (!SLOCK) return needLock(); if (v === SQ) return; if (started()) return lockedMsg(); const s = ST.squads.find(x => x.id === v);
-    const r = Array.from({ length: ST.rounds }, (_, k) => k).find(k => !isDone(s, k)) ?? null; if (!await busyOk(s, r)) return;
+    const r = nextRound(s); if (!await busyOk(s, r)) return;
     SQ = v; RD = r; loadDraft(); draw(); };
   app.querySelectorAll('[data-gosq]').forEach(b => b.onclick = () => { if (b.dataset.gosq) pickSq(b.dataset.gosq); });
   app.querySelectorAll('[data-sq]').forEach(b => b.onclick = () => pickSq(b.dataset.sq));
@@ -533,7 +543,8 @@ new ResizeObserver(sizeFields).observe(document.querySelector('#app'));
 function signHTML(sq) {
   const ds = [...new Set((ST.disc || []).filter(Boolean))];
   const disc = sq && RD != null && discOf(RD) ? discOf(RD) : ds.join(' / ');
-  return `<div class="tile sign ${sq ? '' : 'empty'}" style="${sq ? `--c:${esc(sq.color)}` : ''}" aria-hidden="true"><div class="num">${sq ? sq.number : '–'}</div><div class="cap">${esc(t('Rotte'))}</div><div class="foot">${esc(disc)}</div></div>`;
+  const free = SLOCK && !started() && (ST.squads || []).length > 1;   // antippen schaltet zur nächsten Rotte – nur vor dem ersten Schuss
+  return `<button type="button" id="sgtile" class="tile sign ${sq ? '' : 'empty'} ${free ? 'free' : ''}" style="${sq ? `--c:${esc(sq.color)}` : ''}" title="${esc(free ? t('Antippen schaltet zur nächsten Rotte') : started() ? t('Die Runde läuft – Rotte und Runde sind gesperrt, bis die Runde gemeldet ist.') : '')}"><div class="num">${sq ? sq.number : '–'}</div><div class="cap">${esc(t('Rotte'))}</div><div class="foot">${esc(disc)}</div></button>`;
 }
 
 /* ---------- Wurffolgen ---------- */
@@ -588,12 +599,12 @@ $('#send').onclick = async () => {
     else toast(j.error === 'timeout' ? t('Turnier-PC antwortet nicht – bitte erneut versuchen') : (j.error || t('Meldung abgelehnt')), true);
   } catch (e) { toast(t('Keine Verbindung zum Turnier-PC'), true); }
   $('#send').disabled = false; SENDING = false; await load();
-  const s = sqOf(); if (s && RD == null) { RD = Array.from({ length: ST.rounds }, (_, r) => r).find(r => !isDone(s, r)) ?? null; loadDraft(); draw(); }   // gleich zur nächsten offenen Runde
+  const s = sqOf(); if (s && RD == null) { RD = nextRound(s); loadDraft(); draw(); }   // gleich zur nächsten offenen Runde
 };
 $('#discard').onclick = async () => { const sq = sqOf(); if (!sq || RD == null) return;
   if (!await dialog({ title: t('Eingaben verwerfen?'), text: `${t('Rotte')} ${sq.number} · ${t('Runde')} ${RD + 1}: ${t('Alle Eingaben dieser Runde werden gelöscht. Danach können Rotte und Runde wieder gewählt werden.')}`, ok: t('Verwerfen'), destr: true })) return;
   dropDraft(SQ, RD); F = {}; OFF = new Set();
-  if (ELSE) { ELSE = null; RD = Array.from({ length: ST.rounds }, (_, r) => r).find(r => !isDone(sq, r)) ?? null; loadDraft(); }
+  if (ELSE) { ELSE = null; RD = nextRound(sq); loadDraft(); }
   draw(); };
 /* rote (gemeldete) Runde: nicht erneut schießen – nur mit Passwort zurücksetzen */
 async function doneRound(sq, r) {
