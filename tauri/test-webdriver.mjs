@@ -12,6 +12,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const req = async (m, u, b) => { const r = await fetch(W + u, { method: m, headers: { 'content-type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }); const j = await r.json(); if (j.value && j.value.error) throw new Error(j.value.error + ': ' + j.value.message); return j.value; };
 const out = []; let sid;
 const start = async () => { for (let i = 0; i < 50; i++) { try { sid = (await req('POST', '/session', { capabilities: { alwaysMatch: { 'tauri:options': { application: bin } } } })).sessionId; break; } catch (e) { await sleep(300); } } await sleep(1500); };
+const DEMO = fs.readFileSync(new URL('../tests/testdaten.js', import.meta.url), 'utf8');   // Testdaten (loadDemo)
+const demo = () => req('POST', `/session/${sid}/execute/sync`, { script: DEMO, args: [] });
 const js = (f, ...a) => req('POST', `/session/${sid}/execute/sync`, { script: `return (${f}).apply(null, arguments)`, args: a });
 const jsAsync = (f) => req('POST', `/session/${sid}/execute/async`, { script: `const done=arguments[arguments.length-1]; (${f})().then(done, e=>done('FEHLER '+e))`, args: [] });
 try {
@@ -19,8 +21,9 @@ try {
   out.push('Titel/Version: ' + await js(() => document.title) + ' | WebKit: ' + await js(() => navigator.userAgent.match(/AppleWebKit\/[\d.]+/)[0]));
   out.push('Tauri-Brücke: ' + await js(() => typeof window.__TAURI_INTERNALS__));
   out.push('Design: ' + await js(() => { const h = document.documentElement.innerHTML; return h.includes('libadwaita') ? 'GNOME' : h.includes('Breeze') ? 'KDE Plasma' : 'iOS'; }) + ' | Fenstertitel-Name: ' + await js(() => window.__TAURI_INTERNALS__.metadata?.currentWindow?.label || '-'));
+  await demo();
   await js(() => { window.__errs = []; addEventListener('error', e => __errs.push(e.message)); localStorage.clear(); S = defaultState(); loadDemo(); S.participants.forEach((p, i) => S.scores[p.id] = [20 + i % 5, 21, 22, 23, 24]); save(); render(); });
-  for (const tab of ['teilnehmer', 'rotten', 'ergebnisse', 'klassen', 'gesamt']) {
+  for (const tab of ['teilnehmer', 'rotten', 'ergebnisse', 'leistung', 'klassen', 'gesamt']) {
     const r = await js(t => { S.tab = t; render(); return document.querySelector('h1').textContent + ' (' + document.querySelectorAll('tr,.chip,.row').length + ' Elemente)'; }, tab);
     out.push('Tab ' + tab + ': ' + r);
   }

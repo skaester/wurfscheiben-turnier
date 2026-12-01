@@ -1,6 +1,7 @@
 // Prüft, dass der Export (CSV / JSON) in der Desktop-App als Download ankommt.
 const { _electron: electron } = require('playwright');
 const path = require('path'); const os = require('os'); const fs = require('fs');
+const DEMO = fs.readFileSync(path.join(__dirname, '..', '..', 'tests', 'testdaten.js'), 'utf8');   // Testdaten (loadDemo)
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'turnier-ud-'));
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'turnier-dl-'));
 (async () => {
@@ -12,10 +13,12 @@ const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'turnier-dl-'));
       item.setSavePath(dir + '/' + item.getFilename());
     });
   }, outDir);
-  await win.evaluate(() => loadDemo());
+  await win.evaluate(DEMO); await win.evaluate(() => loadDemo());
   await win.click('#btnSettings'); await win.waitForTimeout(400);
   await win.evaluate(() => document.querySelector('#sCsv').click()); await win.waitForTimeout(1500);
-  await win.evaluate(() => document.querySelector('#sExport').click()); await win.waitForTimeout(1500);
+  await win.evaluate(() => document.querySelector('#btnSave').click()); await win.waitForTimeout(500);
+  // Siegel: Passwort beim ersten Speichern zweimal eingeben
+  await win.fill('#pw1', 'Test1234'); await win.fill('#pw2', 'Test1234'); await win.click('.pwdlg [data-r="1"]'); await win.waitForTimeout(2500);
   await app.close();
   for (const f of fs.readdirSync(outDir)) {
     const txt = fs.readFileSync(path.join(outDir, f), 'utf8');

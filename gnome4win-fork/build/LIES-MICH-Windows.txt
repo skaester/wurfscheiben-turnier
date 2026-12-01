@@ -1,0 +1,33 @@
+@N@ (Tauri) – Turnierauswertung Skeet & Trap · Variante @NAME@ (@DESIGN@-Design, Windows 10/11, 64 Bit)
+=============================================================================================
+
+Diese Variante nutzt die in Windows eingebaute Microsoft-Edge-WebView2 statt eines
+mitgelieferten Browsers – deshalb ist sie nur wenige MB groß.
+
+Installation (empfohlen)
+------------------------
+"@N@-@NAME@_1.0.0_x64-setup.exe" doppelt anklicken und den Schritten folgen.
+Das Programm wird nur für den aktuellen Benutzer installiert (keine Admin-Rechte nötig)
+und erscheint im Startmenü als "@N@". Deinstallieren über Einstellungen -> Apps.
+Fehlt WebView2 (nur sehr alte Windows-10-Systeme), lädt der Installer sie automatisch nach.
+Hinweis: Die Designs Plasma4Win, Gnome4Win und iOS4Win sind dasselbe Programm – wer ein anderes
+Design installiert, ersetzt damit das vorhandene. Die Turnierdaten der Designs bleiben getrennt erhalten.
+
+Ohne Installation (portabel)
+----------------------------
+Den Ordner "@N@-@NAME@-portable" entpacken und "@N@.exe" starten.
+Wichtig: "WebView2Loader.dll" muss im selben Ordner liegen.
+
+Beim ersten Start zeigt Windows evtl. "Der Computer wurde durch Windows geschützt",
+weil das Programm nicht digital signiert ist -> "Weitere Informationen" -> "Trotzdem ausführen".
+
+Daten
+-----
+Die Turnierdaten werden automatisch gespeichert unter:
+  %LOCALAPPDATA%\@IDENT@
+Übertragen auf einen anderen Rechner oder in ein anderes Design:
+  Symbol "Turnier speichern" in der Kopfleiste (JSON-Datei) und dort "Turnier laden".
+
+Bedienung
+---------
+Wie die Browser-Version. Speichern (JSON) und CSV-Export öffnen einen "Speichern unter"-Dialog.

@@ -10,8 +10,8 @@ Installation (empfohlen)
 Das Programm wird nur für den aktuellen Benutzer installiert (keine Admin-Rechte nötig)
 und erscheint im Startmenü als "@N@". Deinstallieren über Einstellungen -> Apps.
 Fehlt WebView2 (nur sehr alte Windows-10-Systeme), lädt der Installer sie automatisch nach.
-Hinweis: Die Designs Plasma4Win und Gnome4Win sind dasselbe Programm – wer das andere Design
-installiert, ersetzt damit das vorhandene. Die Turnierdaten beider Designs bleiben getrennt erhalten.
+Hinweis: Die Designs Plasma4Win, Gnome4Win und iOS4Win sind dasselbe Programm – wer ein anderes
+Design installiert, ersetzt damit das vorhandene. Die Turnierdaten der Designs bleiben getrennt erhalten.
 
 Ohne Installation (portabel)
 ----------------------------
@@ -25,9 +25,9 @@ Daten
 -----
 Die Turnierdaten werden automatisch gespeichert unter:
   %LOCALAPPDATA%\@IDENT@
-Sie sind getrennt von den Electron-Programmen. Übertragen:
-  Einstellungen (Zahnrad) -> "Turnier exportieren (JSON)" bzw. "Turnier importieren …"
+Übertragen auf einen anderen Rechner oder in ein anderes Design:
+  Symbol "Turnier speichern" in der Kopfleiste (JSON-Datei) und dort "Turnier laden".
 
 Bedienung
 ---------
-Wie die Browser-Version. Exporte (JSON / CSV) öffnen einen "Speichern unter"-Dialog.
+Wie die Browser-Version. Speichern (JSON) und CSV-Export öffnen einen "Speichern unter"-Dialog.

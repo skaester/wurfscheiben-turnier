@@ -4,6 +4,7 @@
    liegen unter ~/Library/Application Support/Wurfscheiben-Turnier */
 const { app, BrowserWindow, Menu, shell, nativeTheme, dialog } = require('electron');
 const path = require('path');
+const L = require('./menu-i18n'), t = L.t;   // Menüs/Dialoge in der Sprache der Oberfläche
 
 const isMac = process.platform === 'darwin';
 app.setName('Wurfscheiben-Turnier-Manager');
@@ -29,7 +30,7 @@ function createWindow() {
     height: 860,
     minWidth: 420,
     minHeight: 520,
-    title: 'Wurfscheiben-Turnier-Manager',
+    title: t('Wurfscheiben-Turnier-Manager'),
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#000000' : '#f2f2f7',
     titleBarStyle: isMac ? 'hiddenInset' : 'default',
     trafficLightPosition: { x: 16, y: 18 },
@@ -46,6 +47,12 @@ function createWindow() {
   win.on('page-title-updated', e => e.preventDefault());
   if (isMac) win.webContents.on('did-finish-load', () => win.webContents.insertCSS(MAC_CSS));
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  // Sprache der Oberfläche übernehmen (auch nach einem Sprachwechsel, der die Seite neu lädt)
+  win.webContents.on('did-finish-load', () => {
+    win.webContents.executeJavaScript("typeof I18N !== 'undefined' ? I18N.lang : 'de'").then(l => {
+      if (l !== L.lang) { L.setLang(l); Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate())); }
+    }).catch(() => {});
+  });
 
   // Externe Links im Standardbrowser öffnen, keine weiteren Fenster
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -60,9 +67,9 @@ function createWindow() {
   win.webContents.session.on('will-download', (_e, item) => {
     const isCsv = /\.csv$/i.test(item.getFilename());
     item.setSaveDialogOptions({
-      title: isCsv ? 'Ergebnis als CSV sichern' : 'Turnier exportieren',
+      title: isCsv ? t('Ergebnis als CSV sichern') : t('Turnier exportieren'),
       defaultPath: path.join(app.getPath('documents'), item.getFilename()),
-      filters: isCsv ? [{ name: 'CSV-Datei', extensions: ['csv'] }] : [{ name: 'Turnierdatei', extensions: ['json'] }],
+      filters: isCsv ? [{ name: t('CSV-Datei'), extensions: ['csv'] }] : [{ name: t('Turnierdatei'), extensions: ['json'] }],
     });
   });
 
@@ -71,48 +78,48 @@ function createWindow() {
 
 function showAbout() {
   dialog.showMessageBox(win, {
-    type: 'info', title: 'Über Wurfscheiben-Turnier-Manager', message: 'Wurfscheiben-Turnier-Manager',
-    detail: `Version ${app.getVersion()}\nTurnierauswertung Skeet & Trap\n\nDaten: ${app.getPath('userData')}`,
+    type: 'info', title: t('Über Wurfscheiben-Turnier-Manager'), message: 'Wurfscheiben-Turnier-Manager',
+    detail: `Version ${app.getVersion()}\n${t('Turnierauswertung Skeet & Trap')}\n\n${t('Daten')}: ${app.getPath('userData')}`,
   });
 }
 
-const menuTemplate = [
-  ...(isMac ? [{ label: 'Wurfscheiben-Turnier-Manager', submenu: [
-      { label: 'Über Wurfscheiben-Turnier-Manager', click: showAbout },
+const menuTemplate = () => [
+  ...(isMac ? [{ label: t('Wurfscheiben-Turnier-Manager'), submenu: [
+      { label: t('Über Wurfscheiben-Turnier-Manager'), click: showAbout },
       { type: 'separator' },
-      { role: 'services', label: 'Dienste' },
+      { role: 'services', label: t('Dienste') },
       { type: 'separator' },
-      { role: 'hide', label: 'Wurfscheiben-Turnier-Manager ausblenden' },
-      { role: 'hideOthers', label: 'Andere ausblenden' },
-      { role: 'unhide', label: 'Alle einblenden' },
+      { role: 'hide', label: t('Wurfscheiben-Turnier-Manager ausblenden') },
+      { role: 'hideOthers', label: t('Andere ausblenden') },
+      { role: 'unhide', label: t('Alle einblenden') },
       { type: 'separator' },
-      { role: 'quit', label: 'Wurfscheiben-Turnier-Manager beenden' },
+      { role: 'quit', label: t('Wurfscheiben-Turnier-Manager beenden') },
   ]}] : []),
-  { label: 'Ablage', submenu: [
-      { label: 'Drucken …', accelerator: 'CmdOrCtrl+P', click: () => win && win.webContents.executeJavaScript('window.print()') },
+  { label: t('Ablage'), submenu: [
+      { label: t('Drucken …'), accelerator: 'CmdOrCtrl+P', click: () => win && win.webContents.executeJavaScript('window.print()') },
       { type: 'separator' },
-      isMac ? { role: 'close', label: 'Fenster schließen' } : { role: 'quit', label: 'Beenden' },
+      isMac ? { role: 'close', label: t('Fenster schließen') } : { role: 'quit', label: t('Beenden') },
   ]},
-  { label: 'Bearbeiten', submenu: [
-      { role: 'undo', label: 'Widerrufen' }, { role: 'redo', label: 'Wiederholen' }, { type: 'separator' },
-      { role: 'cut', label: 'Ausschneiden' }, { role: 'copy', label: 'Kopieren' }, { role: 'paste', label: 'Einsetzen' },
-      { role: 'selectAll', label: 'Alles auswählen' },
+  { label: t('Bearbeiten'), submenu: [
+      { role: 'undo', label: t('Widerrufen') }, { role: 'redo', label: t('Wiederholen') }, { type: 'separator' },
+      { role: 'cut', label: t('Ausschneiden') }, { role: 'copy', label: t('Kopieren') }, { role: 'paste', label: t('Einsetzen') },
+      { role: 'selectAll', label: t('Alles auswählen') },
   ]},
-  { label: 'Darstellung', submenu: [
-      { role: 'reload', label: 'Neu laden' },
+  { label: t('Darstellung'), submenu: [
+      { role: 'reload', label: t('Neu laden') },
       { type: 'separator' },
-      { role: 'resetZoom', label: 'Originalgröße' }, { role: 'zoomIn', label: 'Vergrößern' }, { role: 'zoomOut', label: 'Verkleinern' },
+      { role: 'resetZoom', label: t('Originalgröße') }, { role: 'zoomIn', label: t('Vergrößern') }, { role: 'zoomOut', label: t('Verkleinern') },
       { type: 'separator' },
-      { role: 'togglefullscreen', label: 'Vollbild' },
-      { role: 'toggleDevTools', label: 'Entwicklerwerkzeuge' },
+      { role: 'togglefullscreen', label: t('Vollbild') },
+      { role: 'toggleDevTools', label: t('Entwicklerwerkzeuge') },
   ]},
-  { role: 'window', label: 'Fenster', submenu: [
-      { role: 'minimize', label: 'Im Dock ablegen' }, { role: 'zoom', label: 'Zoomen' },
-      ...(isMac ? [{ type: 'separator' }, { role: 'front', label: 'Alle nach vorne bringen' }] : []),
+  { role: 'window', label: t('Fenster'), submenu: [
+      { role: 'minimize', label: t('Im Dock ablegen') }, { role: 'zoom', label: t('Zoomen') },
+      ...(isMac ? [{ type: 'separator' }, { role: 'front', label: t('Alle nach vorne bringen') }] : []),
   ]},
-  { role: 'help', label: 'Hilfe', submenu: [
-      { label: 'Speicherort der Daten im Finder zeigen', click: () => shell.openPath(app.getPath('userData')) },
-      ...(isMac ? [] : [{ label: 'Über Wurfscheiben-Turnier-Manager', click: showAbout }]),
+  { role: 'help', label: t('Hilfe'), submenu: [
+      { label: t('Speicherort der Daten im Finder zeigen'), click: () => shell.openPath(app.getPath('userData')) },
+      ...(isMac ? [] : [{ label: t('Über Wurfscheiben-Turnier-Manager'), click: showAbout }]),
   ]},
 ];
 
@@ -121,7 +128,7 @@ app.on('second-instance', () => {
 });
 
 app.whenReady().then(() => {
-  Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate));
+  Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate()));
   createWindow();
   // macOS: Klick aufs Dock-Symbol öffnet das Fenster wieder
   app.on('activate', () => { if (!win) createWindow(); });

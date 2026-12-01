@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Nur der eigene Befehl zum Speichern von Exporten",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

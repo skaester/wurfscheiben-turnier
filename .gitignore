@@ -4,8 +4,6 @@ dist/
 target/
 tauri/src-tauri/gen/
 # Kopien der HTML-Dateien, die beim Bauen in die Programme gelegt werden
-desktop/app/index.html
-desktop-gnome/app/index.html
 desktop-mac/app/index.html
 tauri/web/index.html
 tauri/build/variant.json
@@ -13,3 +11,12 @@ tauri/build/*.log
 # fertige Programme (zu groß für das Repository -> GitHub-Release)
 programme/
 .html-zip/
+# Python-Zwischenstände
+__pycache__/
+
+# Fork Gnome4Win: Build-Zwischenstände
+gnome4win-fork/build/variant.json
+gnome4win-fork/build/*.log
+gnome4win-fork/build/pkg/
+gnome4win-fork/tests/out/
+gnome4win-fork/src-tauri/gen/

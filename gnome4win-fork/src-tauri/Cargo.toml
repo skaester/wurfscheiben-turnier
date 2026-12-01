@@ -1,0 +1,26 @@
+[package]
+name = "wurfscheiben-turnier-manager"
+version = "1.0.0"
+description = "Turnierauswertung für Wurfscheibenturniere (Skeet & Trap)"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+# Schiedsrichter-Meldungen über das lokale Netzwerk
+tiny_http = "0.12"
+if-addrs = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

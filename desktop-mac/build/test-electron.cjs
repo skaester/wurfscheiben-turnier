@@ -4,6 +4,7 @@ const path = require('path');
 const os = require('os');
 const fs = require('fs');
 
+const DEMO = fs.readFileSync(path.join(__dirname, '..', '..', 'tests', 'testdaten.js'), 'utf8');   // Testdaten (loadDemo)
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'turnier-ud-'));
 const launch = () => electron.launch({
   executablePath: require('electron'),
@@ -19,13 +20,14 @@ const launch = () => electron.launch({
   out.push('Fenstertitel: ' + await win.title());
   out.push('Menü: ' + (await app.evaluate(({ Menu }) => Menu.getApplicationMenu().items.map(i => i.label))).join(', '));
 
-  await win.evaluate(() => loadDemo());
-  for (const tab of ['teilnehmer', 'rotten', 'ergebnisse', 'klassen', 'gesamt']) {
+  await win.evaluate(DEMO); await win.evaluate(() => loadDemo());
+  for (const tab of ['teilnehmer', 'rotten', 'ergebnisse', 'leistung', 'klassen', 'gesamt']) {
     await win.click(`[data-tab=${tab}]`);
     out.push(`Tab ${tab}: ` + (await win.$eval('h1.large', e => e.textContent)));
   }
   await win.click('[data-tab=ergebnisse]');
-  await win.click('[data-rh="0"]'); await win.click('#btnGroups');
+  await win.click('[data-rh="0"]');   // Runde 1 = Zwischenergebnis
+  await win.click('[data-tab=leistung]'); await win.click('#pCompute');   // Leistungsklassen berechnen
   out.push('Klasseneinteilung: ' + await win.evaluate(() => Object.keys(S.groups).length) + ' Schützen eingeteilt');
   await win.screenshot({ path: path.join(__dirname, 'shot-electron.png') });
 

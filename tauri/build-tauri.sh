@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Baut die Tauri-Varianten des „Wurfscheiben-Turnier-Manager“ (System-WebView statt Electron) -> ../programme/tauri/
 # Programmname überall „Wurfscheiben-Turnier-Manager“; die Variante steht nur im Download-Namen.
-#   Plasma4Win / Gnome4Win     : Windows x64 (Cross-Build mit MinGW): Installer (NSIS) + portable ZIP
-#   Plasma4Linux / Gnome4Linux : Linux x64: AppImage + .deb
-# Mac (iOS-Design) lässt sich nur auf einem Mac bauen: siehe build-tauri-mac.sh.
+#   Plasma4Win / Gnome4Win / iOS4Win         : Windows x64 (Cross-Build mit MinGW): Installer (NSIS) + portable ZIP
+#   Plasma4Linux / Gnome4Linux / iOS4Linux   : Linux x64: AppImage + .deb
+# Mac lässt sich nur auf einem Mac bauen: siehe build-tauri-mac.sh.
+# Standard: Gnome4Win + iOS4Win (Windows). Andere Varianten auf Anfrage, z. B. ./build-tauri.sh Plasma4Win. Alle sechs Varianten: ./build-tauri.sh alle
+#   oder einzelne nennen, z. B.: ./build-tauri.sh Gnome4Win iOS4Linux
 # Voraussetzungen: Rust (rustup target add x86_64-pc-windows-gnu), mingw-w64, nsis, libwebkit2gtk-4.1-dev, npm install
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(dirname "$HERE")"
@@ -42,10 +44,20 @@ variant() {  # name html design os
   rm -rf "$tmp"
 }
 
-variant Plasma4Win   index_plasma.html "KDE-Plasma" windows
-variant Gnome4Win    index_gnome.html  "GNOME"      windows
-variant Plasma4Linux index_plasma.html "KDE-Plasma" linux
-variant Gnome4Linux  index_gnome.html  "GNOME"      linux
+ALLE=(Plasma4Win Gnome4Win iOS4Win Plasma4Linux Gnome4Linux iOS4Linux)
+declare -A DEF=(
+  [Plasma4Win]='index_plasma.html KDE-Plasma windows'   [Plasma4Linux]='index_plasma.html KDE-Plasma linux'
+  [Gnome4Win]='index_gnome.html GNOME windows'          [Gnome4Linux]='index_gnome.html GNOME linux'
+  [iOS4Win]='index_ios.html iOS windows'                [iOS4Linux]='index_ios.html iOS linux'
+)
+if [ $# -eq 0 ]; then WAHL=(Gnome4Win iOS4Win)
+elif [ "$1" = alle ]; then WAHL=("${ALLE[@]}")
+else WAHL=("$@"); fi
+for v in "${WAHL[@]}"; do
+  [ -n "${DEF[$v]:-}" ] || { echo "Unbekannte Variante: $v (möglich: ${ALLE[*]})"; exit 1; }
+  # shellcheck disable=SC2086
+  variant "$v" ${DEF[$v]}
+done
 rm -f build/variant.json
 
 cd "$OUT"

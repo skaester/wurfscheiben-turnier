@@ -1,0 +1,63 @@
+﻿==============================================================================
+ SCHIEDSRICHTER-MELDUNG
+==============================================================================
+ Turnier ...........: Vereinsmeisterschaft
+ Disziplin .........: Skeet, sportlich, 25 Scheiben je Runde
+ Stand .............: A
+ Rotte .............: 1
+ Runde .............: 1
+ Schiedsrichter ....: –
+ Gemeldet am .......: 30.11.2026, 17:05:58
+------------------------------------------------------------------------------
+ Zeichen: X = Treffer   O = Fehler
+          H = Hochhaus · N = Niederhaus · zusammengeschrieben = Doublette
+------------------------------------------------------------------------------
+
+  1  Becker, Lukas  (Schüler I)
+      Treffer 23 / 25
+      St. 1    St. 2    St. 3    St. 4  St. 5    St. 6    St. 7
+      N N H H  N N H H  N N H H  H N    H H N N  H H N N  H N N
+      O O X X  X X X X  X X X X  X X    X X X X  X X X X  X X X
+
+  2  Schulz, Mia  (Jugend weiblich)
+      Treffer 22 / 25
+      St. 1  St. 2  St. 3  St. 4  St. 5  St. 6  St. 7  St. 4  St. 8
+      H HN   H HN   H HN   H N    N NH   N NH   NH     HN NH  H N
+      O OO   X XX   X XX   X X    X XX   X XX   XX     XX XX  X X
+
+  3  Wagner, Jonas  (Junioren II)
+      Treffer 21 / 25
+      St. 1  St. 2  St. 3  St. 4  St. 5  St. 6  St. 7  St. 4  St. 8
+      H HN   H HN   H HN   H N    N NH   N NH   NH     HN NH  H N
+      O OO   O XX   X XX   X X    X XX   X XX   XX     XX XX  X X
+
+  4  Hoffmann, Lea  (Juniorinnen I)
+      Treffer 20 / 25
+      St. 1  St. 2  St. 3  St. 4  St. 5  St. 6  St. 7  St. 4  St. 8
+      H HN   H HN   H HN   H N    N NH   N NH   NH     HN NH  H N
+      O OO   O OX   X XX   X X    X XX   X XX   XX     XX XX  X X
+
+  5  Koch, Felix  (Junioren I)
+      Treffer 19 / 25
+      St. 1  St. 2  St. 3  St. 4  St. 5  St. 6  St. 7  St. 4  St. 8
+      H HN   H HN   H HN   H N    N NH   N NH   NH     HN NH  H N
+      O OO   O OO   X XX   X X    X XX   X XX   XX     XX XX  X X
+
+  6  Müller, Thomas  (Herren II)
+      Treffer 18 / 25
+      St. 1  St. 2  St. 3  St. 4  St. 5  St. 6  St. 7  St. 4  St. 8
+      H HN   H HN   H HN   H N    N NH   N NH   NH     HN NH  H N
+      O OO   O OO   O XX   X X    X XX   X XX   XX     XX XX  X X
+
+------------------------------------------------------------------------------
+ Übersicht
+------------------------------------------------------------------------------
+  Nr  Name                          Klasse              Treffer
+   1  Becker, Lukas                 Schüler I                23
+   2  Schulz, Mia                   Jugend weiblich          22
+   3  Wagner, Jonas                 Junioren II              21
+   4  Hoffmann, Lea                 Juniorinnen I            20
+   5  Koch, Felix                   Junioren I               19
+   6  Müller, Thomas                Herren II                18
+==============================================================================
+ Protokoll erstellt: 30.11.2026, 17:05:58 · Turnier-PC

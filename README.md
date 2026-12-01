@@ -4,9 +4,9 @@ Turnierauswertung für Wurfscheibenturniere (Skeet & Trap) – sportlich nach DS
 jagdlich nach DJV-Schießvorschrift. Läuft komplett offline im Browser oder als Desktop-Programm.
 
 **Funktionen:** Teilnehmerverwaltung mit automatischen Altersklassen (DSB Flinte) und Startnummern ·
-Rotten per Drag & Drop · Ergebnisse für 1–8 Runden mit Zwischenergebnis · Leistungsklassen A–Z mit Stechen ·
+Rotten per Drag & Drop · Ergebnisse für 2–12 Runden mit Zwischenergebnis · Leistungsklassen A–Z mit Stechen (sportlich auch in der gemeinsamen Gesamtwertung) ·
 Altersklassen- und frei zusammenstellbare Gesamtwertungen · Druck als kompakte ASCII-Tabelle (A4 quer) ·
-Export/Import (JSON, CSV) · Hell-/Dunkelmodus.
+Export/Import (JSON mit Siegel gegen nachträgliche Änderungen, CSV) · Hell-/Dunkelmodus.
 
 ## Varianten
 
@@ -15,24 +15,45 @@ Export/Import (JSON, CSV) · Hell-/Dunkelmodus.
 | `index_plasma.html` (= `index.html`) | KDE Plasma | Browser |
 | `index_gnome.html` | GNOME (libadwaita) | Browser |
 | `index_ios.html` | iOS | Browser |
-| `desktop/` – Plasma4Win | KDE Plasma | Windows (Electron) |
-| `desktop-gnome/` – Gnome4Win | GNOME | Windows (Electron) |
 | `desktop-mac/` | iOS | macOS (Electron) |
-| `tauri/` | Plasma / GNOME / iOS | Windows, Linux, macOS (Tauri, System-WebView) |
+| `tauri/` – Plasma4Win, Gnome4Win, iOS4Win | KDE Plasma / GNOME / iOS | Windows (Tauri, WebView2) |
+| `tauri/` – Plasma4Linux, Gnome4Linux, iOS4Linux | KDE Plasma / GNOME / iOS | Linux (Tauri, WebKitGTK) |
 
 Die HTML-Dateien sind eigenständig (keine Abhängigkeiten) – einfach im Browser öffnen.
 Die fertigen Programme liegen unter **Releases**.
 
+## Fork Gnome4Win (Tauri)
+
+Weiterentwicklung findet im Ordner `gnome4win-fork/` statt: eigene Oberfläche (`web/index.html`) und eigene Tauri-Hülle.
+Jede Änderung steht in `gnome4win-fork/ÄNDERUNGEN.md` (mit Skripten in `aenderungen/`), damit andere Varianten nachgezogen werden können.
+
+Neu im Fork: **Schiedsrichter-Meldungen über das lokale Netz** – der Turnier-PC ist Server, Schiedsrichter melden ihre Runde mit dem Tablet
+im Browser (Meldeseite `src-tauri/src/schiri.html`, Anmeldung per QR-Code/PIN, Stände A, B, C …, jede Taube einzeln, H/N und Doubletten).
+Dazu: Tab „Meldungen“ (mit Bearbeiten per PIN), Meldungsprotokolle als Textdatei, automatische Sicherung des Turniers,
+Schutz gegen doppelte Stände und gegen Datenverlust auf dem Tablet. `gnome4win-fork/Meldeseite-Demo.html` zeigt die Meldeseite mit Beispieldaten.
+
+```bash
+./gnome4win-fork/build-fork.sh          # Windows -> programme/tauri-fork/   (zusätzlich Linux zum Testen: … windows linux)
+./gnome4win-fork/tests/run-tests.sh     # Funktionstests (Browser); mit Linux-.deb als Argument auch mit dem echten Programm
+```
+
 ## Bauen
 
 ```bash
-./build-all.sh            # Electron: Windows (Plasma4Win, Gnome4Win), macOS, HTML-ZIP -> programme/
-./tauri/build-tauri.sh    # Tauri: Windows + Linux -> programme/tauri/
+./build-all.sh            # HTML-ZIP -> programme/            (mit Mac-App: ./build-all.sh mac)
+./tauri/build-tauri.sh    # Tauri Windows: Gnome4Win + iOS4Win -> programme/tauri/  (andere auf Anfrage, z. B. Plasma4Win)
+                          #   alle sechs Tauri-Varianten: ./tauri/build-tauri.sh alle
 ./tauri/build-tauri-mac.sh  # Tauri: macOS (nur auf einem Mac)
 ```
 
-Voraussetzungen: Node.js/npm (`npm install` in `desktop/`, `desktop-mac/`, `tauri/`; `desktop-gnome/node_modules`
-ist ein Verweis auf `desktop/node_modules`), `zip`, für Mac-Signaturen `rcodesign`; für Tauri Rust,
+Voraussetzungen: Node.js/npm (`npm install` in `desktop-mac/` und `tauri/`), `zip`, für Mac-Signaturen `rcodesign`; für Tauri Rust,
 `mingw-w64`, `nsis` und `libwebkit2gtk-4.1-dev`. Details: `tauri/LIES-MICH-Entwickler.txt`.
 
-Installationsanleitung für Windows und Mac: `anleitung/Installationsanleitung.pdf`.
+## Sprachen
+
+Deutsch, Englisch, Spanisch, Französisch, Niederländisch – Auswahl per Flagge unter Einstellungen → Darstellung → Sprache.
+Wörterbuch: `i18n/woerterbuch.py`; nach Änderungen `python3 i18n/build.py` ausführen (baut den Sprachblock in die drei HTML-Dateien ein).
+
+## Tests
+
+`desktop-mac/build/test-electron.cjs` (Electron) · `tauri/test-webdriver.mjs` und `tauri/test-sprache.mjs` (Tauri unter Linux, mit `xvfb-run`).

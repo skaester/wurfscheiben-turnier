@@ -10,7 +10,8 @@ const INIT_JS: &str = include_str!("init.js");
 /// Export speichern: nativer „Speichern unter“-Dialog, Startordner „Dokumente“.
 /// Rückgabe: gespeicherter Pfad oder None (abgebrochen).
 #[tauri::command]
-async fn save_file(app: tauri::AppHandle, name: String, data: Vec<u8>) -> Result<Option<String>, String> {
+/// `title` / `filter`: Dialogtitel und Dateityp in der Sprache der Oberfläche (von init.js übergeben).
+async fn save_file(app: tauri::AppHandle, name: String, data: Vec<u8>, title: Option<String>, filter: Option<String>) -> Result<Option<String>, String> {
     // Automatischer Test: Zielordner per Umgebungsvariable, ohne Dialog
     if let Ok(dir) = std::env::var("TURNIER_EXPORT_DIR") {
         let path = std::path::Path::new(&dir).join(&name);
@@ -21,9 +22,10 @@ async fn save_file(app: tauri::AppHandle, name: String, data: Vec<u8>) -> Result
     let mut dlg = app
         .dialog()
         .file()
-        .set_title(if csv { "Ergebnis als CSV speichern" } else { "Turnier exportieren" })
+        .set_title(title.unwrap_or_else(|| (if csv { "Ergebnis als CSV speichern" } else { "Turnier speichern" }).into()))
         .set_file_name(&name);
-    dlg = if csv { dlg.add_filter("CSV-Datei", &["csv"]) } else { dlg.add_filter("Turnierdatei", &["json"]) };
+    let filter = filter.unwrap_or_else(|| (if csv { "CSV-Datei" } else { "Turnierdatei" }).into());
+    dlg = if csv { dlg.add_filter(filter, &["csv"]) } else { dlg.add_filter(filter, &["json"]) };
     if let Ok(dir) = app.path().document_dir() {
         dlg = dlg.set_directory(dir);
     }

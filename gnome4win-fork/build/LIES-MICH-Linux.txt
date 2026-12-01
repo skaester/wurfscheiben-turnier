@@ -1,0 +1,20 @@
+@N@ (Tauri) – Turnierauswertung Skeet & Trap · Variante @NAME@ (@DESIGN@-Design, Linux, 64 Bit)
+========================================================================================
+
+Zwei Pakete – eines reicht:
+
+1. AppImage (läuft auf fast allen Distributionen, bringt alles mit):
+     chmod +x @N@-@NAME@_1.0.0_amd64.AppImage
+     ./@N@-@NAME@_1.0.0_amd64.AppImage
+
+2. Debian/Ubuntu-Paket (klein, nutzt die WebKitGTK des Systems):
+     sudo apt install ./@N@-@NAME@_1.0.0_amd64.deb
+   Danach im Anwendungsmenü unter "@N@". Entfernen: sudo apt remove @PKG@
+   Hinweis: Die Designs Plasma4Linux, Gnome4Linux und iOS4Linux sind dasselbe Paket – das
+   zuletzt installierte Design ersetzt das vorherige. Die Turnierdaten bleiben getrennt erhalten.
+
+Daten
+-----
+Die Turnierdaten liegen unter ~/.local/share/@IDENT@
+Übertragen von/zu anderen Versionen: Symbol "Turnier speichern" in der Kopfleiste (JSON-Datei)
+und dort "Turnier laden".
