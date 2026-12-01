@@ -21,3 +21,4 @@ gnome4win-fork/build/pkg/
 gnome4win-fork/tests/out/
 gnome4win-fork/src-tauri/gen/
 gnome4win-fork/build/plasma-web/
+tests/out/

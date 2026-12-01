@@ -1,7 +1,8 @@
 """Änderung 30 – Einstellungen in Tabs: Turnier (Turnier, Rotten, Runden) · Klassen (Leistungsklassen, Altersklassen) ·
 Darstellung · Meldungen (Schiedsrichter-Meldungen) · Daten. Umschalter oben im Dialog (bleibt beim Blättern stehen),
 feste Dialoghöhe (kein Springen), der zuletzt gewählte Tab wird beim nächsten Öffnen wieder gezeigt.
-Rein in der Oberfläche: die vorhandenen Abschnitte werden nach dem Öffnen den Tabs zugeordnet.
+Rein in der Oberfläche: die vorhandenen Abschnitte werden nach dem Öffnen den Tabs zugeordnet (leere Tabs entfallen – in den
+HTML-Varianten ohne Webserver gibt es den Tab „Meldungen“ nicht).
 Aufruf: python3 30-einstellungen-tabs.py <html> [...]   (danach i18n/build.py)"""
 import sys
 CSS = r"""
@@ -55,7 +56,8 @@ for f in sys.argv[1:]:
     if 'function settingsTabs' in s:
         print(f, 'schon umgestellt'); continue
     i = s.index('</style>'); s = s[:i] + CSS + s[i:]
-    a = "/* ----- Änderung 13: aktive Tablets"
+    # Programmteil vor „Änderung 13“ (Fork) bzw. vor dem Start-Abschnitt (HTML-Varianten ohne Webserver)
+    a = "/* ----- Änderung 13: aktive Tablets" if "/* ----- Änderung 13: aktive Tablets" in s else "/* ================= Start ================= */"
     assert s.count(a) == 1, f
     s = s.replace(a, JS.lstrip('\n') + a)
     open(f, 'w').write(s); print(f, 'ok')

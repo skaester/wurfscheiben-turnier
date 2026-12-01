@@ -43,6 +43,8 @@ const D = {
   'Ergebnis als CSV speichern': ['Save result as CSV', 'Guardar resultado en CSV', 'Uitslag opslaan als CSV', 'Enregistrer le résultat en CSV'],
   'Ergebnis als CSV sichern': ['Save result as CSV', 'Guardar resultado en CSV', 'Uitslag opslaan als CSV', 'Enregistrer le résultat en CSV'],
   'Turnier exportieren': ['Save tournament', 'Guardar torneo', 'Toernooi opslaan', 'Enregistrer le tournoi'],
+  'Turnierabschluss speichern': ['Save tournament closing', 'Guardar cierre del torneo', 'Toernooiafsluiting opslaan', 'Enregistrer la clôture du tournoi'],
+  'ZIP-Archiv': ['ZIP archive', 'Archivo ZIP', 'ZIP-archief', 'Archive ZIP'],
   'CSV-Datei': ['CSV file', 'Archivo CSV', 'CSV-bestand', 'Fichier CSV'],
   'Turnierdatei': ['Tournament file', 'Archivo de torneo', 'Toernooibestand', 'Fichier de tournoi'],
 };

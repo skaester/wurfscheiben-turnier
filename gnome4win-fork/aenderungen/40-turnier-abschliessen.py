@@ -2,7 +2,8 @@
 eine ZIP-Datei mit allen Daten des Turniers –
   Turnier.json (mit Siegel, wie „Turnier speichern“), Gesamtergebnis.csv, Ranglisten als Text (Ergebnisse, Altersklassen,
   Leistungsklassen, Gesamtwertung), Statistik (Text + CSV, wenn Tablet-Meldungen vorliegen) und alle Meldungsprotokolle (Meldungen/…).
-„Turnier speichern“ / „Turnier laden“ bleiben bei der JSON-Datei. Braucht srv_protocol_read (netz.rs) und ZIP im Speicherdialog
+„Turnier speichern“ / „Turnier laden“ bleiben bei der JSON-Datei. In den HTML-Varianten (ohne Webserver) enthält die ZIP-Datei
+Turnierdatei, Gesamtergebnis und Ranglisten; die ZIP-Datei wird dort als normaler Download gespeichert. Braucht srv_protocol_read (netz.rs) und ZIP im Speicherdialog
 (main.rs, init.js). Die ZIP-Datei wird ohne Kompression geschrieben (kleine Textdateien, keine Zusatzbibliothek nötig).
 Aufruf: python3 40-turnier-abschliessen.py <html> [...]   (danach i18n/build.py)"""
 import sys
@@ -36,7 +37,7 @@ function tabText(tab){
 }
 async function turnierAbschluss(){
   if(!S.participants.length){ toast(I18N.t('Keine Teilnehmer – nichts abzuschließen'), true); return; }
-  if(!await ask(`${I18N.t('Turnier abschließen?')}\n\n${I18N.t('Alle Daten des Turniers werden in einer ZIP-Datei gespeichert: Turnierdatei (mit Siegel), Gesamtergebnis (CSV), Ranglisten, Statistik und alle Meldungsprotokolle.')}`, I18N.t('Abschließen'), false)) return;
+  if(!await ask(`${I18N.t('Turnier abschließen?')}\n\n${I18N.t(typeof netProtocol==='function'?'Alle Daten des Turniers werden in einer ZIP-Datei gespeichert: Turnierdatei (mit Siegel), Gesamtergebnis (CSV), Ranglisten, Statistik und alle Meldungsprotokolle.':'Alle Daten des Turniers werden in einer ZIP-Datei gespeichert: Turnierdatei (mit Siegel), Gesamtergebnis (CSV) und Ranglisten.')}`, I18N.t('Abschließen'), false)) return;
   const files=[], base=(S.name||'Turnier').replace(/[\\/:*?"<>|]+/g,'_').trim()||'Turnier';
   // Turnierdatei mit Siegel (wie „Turnier speichern“)
   let json=JSON.stringify(S,null,2);
@@ -48,7 +49,7 @@ async function turnierAbschluss(){
   files.push({name:`${base}.json`, data:json});
   files.push({name:`${I18N.t('Gesamtergebnis')}.csv`, data:resultCsv()});
   [['ergebnisse','Ergebnisse'],['klassen','Altersklassen'],['leistung','Leistungsklassen'],['gesamt','Gesamtwertung']].forEach(([tab,t])=>{ const x=tabText(tab); if(x) files.push({name:`${I18N.t('Ranglisten')}/${I18N.t(t)}.txt`, data:x}); });
-  const reps=statReps();
+  const reps=typeof statReps==='function'?statReps():[];   // Statistik nur mit Tablet-Meldungen (nicht in den HTML-Varianten)
   if(reps.length){ const keep={...STV}; Object.assign(STV,{view:'turnier', stand:'alle'});
     try{ files.push({name:`${I18N.t('Statistik')}/${I18N.t('Statistik')}.csv`, data:statCsv(reps)}); const x=tabText('statistik'); if(x) files.push({name:`${I18N.t('Statistik')}/${I18N.t('Statistik')}.txt`, data:x}); }
     finally{ Object.assign(STV,keep); } }
@@ -56,8 +57,9 @@ async function turnierAbschluss(){
   const pad=n=>String(n).padStart(2,'0'), seen=new Set();
   for(const [sid,rs] of Object.entries(S.netRep||{})){ const sq=S.squads.find(s=>s.id===sid); if(!sq) continue;
     for(const [r,e] of Object.entries(rs)){ if(!e) continue; let text=null, name=`${I18N.t('Runde')}${pad(+r+1)}_${I18N.t('Rotte')}${pad(sq.number)}.txt`;
-      if(e.file && hasTauri()){ try{ text=await tauri('srv_protocol_read',{path:e.file}); name=e.file.split(/[\\/]/).pop(); }catch(err){} }
-      if(text==null) text=netProtocol(sq, +r, e, 'report');
+      if(e.file && typeof hasTauri==='function' && hasTauri()){ try{ text=await tauri('srv_protocol_read',{path:e.file}); name=e.file.split(/[\\/]/).pop(); }catch(err){} }
+      if(text==null && typeof netProtocol==='function') text=netProtocol(sq, +r, e, 'report');
+      if(text==null) continue;
       while(seen.has(name)) name=name.replace(/(\.txt)$/,'_$1'); seen.add(name);
       files.push({name:`${I18N.t('Meldungen')}/${name}`, data:text}); } }
   const d=new Date(), stamp=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -73,7 +75,7 @@ for f in sys.argv[1:]:
         global s
         assert s.count(a) == 1, (f, s.count(a), a[:100]); s = s.replace(a, b)
     rep("""<div class="row"><span class="grow">Gesamtergebnis als CSV</span><button type="button" class="btn small" id="sCsv">Exportieren</button></div>""",
-        """<div class="row"><span class="grow">Turnier abschließen<div class="muted" style="font-size:13px">Alle Daten in einer ZIP-Datei: Turnierdatei (mit Siegel), Gesamtergebnis (CSV), Ranglisten, Statistik und alle Meldungsprotokolle</div></span><button type="button" class="btn small" id="sFinish">Abschließen…</button></div>""")
+        """<div class="row"><span class="grow">Turnier abschließen<div class="muted" style="font-size:13px">${typeof netProtocol==='function'?'Alle Daten in einer ZIP-Datei: Turnierdatei (mit Siegel), Gesamtergebnis (CSV), Ranglisten, Statistik und alle Meldungsprotokolle':'Alle Daten in einer ZIP-Datei: Turnierdatei (mit Siegel), Gesamtergebnis (CSV) und Ranglisten'}</div></span><button type="button" class="btn small" id="sFinish">Abschließen…</button></div>""")
     # bisherigen CSV-Export als Funktion resultCsv() herauslösen, Knopf → turnierAbschluss()
     a = "  $('#sCsv',sh.el).onclick=()=>{\n"; i = s.index(a); j = s.index("\n  };\n", i)
     body = s[i + len(a):j]
@@ -83,7 +85,7 @@ for f in sys.argv[1:]:
     content = dl[len("    download(I18N.t('ergebnis.csv'),"):].rstrip()[:-len(",'text/csv');")]
     fn = "/* Gesamtergebnis als CSV (vorher Knopf „Exportieren“; jetzt Teil von „Turnier abschließen“) */\nfunction resultCsv(){\n" + body[:k] + "    return " + content + ";\n}\n"
     s = s[:i] + "  $('#sFinish',sh.el).onclick=()=>turnierAbschluss();" + s[j + len("\n  };"):]
-    a = "/* ----- Änderung 13: aktive Tablets"
+    a = "/* ----- Änderung 13: aktive Tablets" if "/* ----- Änderung 13: aktive Tablets" in s else "/* ================= Start ================= */"
     assert s.count(a) == 1, f
     s = s.replace(a, fn + JS.lstrip('\n') + a)
     open(f, 'w').write(s); print(f, 'ok')

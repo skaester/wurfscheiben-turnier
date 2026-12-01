@@ -63,13 +63,13 @@ function createWindow() {
     if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); }
   });
 
-  // Export (CSV / JSON): "Sichern unter"-Dialog, Startordner "Dokumente"
+  // Export (CSV / JSON / ZIP „Turnier abschließen“): "Sichern unter"-Dialog, Startordner "Dokumente"
   win.webContents.session.on('will-download', (_e, item) => {
-    const isCsv = /\.csv$/i.test(item.getFilename());
+    const isCsv = /\.csv$/i.test(item.getFilename()), isZip = /\.zip$/i.test(item.getFilename());
     item.setSaveDialogOptions({
-      title: isCsv ? t('Ergebnis als CSV sichern') : t('Turnier exportieren'),
+      title: isZip ? t('Turnierabschluss speichern') : isCsv ? t('Ergebnis als CSV sichern') : t('Turnier exportieren'),
       defaultPath: path.join(app.getPath('documents'), item.getFilename()),
-      filters: isCsv ? [{ name: t('CSV-Datei'), extensions: ['csv'] }] : [{ name: t('Turnierdatei'), extensions: ['json'] }],
+      filters: isZip ? [{ name: t('ZIP-Archiv'), extensions: ['zip'] }] : isCsv ? [{ name: t('CSV-Datei'), extensions: ['csv'] }] : [{ name: t('Turnierdatei'), extensions: ['json'] }],
     });
   });
 

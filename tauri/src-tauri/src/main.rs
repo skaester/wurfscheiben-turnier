@@ -19,13 +19,14 @@ async fn save_file(app: tauri::AppHandle, name: String, data: Vec<u8>, title: Op
         return Ok(Some(path.display().to_string()));
     }
     let csv = name.to_lowercase().ends_with(".csv");
+    let zip = name.to_lowercase().ends_with(".zip");   // „Turnier abschließen“
     let mut dlg = app
         .dialog()
         .file()
         .set_title(title.unwrap_or_else(|| (if csv { "Ergebnis als CSV speichern" } else { "Turnier speichern" }).into()))
         .set_file_name(&name);
     let filter = filter.unwrap_or_else(|| (if csv { "CSV-Datei" } else { "Turnierdatei" }).into());
-    dlg = if csv { dlg.add_filter(filter, &["csv"]) } else { dlg.add_filter(filter, &["json"]) };
+    dlg = if zip { dlg.add_filter(filter, &["zip"]) } else if csv { dlg.add_filter(filter, &["csv"]) } else { dlg.add_filter(filter, &["json"]) };
     if let Ok(dir) = app.path().document_dir() {
         dlg = dlg.set_directory(dir);
     }

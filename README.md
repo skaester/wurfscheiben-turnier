@@ -20,6 +20,9 @@ Export/Import (JSON mit Siegel gegen nachträgliche Änderungen, CSV) · Hell-/D
 | `tauri/` – Plasma4Linux, Gnome4Linux, iOS4Linux | KDE Plasma / GNOME / iOS | Linux (Tauri, WebKitGTK) |
 
 Die HTML-Dateien sind eigenständig (keine Abhängigkeiten) – einfach im Browser öffnen.
+Sie enthalten auch die Neuerungen des Forks, die ohne Webserver funktionieren: Warnung vor dem Umschalten bei vorhandenen Ergebnissen,
+Einstellungen in Tabs und „Turnier abschließen“ (ZIP mit Turnierdatei, Gesamtergebnis und Ranglisten). Schiedsrichter-Meldungen per
+Tablet, Statistik und automatische Sicherung gibt es nur im Fork (`gnome4win-fork/`).
 Die fertigen Programme liegen unter **Releases**.
 
 ## Fork Gnome4Win (Tauri)
@@ -59,4 +62,4 @@ Wörterbuch: `i18n/woerterbuch.py`; nach Änderungen `python3 i18n/build.py` aus
 
 ## Tests
 
-`desktop-mac/build/test-electron.cjs` (Electron) · `tauri/test-webdriver.mjs` und `tauri/test-sprache.mjs` (Tauri unter Linux, mit `xvfb-run`).
+`tests/html-varianten.js` (alle HTML-Varianten im Browser) · `desktop-mac/build/test-electron.cjs` (Electron) · `tauri/test-webdriver.mjs` und `tauri/test-sprache.mjs` (Tauri unter Linux, mit `xvfb-run`).
