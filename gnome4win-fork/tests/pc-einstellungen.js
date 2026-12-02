@@ -24,10 +24,11 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(300);
   await p.click('#btnSettings'); await p.waitForTimeout(500);
   console.log('Tabs:', await p.evaluate(() => [...document.querySelectorAll('[data-stab]')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')).join(' · ')));
-  // Turnier: Trap-Anlage + Platte wechseln
+  // Turnier: Platte wechseln (die Trap-Anlage wird seit Änderung 45 in der Statistik umgeschaltet)
   await p.click('[data-stab="turnier"]');
-  await p.click('[data-seg="strap"] [data-v="turbo"]'); await p.click('[data-seg="strot"] [data-v="block"]');
-  await p.click('[data-seg="sdisc"] [data-v="Skeet"]'); console.log('bei Skeet ausgeblendet:', await p.evaluate(() => ['sTrapRow', 'sTrapRotRow'].map(id => document.getElementById(id).style.display === 'none').join('/')));
+  console.log('Schalter Trap-Anlage in den Einstellungen:', await p.evaluate(() => document.querySelector('[data-seg="strap"]') ? 'vorhanden (FALSCH)' : 'entfernt'));
+  await p.click('[data-seg="strot"] [data-v="block"]');
+  await p.click('[data-seg="sdisc"] [data-v="Skeet"]'); console.log('bei Skeet ausgeblendet:', await p.evaluate(() => document.getElementById('sTrapRotRow').style.display === 'none'));
   await p.click('[data-seg="sdisc"] [data-v="Trap"]');
   // Daten: Speicherort
   await p.click('[data-stab="daten"]'); await p.waitForTimeout(200);
@@ -40,7 +41,7 @@ const { chromium } = require('playwright');
   console.log('Sicherung/Protokolle:', await p.evaluate(() => document.getElementById('sBkDir').textContent + ' · ' + document.getElementById('sProtDir').textContent));
   // „Fertig“ übernimmt die Trap-Einstellungen
   await p.click('[data-a=done]'); await p.waitForTimeout(400);
-  console.log('gespeichert:', await p.evaluate(() => `trapBunker=${S.trapBunker} · trapRotation=${S.trapRotation}`));
+  console.log('gespeichert:', await p.evaluate(() => `trapRotation=${S.trapRotation}`));
   // Sicherung wiederherstellen
   await p.click('#btnSettings'); await p.waitForTimeout(500);
   console.log('wieder geöffnet im Tab:', await p.evaluate(() => document.querySelector('.stabs .on').dataset.stab));

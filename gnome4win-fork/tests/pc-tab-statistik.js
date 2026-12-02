@@ -58,8 +58,12 @@ const { chromium } = require('playwright');
   await setup(false); await fill(); await p.click('#tabStat'); await p.waitForTimeout(200); await p.click('[data-stdisc="Trap"]'); await p.waitForTimeout(150);
   const trap = () => p.evaluate(() => [...document.querySelectorAll('.sx [data-stplate]')].map(g => g.dataset.stplate + ':' + g.querySelectorAll('text')[1].textContent).join(' ') + ` · Automaten ${document.querySelectorAll('.sx .mach').length} · „${document.querySelector('.sx .hlab').textContent}“ · Durchgänge ${document.querySelectorAll('.sx .det .sxrow').length}`);
   console.log('Trap, nach jeder Taube:      ', await trap());
-  await p.evaluate(() => { S.trapRotation = 'block'; S.trapBunker = 'turbo'; save(); renderStat(); }); await p.waitForTimeout(150);
+  await p.click('.sx [data-stbunker]'); await p.waitForTimeout(150);   // Änderung 45: Graben anklicken schaltet die Anlage um
+  console.log('Graben angeklickt:           ', await trap(), '· gespeichert', await p.evaluate(() => S.trapBunker));
+  await p.evaluate(() => { S.trapRotation = 'block'; save(); renderStat(); }); await p.waitForTimeout(150);
   console.log('Trap, Block je Platte, Turbo:', await trap());
+  await p.click('.sx [data-stbunker]'); await p.waitForTimeout(150);
+  console.log('Graben erneut angeklickt:    ', await p.evaluate(() => `Automaten ${document.querySelectorAll('.sx .mach').length} · ${S.trapBunker}`));
   await p.evaluate(() => { S.trapRotation = 'taube'; S.trapBunker = '15'; STV.disc = null; STV.plate = {}; save(); });
   // Englisch: keine deutschen Texte im Tab
   const e = await b.newPage({ viewport: { width: 1280, height: 1000 } }); e.on('pageerror', x => errs.push(x.message));
