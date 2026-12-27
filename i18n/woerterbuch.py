@@ -523,7 +523,7 @@ W = [
 ('Standard: 6 Schützen, mindestens 2, höchstens 12. Ab dieser Zahl ist eine Rotte „voll“; sind alle voll, wird für weitere Schützen automatisch eine neue Rotte angelegt. Bereits größere Rotten bleiben unverändert.', 'Default: 6 shooters, at least 2, at most 12. From this number a squad is “full”; when all are full, a new squad is created automatically for further shooters. Larger existing squads stay unchanged.', 'Predeterminado: 6 tiradores, mínimo 2, máximo 12. A partir de esta cifra una escuadra está «completa»; si todas lo están, se crea automáticamente una nueva para más tiradores. Las escuadras ya más grandes no cambian.', 'Standaard: 6 schutters, minimaal 2, maximaal 12. Vanaf dit aantal is een ploeg ‘vol’; zijn alle ploegen vol, dan wordt voor verdere schutters automatisch een nieuwe ploeg aangemaakt. Al grotere ploegen blijven ongewijzigd.', 'Par défaut : 6 tireurs, au moins 2, au plus 12. À partir de ce nombre, une planche est « complète » ; si toutes le sont, une nouvelle planche est créée automatiquement pour les tireurs suivants. Les planches déjà plus grandes restent inchangées.'),
 # Teilnehmerliste importieren
 ('Teilnehmerliste importieren', 'Import participant list', 'Importar lista de participantes', 'Deelnemerslijst importeren', 'Importer la liste des participants'),
-('Excel (.xlsx) oder CSV: Pos., Anrede, Vorname, Name, Geburtsdatum, Verein', 'Excel (.xlsx) or CSV: No., title, first name, last name, date of birth, club', 'Excel (.xlsx) o CSV: n.º, tratamiento, nombre, apellido, fecha de nacimiento, club', 'Excel (.xlsx) of CSV: nr., aanhef, voornaam, achternaam, geboortedatum, vereniging', 'Excel (.xlsx) ou CSV : n°, civilité, prénom, nom, date de naissance, club'),
+('Excel (.xlsx) oder CSV: Pos., Anrede, Vorname, Name, Geburtsdatum, Verein, Altersklasse', 'Excel (.xlsx) or CSV: No., title, first name, last name, date of birth, club, age class', 'Excel (.xlsx) o CSV: n.º, tratamiento, nombre, apellido, fecha de nacimiento, club, categoría de edad', 'Excel (.xlsx) of CSV: nr., aanhef, voornaam, achternaam, geboortedatum, vereniging, leeftijdsklasse', 'Excel (.xlsx) ou CSV : n°, civilité, prénom, nom, date de naissance, club, catégorie d’âge'),
 ('Importieren', 'Import', 'Importar', 'Importeren', 'Importer'),
 ('Verein', 'Club', 'Club', 'Vereniging', 'Club'),
 ('Spalten zuordnen', 'Assign columns', 'Asignar columnas', 'Kolommen toewijzen', 'Attribuer les colonnes'),
@@ -545,6 +545,8 @@ W = [
 ('{n} schon vorhanden', '{n} already present', '{n} ya existentes', '{n} al aanwezig', '{n} déjà présents'),
 ('{n} ohne Jahrgang', '{n} without year of birth', '{n} sin año de nacimiento', '{n} zonder jaargang', '{n} sans année de naissance'),
 ('{n} ohne Anrede (männlich)', '{n} without title (male)', '{n} sin tratamiento (masculino)', '{n} zonder aanhef (mannelijk)', '{n} sans civilité (masculin)'),
+('{n} Hochstarter', '{n} moved up', '{n} ascendidos', '{n} hoger ingedeeld', '{n} surclassés'),
+('{n} Altersklassen nicht übernommen', '{n} age classes not adopted', '{n} categorías de edad no aplicadas', '{n} leeftijdsklassen niet overgenomen', '{n} catégories d’âge non reprises'),
 # Fork: Schiedsrichter-Meldungen
 ('Schiedsrichter-Meldung', 'Referee report', 'Informe del árbitro', 'Scheidsrechtersmelding', 'Rapport de l’arbitre'),
 ('Schiedsrichter-Meldungen', 'Referee reports', 'Informes de árbitros', 'Scheidsrechtersmeldingen', 'Rapports des arbitres'),
