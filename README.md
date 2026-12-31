@@ -8,26 +8,12 @@ Rotten per Drag & Drop · Ergebnisse für 2–12 Runden mit Zwischenergebnis · 
 Altersklassen- und frei zusammenstellbare Gesamtwertungen · Druck als kompakte ASCII-Tabelle (A4 quer) ·
 Export/Import (JSON mit Siegel gegen nachträgliche Änderungen, CSV) · Hell-/Dunkelmodus.
 
-## Varianten
+> **Weiterentwickelt wird nur noch der Fork in `gnome4win-fork/`** (Windows-Programm in zwei Designs: Gnome4Win-Fork und Plasma4Win-Fork).
+> Die übrigen Varianten weiter unten bleiben auf ihrem Stand; nur die HTML-Dateien bekommen bei Bedarf noch Neuerungen, die ohne Webserver funktionieren.
 
-| Datei / Ordner | Design | Plattform |
-|---|---|---|
-| `index_plasma.html` (= `index.html`) | KDE Plasma | Browser |
-| `index_gnome.html` | GNOME (libadwaita) | Browser |
-| `index_ios.html` | iOS | Browser |
-| `desktop-mac/` | iOS | macOS (Electron) |
-| `tauri/` – Plasma4Win, Gnome4Win, iOS4Win | KDE Plasma / GNOME / iOS | Windows (Tauri, WebView2) |
-| `tauri/` – Plasma4Linux, Gnome4Linux, iOS4Linux | KDE Plasma / GNOME / iOS | Linux (Tauri, WebKitGTK) |
+## Aktuelle Fassung: Fork Gnome4Win / Plasma4Win (Tauri, Windows)
 
-Die HTML-Dateien sind eigenständig (keine Abhängigkeiten) – einfach im Browser öffnen.
-Sie enthalten auch die Neuerungen des Forks, die ohne Webserver funktionieren: Warnung vor dem Umschalten bei vorhandenen Ergebnissen,
-Einstellungen in Tabs und „Turnier abschließen“ (ZIP mit Turnierdatei, Gesamtergebnis und Ranglisten). Schiedsrichter-Meldungen per
-Tablet, Statistik und automatische Sicherung gibt es nur im Fork (`gnome4win-fork/`).
-Die fertigen Programme liegen unter **Releases**.
-
-## Fork Gnome4Win (Tauri)
-
-Weiterentwicklung findet im Ordner `gnome4win-fork/` statt: eigene Oberfläche (`web/index.html`) und eigene Tauri-Hülle.
+Eigene Oberfläche (`gnome4win-fork/web/index.html`) und eigene Tauri-Hülle (Rust).
 Jede Änderung steht in `gnome4win-fork/ÄNDERUNGEN.md` (mit Skripten in `aenderungen/`), damit andere Varianten nachgezogen werden können.
 
 Neu im Fork: **Schiedsrichter-Meldungen über das lokale Netz** – der Turnier-PC ist Server, Schiedsrichter melden ihre Runde mit dem Tablet
@@ -43,7 +29,27 @@ aus der GNOME-Fassung erzeugt; auch die Meldeseite der Tablets erscheint dann im
 ./gnome4win-fork/tests/run-tests.sh     # Funktionstests (Browser); mit Linux-.deb als Argument auch mit dem echten Programm
 ```
 
-## Bauen
+Fertige Programme liegen nicht im Repository; die Bauskripte legen sie im Ordner `programme/` ab.
+Die Windows-Programme sind nicht signiert – Windows SmartScreen warnt deshalb beim ersten Start („Weitere Informationen“ → „Trotzdem ausführen“).
+
+## Ältere Varianten (Stand eingefroren)
+
+| Datei / Ordner | Design | Plattform |
+|---|---|---|
+| `index_plasma.html` (= `index.html`) | KDE Plasma | Browser |
+| `index_gnome.html` | GNOME (libadwaita) | Browser |
+| `index_ios.html` | iOS | Browser |
+| `desktop-mac/` | iOS | macOS (Electron) |
+| `tauri/` – Plasma4Win, Gnome4Win, iOS4Win | KDE Plasma / GNOME / iOS | Windows (Tauri, WebView2) |
+| `tauri/` – Plasma4Linux, Gnome4Linux, iOS4Linux | KDE Plasma / GNOME / iOS | Linux (Tauri, WebKitGTK) |
+
+Die HTML-Dateien sind eigenständig (keine Abhängigkeiten) – einfach im Browser öffnen.
+Sie enthalten auch die Neuerungen des Forks, die ohne Webserver funktionieren: Warnung vor dem Umschalten bei vorhandenen Ergebnissen,
+Einstellungen in Tabs und „Turnier abschließen“ (ZIP mit Turnierdatei, Gesamtergebnis und Ranglisten). Schiedsrichter-Meldungen per
+Tablet, Statistik und automatische Sicherung gibt es nur im Fork.
+Die Programme in `desktop-mac/` und `tauri/` werden mit den Skripten unter „Bauen“ erzeugt.
+
+## Bauen (ältere Varianten)
 
 ```bash
 ./build-all.sh            # HTML-ZIP -> programme/            (mit Mac-App: ./build-all.sh mac)
