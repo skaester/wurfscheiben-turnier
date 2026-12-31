@@ -63,3 +63,11 @@ Wörterbuch: `i18n/woerterbuch.py`; nach Änderungen `python3 i18n/build.py` aus
 ## Tests
 
 `tests/html-varianten.js` (alle HTML-Varianten im Browser) · `desktop-mac/build/test-electron.cjs` (Electron) · `tauri/test-webdriver.mjs` und `tauri/test-sprache.mjs` (Tauri unter Linux, mit `xvfb-run`).
+
+## Lizenz
+
+MIT-Lizenz, siehe [`LICENSE`](LICENSE). Das Programm wird ohne jede Gewährleistung bereitgestellt.
+
+Nicht verbunden mit GNOME, KDE oder Apple; das Aussehen der Varianten ist nur nachempfunden.
+„GNOME“, „KDE Plasma“ und „iOS“ sind Marken ihrer jeweiligen Inhaber. DSB-Sportordnung und
+DJV-Schießvorschrift werden nur als Regelgrundlage genannt; das Programm ist kein Angebot der Verbände.
