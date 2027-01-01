@@ -1,0 +1,108 @@
+# Baut die Windows-Programme des Forks (Gnome4Win-Fork und Plasma4Win-Fork), signiert die Updates und
+# veröffentlicht sie als GitHub-Release – Grundlage des automatischen Updates (Änderung 48/49).
+#
+# Neue Version veröffentlichen:
+#   1. Versionsnummer in gnome4win-fork/src-tauri/tauri.conf.json und gnome4win-fork/src-tauri/Cargo.toml erhöhen,
+#      committen und pushen.
+#   2. Tag mit derselben Nummer pushen – der Text des Tags wird zum Update-Hinweis im Programm:
+#        git tag -a v1.2.0 -m "Kurzer Text zum Update" && git push origin v1.2.0
+#      (oder unter Actions → „Release bauen“ → „Run workflow“ mit Versionsnummer und Text).
+#
+# Einmalig nötig: Repository-Secret TAURI_SIGNING_PRIVATE_KEY = Inhalt der Datei wurfscheiben-update.key
+# (Settings → Secrets and variables → Actions → New repository secret). Ohne Secret bricht der Bau ab.
+name: Release bauen
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versionsnummer ohne „v“ (muss zu tauri.conf.json passen), z. B. 1.2.0'
+        required: true
+      notes:
+        description: 'Text zum Update (erscheint im Programm)'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Version und Text bestimmen
+        id: v
+        shell: bash
+        env:
+          IN_VERSION: ${{ inputs.version }}
+          IN_NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          CONF="$(python3 -c 'import json;print(json.load(open("gnome4win-fork/src-tauri/tauri.conf.json"))["version"])')"
+          CARGO="$(sed -n 's/^version = "\(.*\)"/\1/p' gnome4win-fork/src-tauri/Cargo.toml | head -1)"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then VER="${GITHUB_REF_NAME#v}"; NOTES="$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/-----BEGIN/,$d')"
+          else VER="$IN_VERSION"; NOTES="$IN_NOTES"; fi
+          [ "$VER" = "$CONF" ] || { echo "::error::Tag/Version $VER passt nicht zu tauri.conf.json ($CONF)"; exit 1; }
+          [ "$VER" = "$CARGO" ] || { echo "::error::Version $VER passt nicht zu Cargo.toml ($CARGO)"; exit 1; }
+          [ -n "$NOTES" ] || NOTES="Version $VER – Änderungen siehe gnome4win-fork/ÄNDERUNGEN.md"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          { echo "notes<<EOF_NOTES"; echo "$NOTES"; echo "EOF_NOTES"; } >> "$GITHUB_OUTPUT"
+
+      - name: Signatur-Schlüssel vorhanden?
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: '[ -n "$KEY" ] || { echo "::error::Repository-Secret TAURI_SIGNING_PRIVATE_KEY fehlt (Settings → Secrets and variables → Actions)"; exit 1; }'
+
+      - name: Werkzeuge installieren (mingw-w64, NSIS)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mingw-w64 nsis zip
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: gnome4win-fork/src-tauri
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: npm ci
+        working-directory: gnome4win-fork
+        run: npm ci --no-audit --no-fund
+
+      - name: Bauen und signieren (Gnome4Win-Fork, Plasma4Win-Fork)
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+          UPDATE_NOTES: ${{ steps.v.outputs.notes }}
+        run: ./gnome4win-fork/build-fork.sh windows plasma
+
+      - name: Release anlegen und Dateien hochladen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.v.outputs.version }}
+          NOTES: ${{ steps.v.outputs.notes }}
+        run: |
+          set -euo pipefail
+          cd programme/tauri-fork
+          ls -la . update
+          if gh release view "v$VER" > /dev/null 2>&1; then
+            gh release upload "v$VER" update/*.exe update/latest-*.json ./*-Tauri-Windows-x64.zip --clobber
+          else
+            gh release create "v$VER" update/*.exe update/latest-*.json ./*-Tauri-Windows-x64.zip \
+              --title "Version $VER" --notes "$NOTES" --target "$GITHUB_SHA" --latest
+          fi
+          cat SHA256SUMS.txt
