@@ -995,4 +995,6 @@ W = [
 ('Programm aktualisiert auf Version', 'Program updated to version', 'Programa actualizado a la versión', 'Programma bijgewerkt naar versie', 'Programme mis à jour vers la version'),
 ("Programm aktualisiert: {n} → {m}", "Program updated: {n} → {m}", "Programa actualizado: {n} → {m}", "Programma bijgewerkt: {n} → {m}", "Programme mis à jour : {n} → {m}"),
 ("Programm aktualisiert auf Version {n}", "Program updated to version {n}", "Programa actualizado a la versión {n}", "Programma bijgewerkt naar versie {n}", "Programme mis à jour vers la version {n}"),
+# ---------- Änderung 51
+('davon', 'of which', 'de ellos', 'waarvan', 'dont'),
 ]
