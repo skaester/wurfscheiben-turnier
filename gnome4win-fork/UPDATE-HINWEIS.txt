@@ -1,1 +1,1 @@
-Version 1.2.1: Bei der jagdlichen Eingabe „gesamt / davon 2. Schuss“ zeigen jetzt auch die Tablets die Treffer so an (z. B. „14 / davon 3“).
+Version 1.2.2: Korrektur – Version 1.2.1 startete unter Windows nicht. Enthält alle Neuerungen von 1.2.1 (jagdliche Anzeige „gesamt / davon 2. Schuss“ auch auf den Tablets).
