@@ -45,7 +45,7 @@ Die Windows-Programme sind nicht signiert – Windows SmartScreen warnt deshalb 
 
 Die HTML-Dateien sind eigenständig (keine Abhängigkeiten) – einfach im Browser öffnen.
 Sie enthalten auch die Neuerungen des Forks, die ohne Webserver funktionieren: Warnung vor dem Umschalten bei vorhandenen Ergebnissen,
-Einstellungen in Tabs und „Turnier abschließen“ (ZIP mit Turnierdatei, Gesamtergebnis und Ranglisten). Schiedsrichter-Meldungen per
+Einstellungen in Tabs, „Turnier abschließen“ (ZIP mit Turnierdatei, Gesamtergebnis und Ranglisten) und jagdlich die Eingabe „Treffer gesamt / davon 2. Schuss“. Schiedsrichter-Meldungen per
 Tablet, Statistik und automatische Sicherung gibt es nur im Fork.
 Die Programme in `desktop-mac/` und `tauri/` werden mit den Skripten unter „Bauen“ erzeugt.
 
