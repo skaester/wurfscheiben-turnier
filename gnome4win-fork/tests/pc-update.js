@@ -43,6 +43,7 @@ const { chromium } = require('playwright');
   // Schalter aus → beim nächsten Start keine Prüfung
   await p.click('#sUpdAuto + span').catch(() => p.click('#sUpdAuto', { force: true })); await p.waitForTimeout(200);
   check('Schalter aus gespeichert', await p.evaluate(() => localStorage.getItem('wurfscheiben-update-auto')), '0');
+  await p.waitForTimeout(1500);   // Chromium gibt localStorage-Schreibvorgänge verzögert weiter – sofortiges Neuladen verlöre den Wert
   await p.reload(); await p.waitForTimeout(6000);
   check('Schalter aus: keine Prüfung beim Start', [await alertTxt(p), await p.evaluate(() => __calls.includes('update_check'))], ['kein Dialog', false]);
   await p.evaluate(() => localStorage.removeItem('wurfscheiben-update-auto')); await p.close();
