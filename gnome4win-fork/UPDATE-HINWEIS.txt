@@ -1,1 +1,1 @@
-Version 1.2.0: Nach einem Update zeigt das Programm beim ersten Start die neue Versionsnummer an.
+Version 1.2.1: Bei der jagdlichen Eingabe „gesamt / davon 2. Schuss“ zeigen jetzt auch die Tablets die Treffer so an (z. B. „14 / davon 3“).
