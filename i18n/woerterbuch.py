@@ -976,4 +976,18 @@ W = [
  "De caza: por ronda se registran además los aciertos con el 2.º disparo – como «acierto 1 / acierto 2» o como «aciertos totales / de ellos 2.º disparo»; puntuación según el reglamento DJV. La categoría de edad resulta de temporada − año de nacimiento.",
  "Jacht: per ronde worden ook de treffers met het 2e schot vastgelegd – als “treffer 1 / treffer 2” of als “treffers totaal / waarvan 2e schot”; telling volgens het DJV-reglement. De leeftijdsklasse volgt uit seizoen − geboortejaar.",
  "Chasse : par manche, les touchés au 2e coup sont aussi saisis – en « touché 1 / touché 2 » ou en « touchés au total / dont 2e coup » ; classement selon le règlement DJV. La catégorie d’âge résulte de saison − année de naissance."),
+# ---------- Änderung 48
+('Programm-Version', 'Program version', 'Versión del programa', 'Programmaversie', 'Version du programme'),
+('Beim Start nach Updates suchen (nur mit Internet)', 'Check for updates at startup (internet only)', 'Buscar actualizaciones al iniciar (solo con internet)', 'Bij het starten naar updates zoeken (alleen met internet)', 'Rechercher des mises à jour au démarrage (avec internet uniquement)'),
+('Beim Start nach Updates suchen', 'Check for updates at startup', 'Buscar actualizaciones al iniciar', 'Bij het starten naar updates zoeken', 'Rechercher des mises à jour au démarrage'),
+('Nach Updates suchen', 'Check for updates', 'Buscar actualizaciones', 'Naar updates zoeken', 'Rechercher des mises à jour'),
+('Die portable Fassung aktualisiert sich nicht – bitte die installierte Fassung verwenden.', 'The portable version does not update itself – please use the installed version.', 'La versión portátil no se actualiza – usa la versión instalada.', 'De draagbare versie werkt zichzelf niet bij – gebruik de geïnstalleerde versie.', 'La version portable ne se met pas à jour – veuillez utiliser la version installée.'),
+('Keine Verbindung zum Update-Server', 'No connection to the update server', 'Sin conexión con el servidor de actualizaciones', 'Geen verbinding met de updateserver', 'Pas de connexion au serveur de mises à jour'),
+('Das Programm ist auf dem neuesten Stand', 'The program is up to date', 'El programa está actualizado', 'Het programma is up-to-date', 'Le programme est à jour'),
+('Eine neue Programmversion ist verfügbar', 'A new program version is available', 'Hay una nueva versión del programa', 'Er is een nieuwe programmaversie beschikbaar', 'Une nouvelle version du programme est disponible'),
+('Installiert', 'Installed', 'Instalada', 'Geïnstalleerd', 'Installée'),
+('Das Programm wird dafür beendet und neu gestartet. Die Turnierdaten bleiben erhalten.', 'The program will close and restart for this. The tournament data is kept.', 'El programa se cerrará y se reiniciará. Los datos del torneo se conservan.', 'Het programma wordt daarvoor afgesloten en opnieuw gestart. De toernooigegevens blijven behouden.', 'Le programme va se fermer puis redémarrer. Les données du tournoi sont conservées.'),
+('Jetzt installieren', 'Install now', 'Instalar ahora', 'Nu installeren', 'Installer maintenant'),
+('Update wird heruntergeladen …', 'Downloading update …', 'Descargando actualización …', 'Update wordt gedownload …', 'Téléchargement de la mise à jour …'),
+('Update fehlgeschlagen', 'Update failed', 'La actualización ha fallado', 'Update mislukt', 'Échec de la mise à jour'),
 ]

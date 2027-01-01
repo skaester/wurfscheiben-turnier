@@ -6,7 +6,7 @@ mitgelieferten Browsers – deshalb ist sie nur wenige MB groß.
 
 Installation (empfohlen)
 ------------------------
-"@N@-@NAME@_1.0.0_x64-setup.exe" doppelt anklicken und den Schritten folgen.
+"@N@-@NAME@_@VERSION@_x64-setup.exe" doppelt anklicken und den Schritten folgen.
 Das Programm wird nur für den aktuellen Benutzer installiert (keine Admin-Rechte nötig)
 und erscheint im Startmenü als "@N@". Deinstallieren über Einstellungen -> Apps.
 Fehlt WebView2 (nur sehr alte Windows-10-Systeme), lädt der Installer sie automatisch nach.
@@ -20,6 +20,13 @@ Wichtig: "WebView2Loader.dll" muss im selben Ordner liegen.
 
 Beim ersten Start zeigt Windows evtl. "Der Computer wurde durch Windows geschützt",
 weil das Programm nicht digital signiert ist -> "Weitere Informationen" -> "Trotzdem ausführen".
+
+Updates
+-------
+Nach der Installation fragt das Programm beim Start (nur mit Internetverbindung) bei GitHub nach,
+ob es eine neuere Version gibt, und bietet sie zur Installation an ("Jetzt installieren" / "Später").
+Jedes Update ist signiert und wird nur mit gültiger Signatur installiert. Abschalten und von Hand
+suchen: Einstellungen -> Daten -> "Programm-Version". Die portable Fassung aktualisiert sich nicht.
 
 Daten
 -----

@@ -2,7 +2,7 @@
 # Funktionstests des Forks Gnome4Win.
 #   tests/run-tests.sh                 → nur Browser-Tests (Playwright/Chromium): Meldeseite und Oberfläche des Turnier-PCs
 #   tests/run-tests.sh <deb|binärdatei> → zusätzlich Tests mit dem echten Programm (tauri-driver, xvfb-run; Linux-Build:
-#                                          ./build-fork.sh linux legt ../programme/tauri-fork/*-Test_1.0.0_amd64.deb an)
+#                                          ./build-fork.sh linux legt ../programme/tauri-fork/*-Test_<Version>_amd64.deb an)
 # Ausgaben (Protokolle, Bilder) in tests/out/. Ergebnis: je Test OK/FEHLER, Rückgabewert = Anzahl Fehler.
 set -u
 ARG=""; [ $# -ge 1 ] && ARG="$(realpath "$1")"   # Pfad vor dem Ordnerwechsel auflösen

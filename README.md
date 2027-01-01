@@ -30,6 +30,18 @@ aus der GNOME-Fassung erzeugt; auch die Meldeseite der Tablets erscheint dann im
 ```
 
 Fertige Programme liegen nicht im Repository; die Bauskripte legen sie im Ordner `programme/` ab.
+
+**Automatisches Update:** Das installierte Programm sucht beim Start nach einer neueren Version im neuesten GitHub-Release
+(nur bei öffentlichem Repository) und bietet sie zur Installation an. Neue Version veröffentlichen:
+Versionsnummer in `gnome4win-fork/src-tauri/tauri.conf.json` und `Cargo.toml` erhöhen, committen und pushen, dann
+
+```bash
+UPDATE_NOTES="Kurzer Text zum Update" ./gnome4win-fork/build-fork.sh windows plasma
+./gnome4win-fork/release.sh
+```
+
+Der Bau braucht den privaten Update-Schlüssel (`~/.tauri/wurfscheiben-update.key`, nicht im Repository – sicher aufbewahren;
+ohne ihn nehmen die installierten Programme keine Updates mehr an).
 Die Windows-Programme sind nicht signiert – Windows SmartScreen warnt deshalb beim ersten Start („Weitere Informationen“ → „Trotzdem ausführen“).
 
 ## Ältere Varianten (Stand eingefroren)

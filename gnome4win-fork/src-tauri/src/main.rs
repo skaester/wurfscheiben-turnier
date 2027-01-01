@@ -5,6 +5,7 @@
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 
+mod update;
 mod netz;
 mod sicherung;
 mod datenordner;
@@ -57,8 +58,9 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(netz::Netz::default())
-        .invoke_handler(tauri::generate_handler![save_file, netz::srv_start, netz::srv_stop, netz::srv_publish, netz::srv_take, netz::srv_done, netz::srv_qr, netz::srv_presence, netz::srv_kick, netz::srv_release, netz::srv_protocol, netz::srv_protocol_dir, netz::srv_protocol_append, netz::srv_protocol_read, sicherung::backup_write, sicherung::backup_latest, sicherung::backup_dir, sicherung::backup_list, sicherung::backup_read, datenordner::data_dir_get, datenordner::data_dir_set, datenordner::data_dir_pick])
+        .invoke_handler(tauri::generate_handler![save_file, netz::srv_start, netz::srv_stop, netz::srv_publish, netz::srv_take, netz::srv_done, netz::srv_qr, netz::srv_presence, netz::srv_kick, netz::srv_release, netz::srv_protocol, netz::srv_protocol_dir, netz::srv_protocol_append, netz::srv_protocol_read, sicherung::backup_write, sicherung::backup_latest, sicherung::backup_dir, sicherung::backup_list, sicherung::backup_read, datenordner::data_dir_get, datenordner::data_dir_set, datenordner::data_dir_pick, update::app_version, update::update_check, update::update_install])
         .setup(|app| {
             let title = app.config().product_name.clone().unwrap_or_else(|| "Wurfscheiben-Turnier-Manager".into());
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
