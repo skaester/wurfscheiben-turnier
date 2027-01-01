@@ -81,9 +81,12 @@ jobs:
         if: steps.v.outputs.skip != 'true'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq mingw-w64 nsis zip
 
-      - uses: dtolnay/rust-toolchain@stable
+      # Rust-Version fest (wie beim lokalen Bau): v1.2.1, gebaut mit 1.101 (stable), startete unter Windows nicht – vermutlich deshalb.
+      # Vor einem Wechsel lokal bauen und unter Windows ausprobieren.
+      - uses: dtolnay/rust-toolchain@master
         if: steps.v.outputs.skip != 'true'
         with:
+          toolchain: 1.97.0
           targets: x86_64-pc-windows-gnu
 
       - uses: Swatinem/rust-cache@v2
