@@ -990,4 +990,9 @@ W = [
 ('Jetzt installieren', 'Install now', 'Instalar ahora', 'Nu installeren', 'Installer maintenant'),
 ('Update wird heruntergeladen …', 'Downloading update …', 'Descargando actualización …', 'Update wordt gedownload …', 'Téléchargement de la mise à jour …'),
 ('Update fehlgeschlagen', 'Update failed', 'La actualización ha fallado', 'Update mislukt', 'Échec de la mise à jour'),
+# ---------- Änderung 50
+('Programm aktualisiert', 'Program updated', 'Programa actualizado', 'Programma bijgewerkt', 'Programme mis à jour'),
+('Programm aktualisiert auf Version', 'Program updated to version', 'Programa actualizado a la versión', 'Programma bijgewerkt naar versie', 'Programme mis à jour vers la version'),
+("Programm aktualisiert: {n} → {m}", "Program updated: {n} → {m}", "Programa actualizado: {n} → {m}", "Programma bijgewerkt: {n} → {m}", "Programme mis à jour : {n} → {m}"),
+("Programm aktualisiert auf Version {n}", "Program updated to version {n}", "Programa actualizado a la versión {n}", "Programma bijgewerkt naar versie {n}", "Programme mis à jour vers la version {n}"),
 ]

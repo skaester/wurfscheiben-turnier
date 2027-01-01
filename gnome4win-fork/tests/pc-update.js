@@ -59,6 +59,18 @@ const { chromium } = require('playwright');
   p = await page('browser'); await p.waitForTimeout(500);
   await p.evaluate(() => openSettings()); await p.waitForTimeout(400);
   check('Browser: Zeile ausgeblendet', await p.$eval('#sUpdRow', e => e.style.display), 'none'); await p.close();
+  // 5. Änderung 50: Hinweis nach einem Update
+  const hinweis = async (vorher, daten) => { const q = await b.newPage({ viewport: { width: 1100, height: 900 } }); q.on('pageerror', e => errs.push(e.message));
+    await q.addInitScript(([vorher, daten]) => { if (sessionStorage.getItem('init')) return; sessionStorage.setItem('init', '1');
+      localStorage.clear(); localStorage.setItem('wurfscheiben-turnier-v1-lang', 'de'); localStorage.setItem('wurfscheiben-update-auto', '0');
+      if (vorher) localStorage.setItem('wurfscheiben-version', vorher); if (daten) localStorage.setItem('wurfscheiben-turnier-v1', JSON.stringify({ name: 'X', participants: [], squads: [] }));
+      window.__TAURI_INTERNALS__ = { invoke: async cmd => { if (cmd === 'app_version') return '1.2.0'; return null; } }; }, [vorher, daten]);
+    await q.goto('file://' + __R + '/web/index.html'); await q.waitForTimeout(800);
+    const r = [await toasts(q), await q.evaluate(() => localStorage.getItem('wurfscheiben-version'))]; await q.close(); return r; };
+  check('Neuinstallation ohne Daten: kein Hinweis', await hinweis(null, false), ['', '1.2.0']);
+  check('von 1.1.0 (ohne gemerkte Nummer), mit Daten', await hinweis(null, true), ['Programm aktualisiert auf Version 1.2.0', '1.2.0']);
+  check('gemerkte 1.1.0 → 1.2.0', await hinweis('1.1.0', true), ['Programm aktualisiert: 1.1.0 → 1.2.0', '1.2.0']);
+  check('gleiche Version: kein Hinweis', await hinweis('1.2.0', true), ['', '1.2.0']);
   // 4. Englisch
   p = await page('neu', 'en'); await p.waitForTimeout(6000); console.log('EN Frage:', await alertTxt(p));
   await p.click('.alert-bd [data-r="0"]'); await p.evaluate(() => openSettings()); await p.waitForTimeout(400); await p.click('[data-stab="daten"]');
