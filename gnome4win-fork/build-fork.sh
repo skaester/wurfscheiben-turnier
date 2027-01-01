@@ -39,6 +39,8 @@ for ziel in "${ZIELE[@]}"; do
       [ -f "$KEYFILE" ] || { echo "Update-Schlüssel fehlt: $KEYFILE (oder TAURI_SIGNING_PRIVATE_KEY setzen)"; exit 1; }
       export TAURI_SIGNING_PRIVATE_KEY="$(cat "$KEYFILE")"
     fi
+    # Leerzeichen/Zeilenumbrüche entfernen (z. B. beim Einfügen ins GitHub-Secret mitkopiert) – der Schlüssel ist Base64 ohne Leerraum
+    export TAURI_SIGNING_PRIVATE_KEY="$(printf '%s' "$TAURI_SIGNING_PRIVATE_KEY" | tr -d '[:space:]')"
     export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="${TAURI_SIGNING_PRIVATE_KEY_PASSWORD:-}"
     printf '{"productName":"%s","mainBinaryName":"%s","identifier":"%s","build":{"frontendDist":"%s"},"bundle":{"createUpdaterArtifacts":true},"plugins":{"updater":{"endpoints":["https://github.com/%s/releases/latest/download/latest-%s.json"]}}}' "$N" "$N" "$IDENT" "$WEB" "$REPO" "$SLUG" > build/variant.json
   else
@@ -47,7 +49,7 @@ for ziel in "${ZIELE[@]}"; do
   tmp="$HERE/build/pkg"; rm -rf "$tmp"; mkdir -p "$tmp"
   if [ "$ziel" = windows ] || [ "$ziel" = plasma ]; then
     echo "== $NAME (Windows)"
-    npx tauri build --config build/variant.json --target x86_64-pc-windows-gnu --bundles nsis > build/windows.log 2>&1
+    npx tauri build --config build/variant.json --target x86_64-pc-windows-gnu --bundles nsis > build/windows.log 2>&1 || { echo "Bau fehlgeschlagen – Ende von build/windows.log:"; tail -40 build/windows.log; exit 1; }
     rel="$TGT/x86_64-pc-windows-gnu/release"; d="$tmp/$N-$NAME-Tauri-Windows-x64"; mkdir -p "$d/$N-$NAME-portable"
     SETUP="$N-${NAME}_${VERSION}_x64-setup.exe"
     cp "$rel/bundle/nsis/${N}_${VERSION}_x64-setup.exe" "$d/$SETUP"
@@ -64,7 +66,7 @@ PY
     rm -f "$OUT/$N-$NAME-Tauri-Windows-x64.zip"; (cd "$tmp" && zip -qr -9 "$OUT/$N-$NAME-Tauri-Windows-x64.zip" "$N-$NAME-Tauri-Windows-x64")
   else
     echo "== $NAME (Linux, zum Testen)"
-    npx tauri build --config build/variant.json --bundles deb > build/linux.log 2>&1
+    npx tauri build --config build/variant.json --bundles deb > build/linux.log 2>&1 || { echo "Bau fehlgeschlagen – Ende von build/linux.log:"; tail -40 build/linux.log; exit 1; }
     cp "$TGT/release/bundle/deb/${N}_${VERSION}_amd64.deb" "$OUT/$N-${NAME}-Test_${VERSION}_amd64.deb"
   fi
   rm -rf "$tmp"

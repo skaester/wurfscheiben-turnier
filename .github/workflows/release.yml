@@ -5,6 +5,7 @@
 #   a) Versionsnummer in gnome4win-fork/src-tauri/tauri.conf.json und Cargo.toml erhöhen, den Text zum Update in
 #      gnome4win-fork/UPDATE-HINWEIS.txt schreiben, committen und auf main pushen. Gibt es für die Version noch kein
 #      Release, wird es gebaut und angelegt (samt Tag v<Version>); sonst passiert nichts.
+#      Dasselbe nach Änderungen an build-fork.sh oder an diesem Ablauf (z. B. nach einem fehlgeschlagenen Bau).
 #   b) Tag pushen – der Text des Tags wird zum Update-Hinweis:  git tag -a v1.2.0 -m "Text" && git push origin v1.2.0
 #   c) Actions → „Release bauen“ → „Run workflow“ mit Versionsnummer und Text.
 #
@@ -19,6 +20,8 @@ on:
     paths:
       - 'gnome4win-fork/src-tauri/tauri.conf.json'
       - 'gnome4win-fork/UPDATE-HINWEIS.txt'
+      - 'gnome4win-fork/build-fork.sh'      # Korrekturen am Bau → fehlendes Release erneut versuchen
+      - '.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
       version:
