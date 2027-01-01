@@ -90,6 +90,12 @@ fn verschieben(von: &std::path::Path, nach: &std::path::Path) -> std::io::Result
     Ok(n)
 }
 
+/// Derselbe Ordner, auch bei anderer Schreibweise (Windows: Groß-/Kleinschreibung) oder über eine Verknüpfung (Änderung 54) –
+/// sonst würde der Inhalt in sich selbst verschoben und jede Datei in „… (vorher)“ umbenannt.
+fn gleicher_ordner(a: &std::path::Path, b: &std::path::Path) -> bool {
+    a == b || matches!((a.canonicalize(), b.canonicalize()), (Ok(x), Ok(y)) if x == y)
+}
+
 /// aktueller Speicherort (für die Einstellungen)
 #[tauri::command]
 pub fn data_dir_get(app: tauri::AppHandle) -> Info {
@@ -128,7 +134,7 @@ pub fn data_dir_set(app: tauri::AppHandle, path: Option<String>) -> Result<Info,
     std::fs::write(&f, serde_json::Value::Object(m).to_string()).map_err(|e| e.to_string())?;
     let neu = basis(&app);
     let mut n = 0;
-    if neu != alt {
+    if !gleicher_ordner(&neu, &alt) {
         for teil in ["Sicherungen", "Meldungen"] {
             n += verschieben(&alt.join(teil), &neu.join(teil)).map_err(|e| format!("Daten konnten nicht vollständig verschoben werden: {e}"))?;
         }
@@ -150,5 +156,28 @@ pub async fn data_dir_pick(app: tauri::AppHandle) -> Result<Option<String>, Stri
     match dlg.blocking_pick_folder() {
         Some(p) => Ok(Some(p.into_path().map_err(|e| e.to_string())?.display().to_string())),
         None => Ok(None),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gleicher_ordner_und_verschieben() {
+        let t = std::env::temp_dir().join(format!("wst-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&t);
+        let (a, b) = (t.join("a"), t.join("b"));
+        std::fs::create_dir_all(a.join("X")).unwrap();
+        std::fs::create_dir_all(b.join("X")).unwrap();
+        assert!(gleicher_ordner(&a, &t.join("b").join("..").join("a")));
+        assert!(!gleicher_ordner(&a, &b));
+        std::fs::write(a.join("X/aktuell.json"), "neu").unwrap();
+        std::fs::write(b.join("X/aktuell.json"), "alt").unwrap();
+        assert_eq!(verschieben(&a, &b).unwrap(), 1);
+        assert_eq!(std::fs::read_to_string(b.join("X/aktuell.json")).unwrap(), "alt");
+        assert_eq!(std::fs::read_to_string(b.join("X/aktuell (vorher).json")).unwrap(), "neu");
+        assert!(!a.exists());
+        std::fs::remove_dir_all(&t).unwrap();
     }
 }

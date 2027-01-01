@@ -212,6 +212,7 @@ fn bearbeiten(netz: Netz, mut req: tiny_http::Request) {
             };
             // Zwischenstand: Objekt = speichern, null = löschen (gemeldet/verworfen), fehlt = unverändert
             let entwurf = v.as_object_mut().and_then(|o| o.remove("draft"));
+            let v = angaben(&v, &id);
             let (andere, mein, verwaist, sperren, verloren) = {
                 let mut g = netz.0.lock().unwrap();
                 let jetzt = Instant::now();
@@ -269,6 +270,26 @@ fn bearbeiten(netz: Netz, mut req: tiny_http::Request) {
         }
         _ => antwort(req, 404, "text/plain; charset=utf-8", "Nicht gefunden".into()),
     }
+}
+
+/// Nur die erwarteten Angaben eines Tablets übernehmen, mit geprüftem Typ und begrenzter Länge (Änderung 54) –
+/// sie werden am Turnier-PC und auf den anderen Tablets angezeigt.
+fn angaben(v: &serde_json::Value, id: &str) -> serde_json::Value {
+    let text = |k: &str, n: usize| v.get(k).and_then(|x| x.as_str()).map(|s| s.chars().take(n).collect::<String>());
+    let ja = |k: &str| v.get(k).and_then(|x| x.as_bool()).unwrap_or(false);
+    let stand = text("stand", 2).filter(|s| s.len() == 1 && s.chars().all(|c| c.is_ascii_uppercase())).unwrap_or_default();
+    let mut o = serde_json::json!({
+        "id": id, "stand": stand, "lock": ja("lock"), "squad": text("squad", 64),
+        "round": v.get("round").and_then(|x| x.as_u64()).filter(|r| *r < 100),
+        "started": ja("started"), "by": text("by", 60).unwrap_or_default(),
+    });
+    if ja("bye") {
+        o["bye"] = true.into();
+    }
+    if let Some(c) = text("claim", 64) {
+        o["claim"] = c.into();
+    }
+    o
 }
 
 /// aktive Tablets (ohne `ohne`), je mit Alter in Sekunden
@@ -469,4 +490,35 @@ pub fn srv_kick(netz: tauri::State<Netz>, pin: String) {
     g.pin = pin;
     g.staende.clear();
     g.geraete.clear();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn angaben_nur_gepruefte_werte() {
+        let v = serde_json::json!({ "stand": "<b>", "lock": "ja", "squad": 7, "round": "<img src=x>", "by": "x".repeat(200), "fremd": 1 });
+        let a = angaben(&v, "t1");
+        assert_eq!(a["stand"], "");
+        assert_eq!(a["lock"], false);
+        assert!(a["squad"].is_null() && a["round"].is_null() && a.get("fremd").is_none() && a.get("bye").is_none());
+        assert_eq!(a["by"].as_str().unwrap().len(), 60);
+        let a = angaben(&serde_json::json!({ "stand": "B", "lock": true, "squad": "s1", "round": 2, "started": true, "claim": "t0", "bye": true }), "t1");
+        assert_eq!((a["stand"].as_str(), a["round"].as_u64(), a["claim"].as_str()), (Some("B"), Some(2), Some("t0")));
+        assert!(a["lock"] == true && a["started"] == true && a["bye"] == true);
+    }
+
+    /// RUSTSEC-2026-0650: tief verschachtelte Nachricht darf das Programm nicht beenden
+    #[test]
+    fn verschachteltes_json_ergibt_fehler() {
+        let mut n = "1".to_string();
+        for _ in 0..8 {
+            let text = format!("{}{n}{}", "[".repeat(120), "]".repeat(120)).replace('\\', "\\u005c").replace('"', "\\u0022");
+            n = format!("{{\"$serde_json::private::RawValue\":\"{text}\"}}");
+            if n.len() > MAX_BODY { break; }
+        }
+        let _ = serde_json::from_str::<serde_json::Value>(&n);
+        assert!(serde_json::from_str::<serde_json::Value>(&"[".repeat(5000)).is_err());
+    }
 }

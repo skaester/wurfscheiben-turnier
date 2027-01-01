@@ -3012,7 +3012,7 @@ async function netDevices(){
   const st=cnt(d=>d.lock?d.stand:''), sr=cnt(d=>d.squad && d.round!=null ? d.squad+'|'+d.round : '');
   el.innerHTML = NET_DEV.length ? `<span>${esc(I18N.t('Tablets'))}:</span>` + NET_DEV.map(d=>{ const sq=S.squads.find(s=>s.id===d.squad);
       const dupS=d.stand && st[d.stand]>1, dupR=d.squad && d.round!=null && sr[d.squad+'|'+d.round]>1;
-      return `<span class="${dupS||dupR?'bad':''}" title="${esc(dupS?I18N.t('Stand doppelt'):dupR?I18N.t('Rotte und Runde doppelt'):'')}">${d.stand?esc(standWord()+' '+d.stand):'–'}${sq?' · '+esc(I18N.t('Rotte'))+' '+sq.number:''}${d.round!=null&&sq?' · '+esc(I18N.t('Runde'))+' '+(d.round+1):''}${d.started?' ✎':''}${d.by?' ('+esc(d.by)+')':''}${d.offline?' · '+esc(I18N.t('nicht erreichbar')):d.lock?'':' · '+esc(I18N.t('nicht angemeldet'))}${dupS||dupR?' ⚠':''}</span>`; }).join('')
+      return `<span class="${dupS||dupR?'bad':''}" title="${esc(dupS?I18N.t('Stand doppelt'):dupR?I18N.t('Rotte und Runde doppelt'):'')}">${d.stand?esc(standWord()+' '+d.stand):'–'}${sq?' · '+esc(I18N.t('Rotte'))+' '+sq.number:''}${d.round!=null&&sq?' · '+esc(I18N.t('Runde'))+' '+(Number(d.round)+1):''}${d.started?' ✎':''}${d.by?' ('+esc(d.by)+')':''}${d.offline?' · '+esc(I18N.t('nicht erreichbar')):d.lock?'':' · '+esc(I18N.t('nicht angemeldet'))}${dupS||dupR?' ⚠':''}</span>`; }).join('')
     : `<span>${esc(I18N.t('Keine Tablets angemeldet'))}</span>`;
 }
 setInterval(netDevices, 3000);
@@ -3192,9 +3192,17 @@ async function updCheck(manual){
   if(!info){ if(manual) toast(I18N.t('Das Programm ist auf dem neuesten Stand')); return; }
   const notes = info.notes && info.notes!==`Version ${info.version}` ? `\n\n${info.notes}` : '';
   if(!await ask(`${I18N.t('Eine neue Programmversion ist verfügbar')}: ${info.version}\n${I18N.t('Installiert')}: ${info.current}${notes}\n\n${I18N.t('Das Programm wird dafür beendet und neu gestartet. Die Turnierdaten bleiben erhalten.')}`, I18N.t('Jetzt installieren'), false)) return;
-  updBusy = true; save(); toast(I18N.t('Update wird heruntergeladen …'));
-  try{ await tauri('update_install'); }
-  catch(e){ toast(`${I18N.t('Update fehlgeschlagen')}: ${e}`, true); }
+  updBusy = true; toast(I18N.t('Update wird heruntergeladen …'));
+  const srv = NET.on;   /* Änderung 54: erst alles sichern – der Installer beendet das Programm ohne Rückfrage */
+  try{
+    if(srv) await netStop();   // Tablets merken Meldungen vor und senden sie nach dem Neustart
+    while(NET.busy) await new Promise(r=>setTimeout(r,50));
+    clearTimeout(saveTimer); try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){}
+    while(BK.busy) await new Promise(r=>setTimeout(r,50));
+    clearTimeout(BK.timer); await backupNow();
+    await new Promise(r=>setTimeout(r,6000));   // WebView schreibt den Speicher bis zu 5 s verzögert auf die Platte
+    await tauri('update_install');
+  }catch(e){ toast(`${I18N.t('Update fehlgeschlagen')}: ${e}`, true); if(srv && await netStart()) render(); }
   updBusy = false;
 }
 /* ================= Start ================= */
