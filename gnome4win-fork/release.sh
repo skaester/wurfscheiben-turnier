@@ -32,7 +32,7 @@ git -C "$ROOT" fetch -q origin main
 
 BODY="${UPDATE_NOTES:-Version $VERSION – Änderungen siehe gnome4win-fork/ÄNDERUNGEN.md}"
 json="$(python3 -c 'import json,sys;print(json.dumps({"tag_name":sys.argv[1],"target_commitish":sys.argv[2],"name":"Version "+sys.argv[3],"body":sys.argv[4],"draft":False,"prerelease":False,"make_latest":"true"}))' "$TAG" "$(git -C "$ROOT" rev-parse HEAD)" "$VERSION" "$BODY")"
-antwort="$(gh_api -X POST "$API/releases" -d "$json")"
+antwort="$(gh_api -X POST -H "Content-Type: application/json" "$API/releases" -d "$json")"
 up="$(printf '%s' "$antwort" | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d.get("upload_url","").split("{")[0])')"
 [ -n "$up" ] || { echo "Release konnte nicht angelegt werden: $antwort"; exit 1; }
 echo "Release $TAG angelegt"
