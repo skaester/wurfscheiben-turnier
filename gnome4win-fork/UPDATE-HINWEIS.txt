@@ -1,0 +1,1 @@
+Neu: jagdliche Eingabe „Treffer gesamt / davon 2. Schuss“ (Einstellungen → Turnier) und automatisches Update. Version 1.0.0 muss einmal von Hand durch diesen Installer ersetzt werden; danach kommen Updates automatisch.

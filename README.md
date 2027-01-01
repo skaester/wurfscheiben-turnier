@@ -33,19 +33,12 @@ Fertige Programme liegen nicht im Repository; die Bauskripte legen sie im Ordner
 
 **Automatisches Update:** Das installierte Programm sucht beim Start nach einer neueren Version im neuesten GitHub-Release
 (nur bei öffentlichem Repository) und bietet sie zur Installation an. Neue Version veröffentlichen:
-Versionsnummer in `gnome4win-fork/src-tauri/tauri.conf.json` und `Cargo.toml` erhöhen, committen und pushen, dann einen Tag pushen –
-der Text des Tags erscheint im Programm als Hinweis zum Update:
+Versionsnummer in `gnome4win-fork/src-tauri/tauri.conf.json` und `Cargo.toml` erhöhen, den Text zum Update (erscheint im Programm)
+in `gnome4win-fork/UPDATE-HINWEIS.txt` schreiben, committen und auf `main` pushen. Alternativ einen Tag `v<Version>` pushen
+(Text des Tags = Update-Hinweis) oder unter Actions → „Release bauen“ → „Run workflow“ starten.
 
-```bash
-git tag -a v1.2.0 -m "Kurzer Text zum Update"
-```
-
-```bash
-git push origin v1.2.0
-```
-
-Der Ablauf `.github/workflows/release.yml` (GitHub Actions) baut dann beide Windows-Programme, signiert die Updates und legt das Release an
-(alternativ unter Actions → „Release bauen“ → „Run workflow“). Einmalig nötig: Repository-Secret `TAURI_SIGNING_PRIVATE_KEY` mit dem Inhalt
+Der Ablauf `.github/workflows/release.yml` (GitHub Actions) baut dann beide Windows-Programme, signiert die Updates und legt das Release
+samt Tag an – nur wenn es für die Version noch keines gibt. Einmalig nötig: Repository-Secret `TAURI_SIGNING_PRIVATE_KEY` mit dem Inhalt
 des privaten Update-Schlüssels (`wurfscheiben-update.key`, nicht im Repository – sicher aufbewahren; ohne ihn nehmen die installierten
 Programme keine Updates mehr an). Von Hand geht es auch: `UPDATE_NOTES="…" ./gnome4win-fork/build-fork.sh windows plasma` und
 `GITHUB_TOKEN=… ./gnome4win-fork/release.sh`.
