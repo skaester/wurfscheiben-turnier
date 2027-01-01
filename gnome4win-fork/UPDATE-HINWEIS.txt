@@ -1,1 +1,1 @@
-Version 1.2.2: Korrektur – Version 1.2.1 startete unter Windows nicht. Enthält alle Neuerungen von 1.2.1 (jagdliche Anzeige „gesamt / davon 2. Schuss“ auch auf den Tablets).
+Version 1.2.3: Tab „Meldungen“ bei jagdlicher Wertung – kein falsches „am Turnier-PC korrigiert“ mehr; die Treffer erscheinen wie eingestellt (z. B. „14 / davon 3“).

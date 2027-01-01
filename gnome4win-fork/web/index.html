@@ -863,6 +863,8 @@ const jSum = () => S.jagdEntry==='sum';
 const tSum = (pid,i) => { const a=t1(pid,i), b=t2(pid,i); return a===null && b===null ? null : (a||0)+(b||0); };
 /* kleine Zahlen unter dem Rundenwert / im Druck: „T1 / T2“ bzw. „gesamt / davon 2.“ */
 const jPair = (pid,i,sep) => jSum() ? `${tSum(pid,i)??0}${sep}${t2(pid,i)??0}` : `${t1(pid,i)??0}${sep}${t2(pid,i)??0}`;
+/* Änderung 53: Paar für den Tab „Meldungen“ aus T1/T2 – je nach Eingabeart „T1 / T2“ oder „gesamt / davon T2“ */
+const mPair = (a,b) => a==null && b==null ? '–' : jSum() ? `${(a||0)+(b||0)} / ${I18N.t('davon')} ${b||0}` : `${a??'–'} / ${b??'–'}`;
 const jPairLbl = () => jSum() ? 'Treffer gesamt / davon 2. Schuss' : 'Treffer 1 / Treffer 2';
 /* Punkte je getroffener Taube (jagdlich): 5 nach DJV oder – einstellbar – 1 */
 const ptsT = () => S.djvPts===1 ? 1 : DJV_PTS;
@@ -2606,11 +2608,11 @@ function renderMeld(){
     let corr='', grid='';
     if(typeof d==='string' && d.length){
       const c=k=>d.split('').filter(x=>x===k).length;
-      if(!ME && (a!==c('1') || (J && b!==c('2')))) corr=`<div class="corr">${esc(I18N.t('am Turnier-PC korrigiert'))}: ${J?`${a??'–'} / ${b??'–'}`:a??'–'} (${esc(I18N.t('gemeldet'))} ${J?`${c('1')} / ${c('2')}`:c('1')})</div>`;
+      if(!ME && (a!==c('1') || (J && (b??0)!==c('2')))) corr=`<div class="corr">${esc(I18N.t('am Turnier-PC korrigiert'))}: ${J?mPair(a,b):a??'–'} (${esc(I18N.t('gemeldet'))} ${J?mPair(c('1'),c('2')):c('1')})</div>`;   /* Änderung 53 */
       const lay=netProtLayout((e.layout||{})[pid], d.length); let k=0;
       grid=`<div class="mtg">${lay.map(g=>`<div class="mgrp"><div class="mgl">${esc(g.l)}</div><div class="mgf">${g.u.map(u=>`<span class="munit ${u.length>1?'dbl':''}">${u.split('').map(ch=>{ const i=k++, v=d[i]; return `<span class="mf ${sym[v]||''}${ME?' ed':''}${ME&&ME.orig[pid]&&ME.orig[pid][i]!==v?' chg':''}" data-p="${pid}" data-i="${i}" data-dbl="${u.length>1&&dblOK?1:''}">${v==='2'?'2':(ch==='#'||ch==='·'?i+1:ch)}</span>`; }).join('')}</span>`).join('')}</div></div>`).join('')}</div>`;
     }
-    const tot = J ? `<b>${a??'–'}</b><small>/ ${b??'–'}</small>` : `<b>${a??'–'}</b><small>/ ${M}</small>`;
+    const tot = J ? (jSum() ? `<b>${a==null&&b==null?'–':(a||0)+(b||0)}</b><small>/ ${esc(I18N.t('davon'))} ${b??0}</small>` : `<b>${a??'–'}</b><small>/ ${b??'–'}</small>`) : `<b>${a??'–'}</b><small>/ ${M}</small>`;
     return `<div class="mrow"><div class="mhead">${who}<div class="tot">${tot}${corr}</div></div>${grid}</div>`;
   }).join('')+'</div>';
   v.innerHTML=h; meldTabletsUpdate();
