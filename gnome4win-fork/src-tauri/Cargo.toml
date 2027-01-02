@@ -1,6 +1,6 @@
 [package]
 name = "wurfscheiben-turnier-manager"
-version = "1.2.3"
+version = "1.2.4"
 description = "Turnierauswertung für Wurfscheibenturniere (Skeet & Trap)"
 edition = "2021"
 

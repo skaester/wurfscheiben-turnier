@@ -1,1 +1,1 @@
-Version 1.2.3: Tab „Meldungen“ bei jagdlicher Wertung – kein falsches „am Turnier-PC korrigiert“ mehr; die Treffer erscheinen wie eingestellt (z. B. „14 / davon 3“).
+Version 1.2.4: Vor einem Update werden Turnier und Sicherung gespeichert; Angaben der Tablets werden strenger geprüft; Sicherheitslücken in Bibliotheken behoben; Korrektur beim Wechsel des Speicherorts.
